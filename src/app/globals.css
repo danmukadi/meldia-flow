@@ -8,19 +8,78 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* font-sans (default body font) */
+  --font-sans: var(--next-geist-sans);
+  /* font-mono */
+  --font-mono: var(--next-geist-mono);
+  /* font-geist-mono */
+  --font-geist-mono: var(--next-geist-mono);
+  /* font-jetbrains-mono */
+  --font-jetbrains-mono: var(--next-jetbrains-mono);
+  /* font-sans-flex: Google Sans Flex, for numbers across the project */
+  --font-sans-flex: var(--next-google-sans-flex);
+  /* font-outfit */
+  --font-outfit: var(--next-outfit);
+  /* Meldia brand colors (from the main Meldia project): bg-mygold, bg-blue, ... */
+  --color-mygold: #FFC700;
+  --color-blue: #0D6EFD;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+}
+
+/* Goldie the mascot (components/app/Goldie.tsx). Copied from the main Meldia
+   project's globals.css. */
+@keyframes mascot-breathe {
+  0%, 100% { transform: scale(1, 1); }
+  50%      { transform: scale(0.985, 1.025); }
+}
+
+@keyframes mascot-hop {
+  0%   { transform: translateY(0) scale(1, 1); }
+  15%  { transform: translateY(0) scale(1.08, 0.9); }      /* crouch */
+  40%  { transform: translateY(-36px) scale(0.94, 1.06); } /* airborne, stretched */
+  62%  { transform: translateY(0) scale(1, 1); }
+  74%  { transform: translateY(0) scale(1.1, 0.88); }      /* landing squash */
+  88%  { transform: translateY(0) scale(0.97, 1.03); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+
+@keyframes mascot-shake {
+  0%   { transform: rotate(0deg); }
+  15%  { transform: rotate(-8deg); }
+  30%  { transform: rotate(7deg); }
+  45%  { transform: rotate(-5deg); }
+  60%  { transform: rotate(4deg); }
+  75%  { transform: rotate(-2deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* "Thinking" flash - snaps (no fading) through brand colors. */
+@keyframes mascot-flash {
+  0%   { background-color: #0D6EFD; }
+  20%  { background-color: #FFC700; }
+  40%  { background-color: #6ED47C; }
+  60%  { background-color: #FF743C; }
+  80%  { background-color: #009BFF; }
+  100% { background-color: #0D6EFD; }
+}
+
+/* Thought dots */
+@keyframes dot-appear {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
+}
+
+/* Mascot grain - fractal-noise paper texture */
+.mascot-noise {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }

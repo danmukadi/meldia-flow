@@ -1,0 +1,26 @@
+// Fixed sizes, ids and colors for board components.
+
+// Id the Jumpstart Key (the system) uses in connections and the minimap.
+export const JUMPSTART_KEY_ID = 'jumpstart-key'
+
+// Card sizes in grid px (they match the cards' Tailwind sizes).
+export const JUMPSTART_KEY_SIZE = { width: 384, height: 80 } // w-[24rem] h-[5rem]
+export const INCOME_FLOW_SIZE = { width: 736, height: 480 } // w-[46rem] h-[30rem]
+export const EXPENSE_SIZE = { width: 480, height: 320 } // w-[30rem] h-[20rem]
+export const EXPENSE_GROUP_SIZE = { width: 480, height: 496 } // w-[30rem] h-[31rem]
+export const SAVING_SIZE = { width: 480, height: 384 } // w-[30rem] h-[24rem]
+
+// Zoom the view flies to when a new component is created.
+export const SYSTEM_FOCUS_ZOOM = 1.2
+export const INCOME_FOCUS_ZOOM = 0.8
+export const EXPENSE_FOCUS_ZOOM = 1
+export const SAVING_FOCUS_ZOOM = 1
+
+// Link colors.
+export const SYSTEM_LINK_COLOR = '#FACC15' // gold, the system key
+export const INCOME_LINK_COLOR = '#22C55E' // green, dragged out of an income
+export const EXPENSE_LINK_COLOR = '#EF4444' // red, income -> expense
+export const SAVING_LINK_COLOR = '#3B82F6' // blue, income -> saving
+
+// Space kept between a new component and its neighbours, in grid px.
+export const PLACEMENT_GAP = 80

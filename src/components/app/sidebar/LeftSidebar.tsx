@@ -1,0 +1,237 @@
+'use client'
+
+import type { SystemStats } from '@/lib/flow/stats'
+import SavedSystems, { type SavedSystem } from './SavedSystems'
+
+// The left sidebar: the active system, its stats, saved systems, the tabs on
+// its edge, and the logo tab that opens it.
+
+export const SIDEBAR_TABS = [
+  { id: 'home', label: 'Home', icon: 'bx-home-alt' },
+  { id: 'results', label: 'Results', icon: 'bx-bar-chart-alt-2' },
+  { id: 'retract', label: 'Retract', icon: 'bx-chevron-left' }, // closes the sidebar
+  { id: 'settings', label: 'Settings', icon: 'bx-cog' },
+]
+
+// Longest system name shown before it's cut off with "…".
+const SIDEBAR_NAME_MAX = 15
+
+const pad2 = (n: number) => String(n).padStart(2, '0')
+
+interface LeftSidebarProps {
+  isSidebarExpanded: boolean
+  setIsSidebarExpanded: (expanded: boolean) => void
+  isSidebarHovered: boolean
+  setIsSidebarHovered: (hovered: boolean) => void
+  sidebarTab: string
+  setSidebarTab: (tab: string) => void
+  hasSystem: boolean
+  systemName: string
+  isNamingSystem: boolean
+  isConfirmingDelete: boolean
+  setIsConfirmingDelete: (confirming: boolean) => void
+  cancelDelete: () => void
+  deleteSystem: () => void
+  pushHistory: () => void
+  systemComponentIds: Set<string>
+  createdLabel: string
+  health: number
+  stats: SystemStats
+  savedSystems: SavedSystem[]
+  activeSystemId: string | null
+  isSignedIn: boolean
+  isLoadingSaved: boolean
+}
+
+export default function LeftSidebar({ isSidebarExpanded, setIsSidebarExpanded, isSidebarHovered, setIsSidebarHovered, sidebarTab, setSidebarTab, hasSystem, systemName, isNamingSystem, isConfirmingDelete, setIsConfirmingDelete, cancelDelete, deleteSystem, pushHistory, systemComponentIds, createdLabel, health, stats, savedSystems, activeSystemId, isSignedIn, isLoadingSaved }: LeftSidebarProps) {
+  return (
+    <>
+      {/* Expanded sidebar */}
+      <div
+        className={`fixed left-0 top-0 h-screen w-[22rem] bg-white/90 backdrop-blur-sm shadow-lg z-50 transition-transform duration-500 ease-in-out ${isSidebarExpanded ? 'translate-x-0' : '-translate-x-full'
+          }`}
+      >
+        {/* Tabs sticking out of the sidebar's right edge. They ride along with
+            the sidebar and hide while it's closed (the logo tab shows then). */}
+        <div
+          className={`absolute left-full top-1/2 -translate-y-1/2 flex flex-col gap-2 transition-opacity duration-300 ${isSidebarExpanded ? 'opacity-100' : 'opacity-0 pointer-events-none'
+            }`}
+        >
+          {SIDEBAR_TABS.map(tab => (
+            <button
+              key={tab.id}
+              type='button'
+              title={tab.label}
+              onClick={() => {
+                if (tab.id === 'retract') {
+                  setIsSidebarExpanded(false);
+                } else {
+                  setSidebarTab(tab.id);
+                }
+              }}
+              className={`w-12 h-9 shadow-lg rounded-r-xl flex items-center justify-center transition-colors duration-300 cursor-pointer ${sidebarTab === tab.id ? 'bg-black text-white' : 'bg-white/90 backdrop-blur-sm text-gray-600 hover:bg-gray-100'
+                }`}
+            >
+              <i className={`bx ${tab.icon} text-base`}></i>
+            </button>
+          ))}
+        </div>
+
+        {/* Sidebar content - empty, ready for redesign. Same padding as before. */}
+        <div className="flex flex-col mt-10 h-full gap-5 overflow-y-auto pb-10 px-6">
+          <div className='mt-10'>
+             <p className='text-sm font-light font-outfit'>Welcome back, Daniel!</p>
+          <p className='text-3xl font-outfit'>Your FlowMap</p>
+          <p className='mt-8 text-sm font-extralight font-jetbrains-mono  leading-relaxed'>
+            Meldia Flow maps how your money moves. Add your income, bills and accounts as cards, connect them, and see where every dollar goes each week, month and year.
+          </p>
+          </div>
+
+          {/* Active system indicator */}
+          <div className='mt-[2rem]'>
+            <p className='text-xs font-jetbrains-mono font-extralight text-gray-500'>Currently active:</p>
+            <div className='mt-1 flex items-center gap-2.5'>
+              {/* green + pinging when a system is active, gray when there's none */}
+              <span className='relative flex h-2.5 w-2.5'>
+                {hasSystem && <span className='absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-75' />}
+                <span className={`relative inline-flex h-2.5 w-2.5 rounded-full ${hasSystem ? 'bg-green-500 shadow-[0_0_8px_2px_rgba(34,197,94,0.6)]' : 'bg-gray-300'}`} />
+              </span>
+              {/* Max 15 characters here so the name never runs into the delete button */}
+              <p
+                title={systemName.length > SIDEBAR_NAME_MAX ? systemName : undefined}
+                className={`min-w-0 truncate text-xl font-jetbrains-mono ${hasSystem && systemName ? 'text-black' : 'text-gray-300'}`}
+              >
+                {hasSystem
+                  ? systemName
+                    ? systemName.length > SIDEBAR_NAME_MAX ? `${systemName.slice(0, SIDEBAR_NAME_MAX).trimEnd()}…` : systemName
+                    : 'Unnamed'
+                  : 'No system yet'}
+              </p>
+              {/* Delete system: x in a dashed circle, across from the name */}
+              {/* hidden while the name is still being typed */}
+              {hasSystem && !isNamingSystem && !isConfirmingDelete && (
+                <button
+                  type='button'
+                  title='Delete system'
+                  onClick={() => setIsConfirmingDelete(true)}
+                  className='ml-auto flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-dashed border-gray-300 text-gray-400 transition-colors hover:border-red-500 hover:bg-red-50 hover:text-red-600 cursor-pointer'
+                >
+                  <i className='bx bx-x text-base'></i>
+                </button>
+              )}
+            </div>
+
+            {/* Confirm step: are you sure? Affected components glow on the grid meanwhile. */}
+            {hasSystem && isConfirmingDelete && (
+              <div className='mt-3 rounded-lg border border-dashed border-red-300 bg-red-50/60 p-3'>
+                <p className='text-sm font-outfit text-red-700'>Delete {systemName || 'this system'}?</p>
+                <p className='mt-1 text-xs font-jetbrains-mono font-extralight text-red-600/90 leading-relaxed'>
+                  {systemComponentIds.size > 0 ? (
+                    <>
+                      This also deletes <span className='font-normal text-red-700'>all {systemComponentIds.size} connected component{systemComponentIds.size === 1 ? '' : 's'}</span>, glowing red on the grid. This can&apos;t be undone.
+                    </>
+                  ) : (
+                    <>Deleting a system also deletes every component connected to it. Nothing is connected right now, so only the system goes. This can&apos;t be undone.</>
+                  )}
+                </p>
+                <div className='mt-3 flex justify-end gap-2'>
+                  <button
+                    type='button'
+                    onClick={cancelDelete}
+                    className='rounded-full px-3 py-1 text-xs font-jetbrains-mono text-gray-600 transition-colors hover:bg-white cursor-pointer'
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type='button'
+                    autoFocus
+                    onClick={() => { pushHistory(); deleteSystem(); }}
+                    className='rounded-full bg-red-600 px-3 py-1 text-xs font-jetbrains-mono text-white transition-colors hover:bg-red-700 cursor-pointer'
+                  >
+                    Yes, delete it
+                  </button>
+                </div>
+              </div>
+            )}
+            <p className='mt-1 text-xs font-jetbrains-mono font-extralight text-gray-400'>Date created: {createdLabel}</p>
+            <div className='mt-4 border-b border-gray-200' />
+
+            {/* System metrics */}
+            <div className='mt-4 flex flex-col gap-4'>
+              {/* Health: how complete and connected the system is (see `health`) */}
+              <div className='flex items-center justify-between gap-4'>
+                <div>
+                  <p className='text-xs font-jetbrains-mono font-extralight text-gray-400'>Health</p>
+                  <p className='mt-1 text-2xl font-sans-flex text-black font-medium'>{health}%</p>
+                </div>
+                <button
+                  type='button'
+                  className='flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-jetbrains-mono text-gray-600 shadow-md transition-colors hover:bg-gray-50 cursor-pointer'
+                >
+                  <i className='bx bx-info-circle text-sm'></i>
+                  More info
+                </button>
+              </div>
+
+              <div className='border-b border-gray-200' />
+
+              <div className='grid grid-cols-2 gap-x-4 gap-y-4'>
+                <div>
+                  <p className='text-xs font-jetbrains-mono font-extralight text-gray-400'># of components</p>
+                  <p className='mt-1 text-2xl font-sans-flex text-black'>{pad2(stats.components)}</p>
+                </div>
+                <div>
+                  <p className='text-xs font-jetbrains-mono font-extralight text-gray-400'># of connections</p>
+                  <p className='mt-1 text-2xl font-sans-flex text-black'>{pad2(stats.connections)}</p>
+                </div>
+                <div>
+                  <p className='text-xs font-jetbrains-mono font-extralight text-gray-400'>Unlinked components</p>
+                  <p className='mt-1 text-2xl font-sans-flex text-black'>{pad2(stats.unlinked)}</p>
+                </div>
+              </div>
+
+              {/* Count of each component type */}
+              <table className='w-full text-xs font-jetbrains-mono'>
+                <thead>
+                  <tr className='border-b border-gray-200 text-gray-400'>
+                    <th className='pb-2 text-left font-extralight'>Type</th>
+                    <th className='pb-2 text-right font-extralight'>Count</th>
+                  </tr>
+                </thead>
+                <tbody className='divide-y divide-gray-100'>
+                  {stats.types.map(row => (
+                    <tr key={row.type}>
+                      <td className='py-1.5 font-extralight text-gray-600'>{row.type}</td>
+                      <td className={`py-1.5 text-right font-sans-flex ${row.count ? 'text-black' : 'text-gray-300'}`}>
+                        {pad2(row.count)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Saved systems: from the user's account */}
+          <SavedSystems systems={savedSystems} activeId={activeSystemId} isSignedIn={isSignedIn} isLoading={isLoadingSaved} />
+        </div>
+      </div>
+
+      {/* Retracted tab */}
+      <button
+        onClick={() => setIsSidebarExpanded(true)}
+        onMouseEnter={() => setIsSidebarHovered(true)}
+        onMouseLeave={() => setIsSidebarHovered(false)}
+        className={`fixed left-0 top-1/2 -translate-y-1/2 w-14 h-16 shadow-lg rounded-r-xl flex items-center justify-center transition-all duration-500 ease-in-out z-40 ${isSidebarHovered ? 'bg-blue' : 'bg-white/90 backdrop-blur-sm'
+          } ${isSidebarExpanded ? '-translate-x-14 opacity-0' : 'translate-x-0 opacity-100'
+          }`}
+      >
+        <img
+          src={isSidebarHovered ? "/meldia-logo-white.svg" : "/meldia-logo.svg"}
+          alt="Meldia"
+          className="w-6 h-6"
+        />
+      </button>
+    </>
+  )
+}
