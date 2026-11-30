@@ -80,6 +80,7 @@ export default function LeftSidebar({ isSidebarExpanded, setIsSidebarExpanded, i
         {/* Sidebar content - empty, ready for redesign. Same padding as before. */}
         <div className="flex flex-col mt-10 h-full gap-5 overflow-y-auto pb-10 px-6">
           <div className='mt-10'>
+             <img src='/logo/meldia-flow-logo.svg' alt='Meldia Flow' className='mb-8 h-14 w-auto' />
              <p className='text-sm font-light font-outfit'>Welcome back, Daniel!</p>
           <p className='text-3xl font-outfit'>Your FlowMap</p>
           <p className='mt-8 text-sm font-extralight font-jetbrains-mono  leading-relaxed'>
@@ -226,11 +227,8 @@ export default function LeftSidebar({ isSidebarExpanded, setIsSidebarExpanded, i
           } ${isSidebarExpanded ? '-translate-x-14 opacity-0' : 'translate-x-0 opacity-100'
           }`}
       >
-        <img
-          src={isSidebarHovered ? "/meldia-logo-white.svg" : "/meldia-logo.svg"}
-          alt="Meldia"
-          className="w-6 h-6"
-        />
+        {/* On hover the tab turns the logo's blue, leaving the white mark and gold f */}
+        <img src='/logo/meldia-flow-logo.svg' alt='Meldia Flow' className='h-8 w-auto' />
       </button>
     </>
   )
