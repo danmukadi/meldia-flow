@@ -22,5 +22,10 @@ export const INCOME_LINK_COLOR = '#22C55E' // green, dragged out of an income
 export const EXPENSE_LINK_COLOR = '#EF4444' // red, income -> expense
 export const SAVING_LINK_COLOR = '#3B82F6' // blue, income -> saving
 
+// While testing, in development only (never in production): a system can be
+// run with just the system on the grid (no income or expense needed), and guests
+// aren't stopped after their free runs. Set to false to try the real rules.
+export const RELAXED_RUN_RULES = process.env.NODE_ENV !== 'production'
+
 // Space kept between a new component and its neighbours, in grid px.
 export const PLACEMENT_GAP = 80

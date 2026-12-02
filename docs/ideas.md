@@ -9,3 +9,14 @@ Ideas we liked but shelved for later.
 - **If it comes back:** pair it with an "Undo" toast so a slip is recoverable. Light the slot up while a card is dragged over it.
 - **Code:** the design is saved, unused, in `src/components/app/ShredderStrip.tsx` (usage notes at the top of the file).
 - **v1 alternative:** Delete in the card's "More options" (`⋯`) menu, plus a short "Deleted · Undo" toast.
+
+## Replay value for Flow
+
+- **The question:** Meldia Afford has natural replay value, because every purchase is a new decision. Flow is about planning, so there's no new question each time. Its loop is state-driven: the system is the asset, and it changes only when life changes. People should come back when something changes, and for a check-in on a schedule, not often.
+- **Ideas for later** (nothing is built):
+  - **What-ifs on the same engine:** "What if rent goes up $200?" or "What if I take this raise?" Fixes already preview a change on the grid and show the new numbers, so this reuses `analyze` and `apply`.
+  - **Then versus now:** compare the system now with an older saved one, to show progress. It gives saving a reason beyond keeping a copy.
+  - **A monthly check-in:** one light prompt to review the system.
+  - **A bridge to Afford (the strongest one):** Flow knows the monthly left-over, and Afford answers "can I afford this?" Afford gets sharper with Flow's numbers, and each Afford question is a reason to keep the Flow system current.
+- **Pricing tension:** $9 a month is a subscription for something many people may open only a few times a year. The $79 yearly plan fits that rhythm better. Worth watching in the trial feedback (see [pricing.md](pricing.md)).
+- **What to validate first, before building any of it:** do people come back on their own, and what do they come back to do? That should decide which idea, if any, comes first.

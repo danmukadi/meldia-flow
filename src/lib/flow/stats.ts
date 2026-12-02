@@ -1,7 +1,8 @@
 // Sidebar stats, health, Goldie's next step and whether the system can run.
 
-import { monthlyExpense, monthlyIncomeOf } from './money'
+import { monthlyExpense, monthlyIncomeOf, monthlySaving } from './money'
 import { componentIds, unlinkedCount } from './graph'
+import { RELAXED_RUN_RULES } from './constants'
 import type { Board, ExpenseGroupFlow } from './types'
 
 const expenseCount = (board: Board) => board.expenseFlows.length + board.expenseGroups.length
@@ -13,6 +14,33 @@ export const groupMonthlyTotal = (group: Pick<ExpenseGroupFlow, 'items'>) =>
 // Total monthly income across all income components.
 export const monthlyIncomeTotal = (board: Board) =>
   board.incomeFlows.reduce((sum, c) => sum + monthlyIncomeOf(c.payAmount, c.frequency), 0)
+
+// What's left of one income after each stage of its funnel (Income, Take-home,
+// After bills, Left over), as shares of that income. Worked out from what's on
+// the board, so the income card's funnel reacts as cards are added or linked:
+//   - Take-home is the pay as entered (we don't ask about tax), so it's 100%.
+//   - After bills takes off the expenses and groups it pays for.
+//   - Left over also takes off the savings it funds. It can go below 0.
+// Something "paid by" an income counts in full for that income. Something with no
+// income picked ("General income") is shared between the incomes in proportion to
+// what each brings in. Null while there's nothing to show yet: no pay amount, or
+// no expense or saving on the board.
+export function incomeShares(board: Board, incomeId: string): number[] | null {
+  const income = board.incomeFlows.find((c) => c.id === incomeId)
+  if (!income) return null
+  const monthly = monthlyIncomeOf(income.payAmount, income.frequency)
+  const total = monthlyIncomeTotal(board)
+  if (monthly <= 0 || total <= 0) return null
+  if (expenseCount(board) + board.savingFlows.length === 0) return null
+
+  const portion = (linkedTo: string | null) => (linkedTo === incomeId ? 1 : linkedTo === null ? monthly / total : 0)
+  const bills =
+    board.expenseFlows.reduce((sum, c) => sum + monthlyExpense(c.amount, c.frequency) * portion(c.paidBy), 0) +
+    board.expenseGroups.reduce((sum, g) => sum + groupMonthlyTotal(g) * portion(g.paidBy), 0)
+  const savings = board.savingFlows.reduce((sum, c) => sum + monthlySaving(c.amount, c.frequency) * portion(c.fundedBy), 0)
+
+  return [1, 1, (monthly - bills) / monthly, (monthly - bills - savings) / monthly]
+}
 
 export interface SystemStats {
   components: number
@@ -61,6 +89,7 @@ export function nextStepMessage(board: Board): string {
   return 'Looking good. Everything is connected.'
 }
 
-// The system can be run once there's a system, an income and an expense.
+// The system can be run once there's a system, an income and an expense (while
+// testing in development, just the system: see RELAXED_RUN_RULES).
 export const canRunSystem = (board: Board) =>
-  !!board.jumpstartPos && board.incomeFlows.length > 0 && expenseCount(board) > 0
+  !!board.jumpstartPos && (RELAXED_RUN_RULES || (board.incomeFlows.length > 0 && expenseCount(board) > 0))

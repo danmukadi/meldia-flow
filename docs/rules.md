@@ -96,9 +96,14 @@ Deleting should never be easy to do by accident.
 - **Done / Enter** in the amount field shows a green "Income added" for about 1.6s. A blank source becomes "Income". **Cancel / Escape** removes the card.
 - **Amounts:**
   - Weekly amount = paycheck × paychecks per year ÷ 52 (52, 26, 24 or 12).
-  - Week = the weekly amount, Month = a twelfth of the yearly amount (the same rule as expenses and savings), Annual = weekly × 52. The "Last 7 / 30 / 365 days" label is just a label.
+  - Week = the weekly amount, Month = a twelfth of the yearly amount (the same rule as expenses), Annual = weekly × 52. The "Last 7 / 30 / 365 days" label is just a label.
   - The card opens on **Month**.
-- **Only income is known at first.** Take-home, After bills and Left over show "—" ("Not known yet"), and the funnel is a flat rectangle. The card gets its funnel shape and those numbers once they can come from its connections.
+- **The funnel follows what the income pays for, live.** It's a flat rectangle, with "—" ("Not known yet") for Take-home, After bills and Left over, until the board has an expense or a saving. From then on it reshapes as cards are added, edited or linked, with no need to run the system (`incomeShares` in `src/lib/flow/stats.ts`):
+  - **Take-home** is the pay as entered (we don't ask about tax), so it's 100%.
+  - **After bills** takes off the expenses and expense groups paid by this income.
+  - **Left over** also takes off the savings it funds. It can go below zero, which shows in red, and the funnel narrows to a sliver.
+  - After the system has been run, the card's breakdown row (Income, Take-home, After bills, Left over) opens by default, and opens again with each new run. The + button still closes it.
+  - Something "paid by" an income counts in full for it. Something on "General income" is shared between the incomes in proportion to what each brings in.
 - The breakdown row is hidden by default and opens with the card's **+** button.
 - **Editing:** the card's **Edit** button reopens the same three questions with the saved answers filled in, and zooms in on the card. Changes mirror live. **Done** shows "Changes saved", and **Cancel / Escape** puts the card back exactly as it was (it isn't deleted). Only one thing is filled in at a time: Edit does nothing while another income or a system name is being entered.
 
@@ -144,7 +149,7 @@ Deleting should never be easy to do by accident.
   6. Funded by (optional). Only shown when there's an income. Lists each income plus "General income", and starts on General income.
 - Answers mirror live on the card; its buttons and connector are disabled meanwhile. Done shows "Saving added" (or "Changes saved"); a blank name becomes "Saving". Cancel / Escape removes a new card or restores an edited one.
 - **On the card:**
-  - The contribution per month (weekly × 52 ÷ 12, every 2 weeks × 26 ÷ 12, yearly ÷ 12), with the Month / Annual toggle.
+  - The contribution per month, with the Month / Annual toggle. For savings **a month is four weeks**, because that's how people set their contributions: weekly × 4, every 2 weeks × 2, monthly × 1, yearly ÷ 12. (Income and expenses still use 52 ÷ 12, so a weekly paycheck is 4.33 weeks a month.) Annual is the month times 12.
   - "% of income" = monthly contribution ÷ total monthly income.
   - "Funded by [income]" (or "General income").
   - The goal with "N months to go at this rate" (goal ÷ monthly contribution, no balance needed).
@@ -174,3 +179,4 @@ Deleting should never be easy to do by accident.
 
 - What happens to income added while no system exists (not possible today, because a system is required first).
 - How take-home, bills and left over are worked out from connections.
+- The Results tab: what counts as a problem and how it's shown. See [results.md](results.md).

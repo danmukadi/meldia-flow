@@ -14,6 +14,10 @@
 
 The prices live in code in one place, `src/lib/pricing.ts`, so the sign-up prompt, the paywall and checkout can all show the same numbers.
 
+## Open question
+
+Flow is a planning tool, so people may open it only a few times a year. $9 a month then costs more than its use, and the yearly plan may fit better. To watch in the trial: how often people return, and which plan they pick. See "Replay value for Flow" in [ideas.md](ideas.md).
+
 ## Not built yet
 
 - Payments and checkout. The main Meldia app already uses Stripe.

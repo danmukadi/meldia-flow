@@ -9,6 +9,11 @@ import { useEffect, useState } from 'react';
 //                traces around its outline (used while adding something).
 //   mode 'diamond': a checkerboard diamond (5x5) with a gold dot glowing in
 //                its center (used while the system is being analyzed).
+// Options: `square` is the size of each square in px; `paused` freezes it; `glow`
+// turns the moving square gold with a glow (the solutions on the Results tab
+// freeze and glow gold while hovered); `travel` makes a square circle the
+// diamond's edge (diamond only; by default just its gold dot glows, and with
+// `travel` the gold dot is gone, leaving a plain checkerboard diamond).
 const SIZE = 4; // 4x4 squares
 const SQUARE = 3; // px
 const GAP = 1; // px
@@ -32,46 +37,63 @@ const PLUS_PATH = [1, 2, 7, 11, 14, 13, 8, 4];
 // Diamond mode: 5x5 grid, cells with |dx| + |dy| <= 2 form the diamond.
 const DIAMOND_SIZE = 5
 const DIAMOND_CENTER = 12
+// Clockwise around the diamond's edge, from the top.
+const DIAMOND_PATH = [2, 8, 14, 18, 22, 16, 10, 6]
 
-function DiamondLoader({ tick }: { tick: number }) {
-  // the gold dot's glow breathes in and out
-  const glow = (Math.sin(tick * 0.5) + 1) / 2
+function DiamondLoader({ tick, square, glowing, travel }: { tick: number; square: number; glowing: boolean; travel: boolean }) {
+  // the gold dot's glow breathes in and out (full while `glowing`)
+  const glow = glowing ? 1 : (Math.sin(tick * 0.5) + 1) / 2
   return (
     <div
       className='grid shrink-0'
-      style={{ gridTemplateColumns: `repeat(${DIAMOND_SIZE}, ${SQUARE}px)`, gap: GAP }}
+      style={{ gridTemplateColumns: `repeat(${DIAMOND_SIZE}, ${square}px)`, gap: GAP }}
       role='status'
       aria-label='Analyzing'
     >
       {Array.from({ length: DIAMOND_SIZE * DIAMOND_SIZE }, (_, cell) => {
         const r = Math.floor(cell / DIAMOND_SIZE), c = cell % DIAMOND_SIZE
         const inside = Math.abs(r - 2) + Math.abs(c - 2) <= 2
-        if (!inside) return <span key={cell} style={{ width: SQUARE, height: SQUARE }} />
-        if (cell === DIAMOND_CENTER) {
+        if (!inside) return <span key={cell} style={{ width: square, height: square }} />
+        if (cell === DIAMOND_CENTER && !travel) {
           return (
             <span
               key={cell}
               className='relative z-10 bg-mygold'
-              style={{ width: SQUARE, height: SQUARE, boxShadow: `0 0 ${3 + glow * 5}px ${1 + glow}px rgba(255, 199, 0, ${0.5 + glow * 0.5})` }}
+              style={{ width: square, height: square, boxShadow: `0 0 ${3 + glow * 5}px ${1 + glow}px rgba(255, 199, 0, ${0.5 + glow * 0.5})` }}
             />
           )
         }
-        return <span key={cell} className={(r + c) % 2 === 0 ? 'bg-gray-300' : 'bg-gray-200'} style={{ width: SQUARE, height: SQUARE }} />
+        if (travel && cell === DIAMOND_PATH[tick % DIAMOND_PATH.length]) {
+          return (
+            <span
+              key={cell}
+              className={`relative z-10 ${glowing ? 'bg-mygold' : 'bg-black'}`}
+              style={{ width: square, height: square, ...(glowing ? { boxShadow: '0 0 8px 2px rgba(255, 199, 0, 0.9)' } : null) }}
+            />
+          )
+        }
+        return <span key={cell} className={(r + c) % 2 === 0 ? 'bg-gray-300' : 'bg-gray-200'} style={{ width: square, height: square }} />
       })}
     </div>
   )
 }
 
-export default function CheckerLoader({ mode = 'snake' }: { mode?: 'snake' | 'plus' | 'diamond' }) {
+export default function CheckerLoader({ mode = 'snake', square = SQUARE, paused = false, glow = false, travel = false }: {
+  mode?: 'snake' | 'plus' | 'diamond'
+  square?: number
+  paused?: boolean
+  glow?: boolean
+  travel?: boolean
+}) {
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const id = setInterval(() => setTick(t => t + 1), STEP_MS);
     return () => clearInterval(id);
-  }, []);
+  }, [paused]);
 
-  if (mode === 'diamond') return <DiamondLoader tick={tick} />;
+  if (mode === 'diamond') return <DiamondLoader tick={tick} square={square} glowing={glow} travel={travel} />;
 
   const path = mode === 'plus' ? PLUS_PATH : SNAKE_PATH;
   const active = path[tick % path.length];
@@ -79,17 +101,23 @@ export default function CheckerLoader({ mode = 'snake' }: { mode?: 'snake' | 'pl
   return (
     <div
       className='grid shrink-0'
-      style={{ gridTemplateColumns: `repeat(${SIZE}, ${SQUARE}px)`, gap: GAP }}
+      style={{ gridTemplateColumns: `repeat(${SIZE}, ${square}px)`, gap: GAP }}
       role='status'
       aria-label={mode === 'plus' ? 'Thinking' : 'Loading'}
     >
       {Array.from({ length: SIZE * SIZE }, (_, cell) => {
         const checker = (Math.floor(cell / SIZE) + (cell % SIZE)) % 2 === 0;
         const color =
-          cell === active ? 'bg-black'
+          cell === active ? (glow ? 'bg-mygold' : 'bg-black')
           : mode === 'plus' ? (PLUS_CELLS.has(cell) ? 'bg-gray-400' : 'bg-gray-200')
           : checker ? 'bg-gray-300' : 'bg-gray-200';
-        return <span key={cell} className={color} style={{ width: SQUARE, height: SQUARE }} />;
+        return (
+          <span
+            key={cell}
+            className={`${color} ${cell === active && glow ? 'relative z-10' : ''}`}
+            style={{ width: square, height: square, ...(cell === active && glow ? { boxShadow: '0 0 8px 2px rgba(255, 199, 0, 0.9)' } : null) }}
+          />
+        );
       })}
     </div>
   );

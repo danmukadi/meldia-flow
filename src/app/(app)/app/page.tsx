@@ -32,12 +32,14 @@ import IncomeFlowCard from '@/components/app/income-card/IncomeFlowCard';
 import ExpenseCard from '@/components/app/expense-card/ExpenseCard';
 import ExpenseGroupCard from '@/components/app/expense-card/ExpenseGroupCard';
 import SavingsFlowCard from '@/components/app/savings-card/SavingsCard';
+import SuggestedEdit, { suggestionTarget } from '@/components/app/board/SuggestedEdit';
+import { analyze } from '@/lib/flow/results';
 // Board data, money math and rules live in src/lib/flow (shared with the server later)
 import type { ExpenseGroupItem } from '@/lib/flow/types';
 import {
-  JUMPSTART_KEY_ID, JUMPSTART_KEY_SIZE, INCOME_FLOW_SIZE, EXPENSE_SIZE, EXPENSE_GROUP_SIZE, SAVING_SIZE,
+  JUMPSTART_KEY_ID, JUMPSTART_KEY_SIZE, INCOME_FLOW_SIZE, EXPENSE_SIZE, EXPENSE_GROUP_SIZE, SAVING_SIZE, PLACEMENT_GAP,
   SYSTEM_FOCUS_ZOOM, INCOME_FOCUS_ZOOM, EXPENSE_FOCUS_ZOOM, SAVING_FOCUS_ZOOM,
-  SYSTEM_LINK_COLOR,
+  SYSTEM_LINK_COLOR, RELAXED_RUN_RULES,
 } from '@/lib/flow/constants';
 import { findFreeSpot as findFreeSpotAmong } from '@/lib/flow/placement';
 import { systemComponentIds as reachableFromSystem } from '@/lib/flow/graph';
@@ -45,7 +47,7 @@ import { boardCards as cardsOn, connectionPath as pathBetween, positionOf as pos
 import { cutConnection as cutLink, linkComponents, linkIncomeToSystem, moveComponents, removeComponents, removeSystem, setPayerLink } from '@/lib/flow/actions';
 import {
   canRunSystem as canRun, monthlyIncomeTotal as totalMonthlyIncome,
-  nextStepMessage as nextStepFor, systemHealth, systemStats,
+  nextStepMessage as nextStepFor, systemHealth, systemStats, incomeShares,
 } from '@/lib/flow/stats';
 
 // Grid configuration
@@ -70,6 +72,13 @@ export default function Test2Page() {
   const [isSidebarExpanded, setIsSidebarExpanded] = useState(false); // slides open on load (see effect below)
   const [isSidebarHovered, setIsSidebarHovered] = useState(false);
   const [sidebarTab, setSidebarTab] = useState<string>(SIDEBAR_TABS[0].id);
+  // The solution open on the Results tab: the grid shows its suggested edit.
+  const [openSolutionId, setOpenSolutionId] = useState<string | null>(null);
+  // Every run bumps `runCount` (which remounts the Results panel) and sets
+  // `introPending`; the panel clears it when it plays the intro, so the intro
+  // plays once per run and never when returning to the tab or from a solution.
+  const [runCount, setRunCount] = useState(0);
+  const [introPending, setIntroPending] = useState(false);
 
   // Command Center "add" mode: the + button swaps the panel for a search
   // list of things to add. V1 rule: until a system exists, System is the
@@ -270,6 +279,39 @@ export default function Test2Page() {
     const c = centerOf(p, size);
     flyTo(c.x, c.y, zoomTo);
   };
+
+  // Open (or close, with null) a solution from the Results tab. Opening flies
+  // to the card it would edit, framing it and its suggested copy in the part
+  // of the screen the sidebar leaves free.
+  // What a run finds, worked out from the board (the Results tab, its fixes and their previews).
+  const analysis = analyze(board);
+  const SIDEBAR_WIDTH = 352; // w-[22rem]
+  const SUGGESTION_MAX_ZOOM = 0.7;
+  const openSolution = (id: string | null) => {
+    setOpenSolutionId(id);
+    const solution = analysis.solutions.find(s => s.id === id);
+    const target = solution && suggestionTarget(board, solution);
+    if (!target) return;
+    const { card, size } = target;
+    // frame the card and its suggested copy, plus the income card when the
+    // suggestion changes something else, so its improvement is in view too
+    let left = card.position.x, top = card.position.y;
+    let right = card.position.x + size.width * 2 + PLACEMENT_GAP, bottom = card.position.y + size.height;
+    const income = solution.target !== 'income' ? incomeFlows[0] : undefined;
+    if (income) {
+      left = Math.min(left, income.position.x);
+      top = Math.min(top, income.position.y);
+      right = Math.max(right, income.position.x + INCOME_FLOW_SIZE.width);
+      bottom = Math.max(bottom, income.position.y + INCOME_FLOW_SIZE.height);
+    }
+    // zoom out to take it all in, never in (at most SUGGESTION_MAX_ZOOM, and no closer than the view is now)
+    const zoomTo = Math.min(zoom, SUGGESTION_MAX_ZOOM, (window.innerWidth - SIDEBAR_WIDTH - 160) / (right - left), (window.innerHeight - 160) / (bottom - top));
+    flyTo((left + right) / 2 - SIDEBAR_WIDTH / 2 / zoomTo, (top + bottom) / 2, zoomTo);
+  };
+  const activeSolution = sidebarTab === 'results' && isSidebarExpanded ? analysis.solutions.find(s => s.id === openSolutionId) : undefined;
+  // With a suggestion open, the income cards show what it would improve (the one
+  // it edits is dimmed and shows it on its suggested copy instead).
+  const projectedBoard = activeSolution && activeSolution.target !== 'income' ? activeSolution.apply(board) : null;
 
   // New income card beside the system key, zoomed in on, with the Command
   // Center switched to its questions.
@@ -608,7 +650,7 @@ export default function Test2Page() {
 
   const runSystem = () => {
     if (runState !== 'idle') return;
-    if (hasAccounts && !user) {
+    if (hasAccounts && !user && !RELAXED_RUN_RULES) {
       if (!guestRuns.hasFreeRun) {
         setSignUpReason('runs');
         return;
@@ -620,6 +662,9 @@ export default function Test2Page() {
       setRunState('done');
       setTimeout(() => {
         setRunState('idle');
+        setOpenSolutionId(null); // show the results, not a solution left open
+        setRunCount(n => n + 1);
+        setIntroPending(true);
         setSidebarTab('results');
         setIsSidebarExpanded(true);
       }, RUN_SUCCESS_MS);
@@ -701,7 +746,7 @@ export default function Test2Page() {
       )}
 
       {/* Main Menu - expandable sidebar */}
-      <LeftSidebar isSidebarExpanded={isSidebarExpanded} setIsSidebarExpanded={setIsSidebarExpanded} isSidebarHovered={isSidebarHovered} setIsSidebarHovered={setIsSidebarHovered} sidebarTab={sidebarTab} setSidebarTab={setSidebarTab} hasSystem={hasSystem} systemName={systemName} isNamingSystem={isNamingSystem} isConfirmingDelete={isConfirmingDelete} setIsConfirmingDelete={setIsConfirmingDelete} cancelDelete={cancelDelete} deleteSystem={deleteSystem} pushHistory={pushHistory} systemComponentIds={systemComponentIds} createdLabel={createdLabel} health={health} stats={stats} savedSystems={visibleSavedSystems} activeSystemId={savedSystemId} isSignedIn={!!user} isLoadingSaved={isLoadingSaved} />
+      <LeftSidebar isSidebarExpanded={isSidebarExpanded} setIsSidebarExpanded={setIsSidebarExpanded} isSidebarHovered={isSidebarHovered} setIsSidebarHovered={setIsSidebarHovered} sidebarTab={sidebarTab} setSidebarTab={setSidebarTab} hasSystem={hasSystem} systemName={systemName} isNamingSystem={isNamingSystem} isConfirmingDelete={isConfirmingDelete} setIsConfirmingDelete={setIsConfirmingDelete} cancelDelete={cancelDelete} deleteSystem={deleteSystem} pushHistory={pushHistory} systemComponentIds={systemComponentIds} createdLabel={createdLabel} health={health} stats={stats} savedSystems={visibleSavedSystems} activeSystemId={savedSystemId} isSignedIn={!!user} isLoadingSaved={isLoadingSaved} openSolutionId={openSolutionId} onOpenSolution={openSolution} resultsIntroId={runCount} introPending={introPending} setIntroPending={setIntroPending} analysis={analysis} />
 
       {/* Canvas-synchronized layer for square workspace */}
       <div
@@ -736,9 +781,13 @@ export default function Test2Page() {
               onDelete={() => { pushHistory(); deleteIncomeFlow(income.id); }}
               onEdit={() => editIncome(income.id)}
               onConnectEnd={at => linkFromOrb(income.id, at)}
-              // flat rectangle for now; it takes its funnel shape once
-              // where the money goes is known from its connections
-              shaped={false}
+              // the funnel follows what the income pays for: flat until an
+              // expense or saving is on the board (see incomeShares)
+              shaped={incomeShares(projectedBoard ?? board, income.id) !== null}
+              shares={incomeShares(projectedBoard ?? board, income.id) ?? undefined}
+              compareShares={projectedBoard ? incomeShares(board, income.id) ?? undefined : undefined}
+              forceBreakdown={!!projectedBoard}
+              runId={runCount}
             />
           </div>
         ))}
@@ -813,6 +862,11 @@ export default function Test2Page() {
             />
           </div>
         ))}
+
+        {/* The open solution's suggested edit: the card dimmed, a copy beside it */}
+        {activeSolution && (
+          <SuggestedEdit board={board} solution={activeSolution} monthlyIncome={monthlyIncomeTotal} incomeName={incomeName} />
+        )}
 
         {/* Selected components: a blue outline around each */}
         {selectableCards

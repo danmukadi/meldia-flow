@@ -54,8 +54,23 @@ const FUNNEL_MAX_HEIGHT = 0.65
 //   shaped:   false = the funnel is a flat rectangle, because where the money goes
 //             (take-home, bills, left over) isn't known yet. It takes its funnel
 //             shape once those come from connected components.
+//   runId:    goes up with every run of the system (0 = never run). From a run on
+//             the breakdown row opens by default; the + button still closes it.
+//   forceBreakdown: open the breakdown row whatever the + button says (a suggestion
+//             on the grid is showing what it would improve)
+//   compareShares: the shares as they are now, when `shares` shows what a
+//             suggestion would change: Left over then turns green and shows its
+//             gain under it (arrow and amount, like the old "vs last period" metric)
+//   shares:   what's left of the income after each stage (Income, Take-home, After
+//             bills, Left over), as shares of the income: they size the funnel's
+//             blocks and the amounts. The last can go below 0. Left out = the
+//             demo shares for each period (/app/test).
 interface IncomeFlowCardProps {
   shaped?: boolean
+  shares?: number[]
+  runId?: number
+  forceBreakdown?: boolean
+  compareShares?: number[]
   source?: string
   payAmount?: number
   frequency?: PayFrequency
@@ -80,6 +95,10 @@ export default function IncomeFlowCard({
   onEdit,
   onConnectEnd,
   shaped = true,
+  shares,
+  runId = 0,
+  forceBreakdown = false,
+  compareShares,
 }: IncomeFlowCardProps = {}) {
   const incomeFor = (per: Period) => incomeForPeriod(payAmount, frequency, per)
   // Delete needs two clicks: the first arms it (red) for a few seconds.
@@ -91,13 +110,24 @@ export default function IncomeFlowCard({
   }, [deleteArmed])
   const [periodIndex, setPeriodIndex] = useState(1) // starts on Month
   // The Income / Take-home / After bills / Left over breakdown is extra info,
-  // hidden until expanded with the + button.
-  const [showBreakdown, setShowBreakdown] = useState(false)
+  // hidden until expanded with the + button. Once the system has been run it
+  // starts open, and opens again with each new run.
+  const [showBreakdown, setShowBreakdown] = useState(runId > 0)
+  const [seenRun, setSeenRun] = useState(runId)
+  if (runId !== seenRun) {
+    setSeenRun(runId)
+    setShowBreakdown(true)
+  }
+  const breakdownOpen = showBreakdown || forceBreakdown
   const period = PERIODS[periodIndex]
   // Funnel block heights, animated from the old period's shape to the new one.
   // Not shaped yet: every block is full height, so the funnel is a rectangle.
   // Switching shaped on later animates it into the funnel.
-  const funnelSteps = useTweened(period.shares.map((share) => (shaped ? share : 1) * FUNNEL_MAX_HEIGHT))
+  const stageShares = shares ?? period.shares
+  // a block never closes up completely, even with nothing left over
+  // what a suggestion would add to Left over, per the period shown (0 when not comparing)
+  const leftOverGain = compareShares && shaped ? (stageShares[STAGES.length - 1] - compareShares[STAGES.length - 1]) * incomeFor(period.per) : 0
+  const funnelSteps = useTweened(stageShares.map((share) => (shaped ? Math.min(1, Math.max(0.02, share)) : 1) * FUNNEL_MAX_HEIGHT))
 
   return (
         <div className='relative flex flex-col bg-white border-gray-200 border-[0.5px] p-5 rounded-xl h-[30rem] w-[46rem] shadow-sm'>
@@ -160,7 +190,7 @@ export default function IncomeFlowCard({
                 {/* Metrics row: one per funnel block in columns 1-4.
                     -mx-5 + px-5 lines each metric up with its column.
                     Collapsed by default; slides open (grid-rows 0fr -> 1fr) with the + button. */}
-                <div className={`relative z-10 grid transition-[grid-template-rows,opacity] duration-300 ease-out ${showBreakdown ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
+                <div className={`relative z-10 grid transition-[grid-template-rows,opacity] duration-300 ease-out ${breakdownOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
                 <div className='overflow-hidden'>
                 <div className='-mx-5 mt-6 grid grid-cols-5'>
                     {STAGES.map((stage, i) => (
@@ -171,14 +201,25 @@ export default function IncomeFlowCard({
                             {shaped || i === 0 ? (
                                 <>
                                     <AnimatedNumber
-                                        value={incomeFor(period.per) * (shaped ? period.shares[i] : 1)}
+                                        value={incomeFor(period.per) * (shaped ? stageShares[i] : 1)}
                                         format={formatCurrency}
                                         // the last stage (Left over) is the headline number, so it's much bigger
-                                        className={`mt-1 block font-sans-flex font-medium tabular-nums ${i === STAGES.length - 1 ? 'text-3xl tracking-tight' : 'text-sm'}`}
+                                        // (green while a suggestion is raising it, red when it's below 0)
+                                        className={`mt-1 block font-sans-flex font-medium tabular-nums transition-colors duration-500 ${i === STAGES.length - 1 ? 'text-3xl tracking-tight' : 'text-sm'} ${i === STAGES.length - 1 && leftOverGain >= 0.5 ? 'text-green-600' : shaped && stageShares[i] < 0 ? 'text-red-600' : ''}`}
                                     />
                                     <p className='font-sans-flex text-[11px] tabular-nums text-gray-400'>
-                                        <AnimatedNumber value={(shaped ? period.shares[i] : 1) * 100} format={formatPercent} /> of income
+                                        <AnimatedNumber value={(shaped ? stageShares[i] : 1) * 100} format={formatPercent} /> of income
                                     </p>
+                                    {/* what the open suggestion would add, in the style of the "vs last period" metric */}
+                                    {i === STAGES.length - 1 && leftOverGain >= 0.5 && (
+                                        <div className='mt-2'>
+                                            <p className='font-outfit text-[11px] uppercase tracking-wider text-gray-500'>With this</p>
+                                            <p className='mt-1 flex items-center gap-0.5 font-sans-flex text-sm font-medium tabular-nums text-green-600'>
+                                                <i className='bx bx-up-arrow-alt text-base'></i>
+                                                <AnimatedNumber value={leftOverGain} format={formatCurrency} />
+                                            </p>
+                                        </div>
+                                    )}
                                 </>
                             ) : (
                                 <>
@@ -247,13 +288,13 @@ export default function IncomeFlowCard({
                 {/* Expand / collapse the breakdown */}
                 <button
                     type='button'
-                    aria-label={showBreakdown ? 'Collapse' : 'Expand'}
-                    title={showBreakdown ? 'Collapse' : 'Expand'}
+                    aria-label={breakdownOpen ? 'Collapse' : 'Expand'}
+                    title={breakdownOpen ? 'Collapse' : 'Expand'}
                     onClick={() => setShowBreakdown(!showBreakdown)}
                     disabled={editing}
                     className={CIRCLE_BUTTON}
                 >
-                    <i className={`bx ${showBreakdown ? 'bx-minus' : 'bx-plus'} ${CIRCLE_ICON}`}></i>
+                    <i className={`bx ${breakdownOpen ? 'bx-minus' : 'bx-plus'} ${CIRCLE_ICON}`}></i>
                 </button>
 
                 <button

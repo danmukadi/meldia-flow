@@ -29,6 +29,7 @@ Under **Authentication → Providers**, email is on by default.
 ## How it works in the app
 
 - **Guests** can build a system and run it `FREE_GUEST_RUNS` times (2, set in `src/hooks/useGuestRuns.ts`). The next run asks them to sign up. The count is kept in their browser, which makes it a soft limit for v1. A real limit would be checked on the server.
+- **While testing:** in development only, the guest limit is off and a system can be run without an income or an expense (`RELAXED_RUN_RULES` in `src/lib/flow/constants.ts`). Production always uses the real rules.
 - **Save System:**
   - Guests are asked to sign up first.
   - Signed-in users save to their account through `saveSystem` in `src/server/systems.ts`.

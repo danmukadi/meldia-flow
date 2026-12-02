@@ -50,7 +50,7 @@ export default function SavingsCard({
   // the connector orb was dragged and released at this screen point
   onConnectEnd?: (at: { x: number; y: number }) => void
 } = {}) {
-  // everything is shown per month: weekly x 52 / 12, every 2 weeks x 26 / 12, yearly / 12
+  // everything is shown per month: for savings a month is 4 weeks (weekly x 4, every 2 weeks x 2, yearly / 12)
   const monthly = monthlySaving(amount, frequency)
   const share = monthlyIncome ? (monthly / monthlyIncome) * 100 : null
   // months to reach the goal at this rate (no balance needed: goal / monthly)

@@ -1,6 +1,10 @@
 'use client'
 
 import type { SystemStats } from '@/lib/flow/stats'
+import type { Analysis } from '@/lib/flow/results'
+import ResultsPanel from './ResultsPanel'
+import ResultsStart from './ResultsStart'
+import SolutionDetail from './SolutionDetail'
 import SavedSystems, { type SavedSystem } from './SavedSystems'
 
 // The left sidebar: the active system, its stats, saved systems, the tabs on
@@ -41,9 +45,27 @@ interface LeftSidebarProps {
   activeSystemId: string | null
   isSignedIn: boolean
   isLoadingSaved: boolean
+  // the solution open on the Results tab (the grid shows its suggested edit)
+  analysis: Analysis // what a run finds, worked out from the board
+  openSolutionId: string | null
+  onOpenSolution: (id: string | null) => void
+  resultsIntroId: number // goes up with every run: a new one replays the Results intro
+  introPending: boolean // a run is waiting to play its intro on the Results tab
+  setIntroPending: (pending: boolean) => void
 }
 
-export default function LeftSidebar({ isSidebarExpanded, setIsSidebarExpanded, isSidebarHovered, setIsSidebarHovered, sidebarTab, setSidebarTab, hasSystem, systemName, isNamingSystem, isConfirmingDelete, setIsConfirmingDelete, cancelDelete, deleteSystem, pushHistory, systemComponentIds, createdLabel, health, stats, savedSystems, activeSystemId, isSignedIn, isLoadingSaved }: LeftSidebarProps) {
+export default function LeftSidebar({ isSidebarExpanded, setIsSidebarExpanded, isSidebarHovered, setIsSidebarHovered, sidebarTab, setSidebarTab, hasSystem, systemName, isNamingSystem, isConfirmingDelete, setIsConfirmingDelete, cancelDelete, deleteSystem, pushHistory, systemComponentIds, createdLabel, health, stats, savedSystems, activeSystemId, isSignedIn, isLoadingSaved, openSolutionId, onOpenSolution, resultsIntroId, introPending, setIntroPending, analysis }: LeftSidebarProps) {
+  const openSolution = analysis.solutions.find(s => s.id === openSolutionId)
+  // Before the first run, the Results tab is a checklist of what it takes to get results.
+  const hasRun = resultsIntroId > 0
+  const count = (type: string) => stats.types.find(t => t.type === type)?.count ?? 0
+  const resultsSteps = [
+    { label: 'Create your system', done: hasSystem },
+    { label: 'Add an income', done: count('Income') > 0 },
+    { label: 'Add an expense', done: count('Expenses') > 0 },
+    { label: 'Press Run system', done: hasRun },
+  ]
+
   return (
     <>
       {/* Expanded sidebar */}
@@ -77,13 +99,19 @@ export default function LeftSidebar({ isSidebarExpanded, setIsSidebarExpanded, i
           ))}
         </div>
 
-        {/* Sidebar content - empty, ready for redesign. Same padding as before. */}
-        <div className="flex flex-col mt-10 h-full gap-5 overflow-y-auto pb-10 px-6">
+        {/* Sidebar content: the Results tab, or the home view for every other tab */}
+        <div className={`flex flex-col mt-10 h-full gap-5 overflow-y-auto pb-10 px-6 ${sidebarTab === 'results' ? 'no-scrollbar' : ''}`}>
+          {sidebarTab === 'results' ? (!hasRun
+            ? <ResultsStart steps={resultsSteps} />
+            : openSolution
+            ? <SolutionDetail solution={openSolution} analysis={analysis} onBack={() => onOpenSolution(null)} />
+            : <ResultsPanel key={resultsIntroId} analysis={analysis} onOpenSolution={onOpenSolution} introPending={introPending} setIntroPending={setIntroPending} />
+          ) : <>
           <div className='mt-10'>
              <img src='/logo/meldia-flow-logo.svg' alt='Meldia Flow' className='mb-8 h-14 w-auto' />
              <p className='text-sm font-light font-outfit'>Welcome back, Daniel!</p>
           <p className='text-3xl font-outfit'>Your FlowMap</p>
-          <p className='mt-8 text-sm font-extralight font-jetbrains-mono  leading-relaxed'>
+          <p className='mt-8 text-sm font-light font-outfit leading-relaxed'>
             Meldia Flow maps how your money moves. Add your income, bills and accounts as cards, connect them, and see where every dollar goes each week, month and year.
           </p>
           </div>
@@ -215,7 +243,14 @@ export default function LeftSidebar({ isSidebarExpanded, setIsSidebarExpanded, i
 
           {/* Saved systems: from the user's account */}
           <SavedSystems systems={savedSystems} activeId={activeSystemId} isSignedIn={isSignedIn} isLoading={isLoadingSaved} />
+          </>}
         </div>
+
+        {/* Results tab: the scrollbar is hidden, so the content fades out at the
+            bottom edge to show there's more below */}
+        {sidebarTab === 'results' && (
+          <div className='pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-white to-transparent' />
+        )}
       </div>
 
       {/* Retracted tab */}
