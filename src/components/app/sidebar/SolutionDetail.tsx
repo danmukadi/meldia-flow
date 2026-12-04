@@ -1,10 +1,13 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { formatDollars } from '@/lib/flow/money'
 import type { Analysis, Solution } from '@/lib/flow/results'
 import Goldie from '../Goldie'
 import VoiceBars from './VoiceBars'
+import { FixPrompt } from '../feedback/FeedbackPrompts'
+import { sendPrompt } from '../feedback/sendFeedback'
+import { getFeedbackState, markDone } from '@/hooks/feedbackStore'
 
 // What happens if the user picks one solution: the sidebar shows the month
 // before and after and what it costs them, while the grid shows the suggested
@@ -16,7 +19,9 @@ const money = formatDollars
 // The type label's color, by the kind of card the solution changes (as on the grid).
 const KIND_COLOR = { saving: 'text-blue', expense: 'text-red-500', group: 'text-red-500', income: 'text-green-600' }
 
-export default function SolutionDetail({ solution, analysis, onBack }: { solution: Solution; analysis: Analysis; onBack: () => void }) {
+export default function SolutionDetail({ solution, analysis, feedbackOn, onBack }: { solution: Solution; analysis: Analysis; feedbackOn: boolean; onBack: () => void }) {
+  // asked once per fix: decided when the page opens
+  const [askFix] = useState(() => feedbackOn && !getFeedbackState().done.includes(`fix:${solution.id}`))
   // Escape goes back to the results
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onBack() }
@@ -117,6 +122,16 @@ export default function SolutionDetail({ solution, analysis, onBack }: { solutio
         ))}
       </div>
       <p className='mt-4 text-sm font-light font-outfit leading-relaxed text-gray-500'>{solution.note}</p>
+
+      {/* Would they really do it? */}
+      {askFix && (
+        <div className='mt-10'>
+          <FixPrompt onSend={async data => {
+            markDone(`fix:${solution.id}`)
+            return sendPrompt('fix', data, analysis, solution.id)
+          }} />
+        </div>
+      )}
     </div>
   )
 }

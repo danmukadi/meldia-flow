@@ -32,13 +32,14 @@ interface AddListProps {
   closeAddMode: () => void
   addResults: AddOption[]
   handleAddChoice: (id: AddOptionId) => void
+  lockedIds: AddOptionId[] // a guest is at the limit for these: they get a lock, and clicking asks them to sign up
   nextStepMessage: string
   canRunSystem: boolean
   runSystem: () => void
   runState: 'idle' | 'analyzing' | 'done'
 }
 
-export default function AddList({ addInputRef, hasSystem, addQuery, setAddQuery, closeAddMode, addResults, handleAddChoice, nextStepMessage, canRunSystem, runSystem, runState }: AddListProps) {
+export default function AddList({ addInputRef, hasSystem, addQuery, setAddQuery, closeAddMode, addResults, handleAddChoice, lockedIds, nextStepMessage, canRunSystem, runSystem, runState }: AddListProps) {
   return (
     // Command Center - add list: search bar with a list of things to add.
     // The default view once a system exists.
@@ -79,10 +80,12 @@ export default function AddList({ addInputRef, hasSystem, addQuery, setAddQuery,
             <button
               type="button"
               onClick={() => handleAddChoice(option.id)}
+              title={lockedIds.includes(option.id) ? 'Sign up to add more' : undefined}
               className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm font-outfit text-gray-700 transition-colors hover:bg-gray-100 cursor-pointer"
             >
               <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: option.color }} />
               {option.label}
+              {lockedIds.includes(option.id) && <i className="bx bx-lock-alt ml-auto text-sm text-gray-400"></i>}
             </button>
           </li>
         ))}

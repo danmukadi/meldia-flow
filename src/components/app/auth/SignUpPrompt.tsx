@@ -1,17 +1,109 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
+import type { AuthError } from '@supabase/supabase-js'
 import { getBrowserSupabase } from '@/lib/supabase/client'
+import { GUEST_LIMITS } from '@/lib/flow/constants'
 
-// Asks a guest to sign up (or sign in): after their free runs, or when they try
-// to save. Email + password through Supabase Auth. Basic styling for now, to be
-// designed.
+// Asks a guest to sign up (or sign in): when they try to save, hit the most a
+// guest can add, or want a true result. Email + password through Supabase Auth.
+// A small modal over the app: for v1 there's no sign-up page (docs/funnel.md).
+// Fields are checked as they go and again on submit, with a message under each
+// one that needs fixing; the server's own errors are put in plain words.
 
-export type SignUpReason = 'runs' | 'save'
+export type SignUpReason = 'save' | 'limit' | 'result' | 'login' | 'runs' | 'subscribe'
 
 const COPY: Record<SignUpReason, { title: string; note: string }> = {
-  runs: { title: 'Keep going with a free account', note: "You've used your free runs. Sign up to keep running your system and save it." },
   save: { title: 'Sign up to save your system', note: 'Saving keeps your system safe and lets you come back to it anytime.' },
+  // a guest hit the most they can add
+  limit: {
+    title: 'Add the rest of your system',
+    note: `Guests can add ${GUEST_LIMITS.income} income, ${GUEST_LIMITS.expense} expenses and ${GUEST_LIMITS.saving} saving, and no groups of expenses. Sign up free to add everything and keep it.`,
+  },
+  // from the guest result
+  result: { title: 'Get a true result', note: 'Your result only covers what you’ve added so far. Sign up free to add the rest of your system and keep it.' },
+  // a guest used their run and chose a free account
+  runs: { title: 'Sign up to run it again', note: 'A free account gets 2 runs and keeps one system, with no limit on what you add to it.' },
+  // a guest chose to subscribe: that needs an account first
+  subscribe: { title: 'Create your account first', note: 'A subscription belongs to an account. Sign up, then you can subscribe as soon as payments open.' },
+  // opened from the log in button: it starts on signing in
+  login: { title: 'Create your free account', note: 'Saving keeps your system safe and lets you come back to it anytime.' },
+}
+
+type Mode = 'sign-up' | 'sign-in'
+type Fields = { name: string; email: string; password: string; confirm: string }
+type FieldName = keyof Fields
+type Errors = Partial<Record<FieldName, string>>
+type FormError = { text: string; switchTo?: Mode }
+
+export const MIN_PASSWORD = 8
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const FIELD_ORDER: FieldName[] = ['name', 'email', 'password', 'confirm']
+
+function validate(mode: Mode, f: Fields): Errors {
+  const errors: Errors = {}
+  if (mode === 'sign-up' && !f.name.trim()) errors.name = 'Tell us what to call you.'
+  if (!f.email.trim()) errors.email = 'Enter your email.'
+  else if (!EMAIL_PATTERN.test(f.email.trim())) errors.email = 'That doesn’t look like an email address.'
+  if (!f.password) errors.password = mode === 'sign-up' ? 'Choose a password.' : 'Enter your password.'
+  else if (mode === 'sign-up' && f.password.length < MIN_PASSWORD) errors.password = `Use at least ${MIN_PASSWORD} characters.`
+  if (mode === 'sign-up') {
+    if (!f.confirm) errors.confirm = 'Type your password again.'
+    else if (f.confirm !== f.password) errors.confirm = 'The passwords don’t match.'
+  }
+  return errors
+}
+
+// What Supabase says, in plain words.
+export function friendlyError(error: AuthError): FormError {
+  const code = error.code ?? ''
+  const message = error.message.toLowerCase()
+  if (code === 'user_already_exists' || message.includes('already registered')) {
+    return { text: 'That email already has an account.', switchTo: 'sign-in' }
+  }
+  if (code === 'invalid_credentials' || message.includes('invalid login')) {
+    return { text: 'That email and password don’t match. Check them and try again.' }
+  }
+  if (code === 'email_not_confirmed' || message.includes('not confirmed')) {
+    return { text: 'Confirm your email first: check your inbox for the link we sent.' }
+  }
+  if (error.status === 429 || code.includes('rate_limit') || message.includes('rate limit')) {
+    return { text: 'Too many tries. Wait a minute and try again.' }
+  }
+  if (code === 'weak_password') return { text: 'That password is too easy to guess. Try a longer one, with numbers or symbols.' }
+  if (error.name === 'AuthRetryableFetchError' || message.includes('failed to fetch') || message.includes('network')) {
+    return { text: 'Can’t reach the server. Check your connection and try again.' }
+  }
+  return { text: error.message }
+}
+
+// One input with its message under it.
+function AuthField({ id, error, hint, trailing, ...input }: {
+  id: FieldName
+  error?: string
+  hint?: string
+  trailing?: ReactNode // sits at the right end of the input (the show / hide button)
+} & React.InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <div>
+      <div className='relative'>
+        <input
+          id={`auth-${id}`}
+          aria-label={input.placeholder}
+          aria-invalid={!!error}
+          aria-describedby={error ? `auth-${id}-error` : undefined}
+          {...input}
+          className={`w-full border-b bg-transparent pb-1.5 text-sm font-outfit text-black placeholder:text-gray-300 outline-none transition-colors ${trailing ? 'pr-8' : ''} ${error ? 'border-red-400' : 'border-gray-200 focus:border-black'}`}
+        />
+        {trailing}
+      </div>
+      {error ? (
+        <p id={`auth-${id}-error`} role='alert' className='mt-1 text-xs font-outfit text-red-500'>{error}</p>
+      ) : hint ? (
+        <p className='mt-1 text-xs font-outfit text-gray-400'>{hint}</p>
+      ) : null}
+    </div>
+  )
 }
 
 export default function SignUpPrompt({ reason, onClose, onSignedIn }: {
@@ -19,31 +111,85 @@ export default function SignUpPrompt({ reason, onClose, onSignedIn }: {
   onClose: () => void
   onSignedIn: () => void // signed in (or signed up with no email confirmation needed)
 }) {
-  const [mode, setMode] = useState<'sign-up' | 'sign-in'>('sign-up')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
+  const [mode, setMode] = useState<Mode>(reason === 'login' ? 'sign-in' : 'sign-up')
+  const [fields, setFields] = useState<Fields>({ name: '', email: '', password: '', confirm: '' })
+  const [touched, setTouched] = useState<Set<FieldName>>(new Set())
+  const [submitted, setSubmitted] = useState(false)
+  const [showPasswords, setShowPasswords] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState<{ tone: 'error' | 'info'; text: string } | null>(null)
+  const [formError, setFormError] = useState<FormError | null>(null)
+  const [sentTo, setSentTo] = useState<string | null>(null) // email confirmation is on: they finish from their inbox
   const supabase = getBrowserSupabase()
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  const errors = validate(mode, fields)
+  // a field's message shows once they've left it, or after they've tried to submit
+  const shown = (name: FieldName) => (submitted || touched.has(name) ? errors[name] : undefined)
+  const set = (name: FieldName) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFields(f => ({ ...f, [name]: e.target.value }))
+    setFormError(null)
+  }
+  const leave = (name: FieldName) => () => setTouched(t => new Set(t).add(name))
+
+  // Switching keeps the name and email, and starts the rest clean.
+  const switchMode = (next: Mode) => {
+    setMode(next)
+    setFields(f => ({ ...f, password: '', confirm: '' }))
+    setTouched(new Set())
+    setSubmitted(false)
+    setFormError(null)
+    setSentTo(null)
+  }
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!supabase) return
+    if (!supabase || busy) return
+    setSubmitted(true)
+    setFormError(null)
+    const first = FIELD_ORDER.find(name => errors[name])
+    if (first) {
+      document.getElementById(`auth-${first}`)?.focus()
+      return
+    }
     setBusy(true)
-    setMessage(null)
-    if (mode === 'sign-up') {
-      const { data, error } = await supabase.auth.signUp({ email, password })
-      if (error) setMessage({ tone: 'error', text: error.message })
-      else if (data.session) onSignedIn()
-      // email confirmation is on: they finish from their inbox
-      else setMessage({ tone: 'info', text: 'Check your email to confirm your account, then sign in.' })
-    } else {
-      const { error } = await supabase.auth.signInWithPassword({ email, password })
-      if (error) setMessage({ tone: 'error', text: error.message })
-      else onSignedIn()
+    const email = fields.email.trim().toLowerCase()
+    try {
+      if (mode === 'sign-up') {
+        // the name is kept with the account (user_metadata) and shown in the sidebar
+        const { data, error } = await supabase.auth.signUp({ email, password: fields.password, options: { data: { name: fields.name.trim() } } })
+        if (error) setFormError(friendlyError(error))
+        else if (data.session) onSignedIn()
+        // with email confirmation on, an email that's already taken comes back with no identities
+        else if (data.user && data.user.identities?.length === 0) setFormError({ text: 'That email already has an account.', switchTo: 'sign-in' })
+        else setSentTo(email)
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email, password: fields.password })
+        if (error) setFormError(friendlyError(error))
+        else onSignedIn()
+      }
+    } catch {
+      setFormError({ text: 'Something went wrong on our side. Try again in a moment.' })
     }
     setBusy(false)
   }
+
+  const eye = (
+    <button
+      type='button'
+      onClick={() => setShowPasswords(show => !show)}
+      aria-label={showPasswords ? 'Hide passwords' : 'Show passwords'}
+      title={showPasswords ? 'Hide passwords' : 'Show passwords'}
+      className='absolute right-0 top-0 flex h-6 w-6 items-center justify-center text-gray-400 transition-colors hover:text-black cursor-pointer'
+    >
+      <i className={`bx ${showPasswords ? 'bx-hide' : 'bx-show'} text-lg`}></i>
+    </button>
+  )
+  const passwordType = showPasswords ? 'text' : 'password'
 
   return (
     <div className='fixed inset-0 z-[60] flex items-center justify-center bg-black/30 backdrop-blur-[2px]' onMouseDown={onClose}>
@@ -56,14 +202,19 @@ export default function SignUpPrompt({ reason, onClose, onSignedIn }: {
       >
         <div className='flex items-start justify-between gap-4'>
           <div>
-            <p id='sign-up-title' className='text-lg font-outfit text-black'>{mode === 'sign-up' ? COPY[reason].title : 'Welcome back'}</p>
-            <p className='mt-1 text-xs font-jetbrains-mono font-extralight leading-relaxed text-gray-500'>
-              {mode === 'sign-up' ? COPY[reason].note : 'Sign in to keep going and save your system.'}
+            <p id='sign-up-title' className='text-lg font-outfit text-black'>
+              {sentTo ? 'Check your email' : mode === 'sign-up' ? COPY[reason].title : 'Welcome back'}
+            </p>
+            <p className='mt-1 text-sm font-light font-outfit leading-relaxed text-gray-500'>
+              {sentTo
+                ? `We sent a link to ${sentTo}. Open it to confirm your account, then come back and sign in here.`
+                : mode === 'sign-up' ? COPY[reason].note : 'Sign in to keep going and save your system.'}
             </p>
           </div>
           <button
             type='button'
             title='Close'
+            aria-label='Close'
             onClick={onClose}
             className='flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-gray-100 hover:text-black cursor-pointer'
           >
@@ -72,43 +223,65 @@ export default function SignUpPrompt({ reason, onClose, onSignedIn }: {
         </div>
 
         {!supabase ? (
-          <p className='mt-5 text-xs font-jetbrains-mono text-gray-500'>Accounts aren&apos;t set up yet.</p>
+          <p className='mt-5 text-sm font-light font-outfit text-gray-500'>Accounts aren&apos;t set up yet.</p>
+        ) : sentTo ? (
+          <button
+            type='button'
+            onClick={() => switchMode('sign-in')}
+            className='mt-5 w-full rounded-full bg-black py-2 text-sm font-outfit text-white transition-colors hover:bg-gray-800 cursor-pointer'
+          >
+            Go to sign in
+          </button>
         ) : (
-          <form onSubmit={submit} className='mt-5 flex flex-col gap-4'>
-            <input
-              type='email'
-              required
-              autoFocus
-              autoComplete='email'
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder='Email'
-              className='w-full border-b border-gray-200 bg-transparent pb-1.5 text-sm font-outfit text-black placeholder:text-gray-300 outline-none focus:border-black transition-colors'
-            />
-            <input
-              type='password'
-              required
-              minLength={6}
-              autoComplete={mode === 'sign-up' ? 'new-password' : 'current-password'}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder='Password'
-              className='w-full border-b border-gray-200 bg-transparent pb-1.5 text-sm font-outfit text-black placeholder:text-gray-300 outline-none focus:border-black transition-colors'
-            />
-            {message && (
-              <p className={`text-xs font-jetbrains-mono ${message.tone === 'error' ? 'text-red-500' : 'text-gray-600'}`}>{message.text}</p>
+          <form onSubmit={submit} noValidate className='mt-5 flex flex-col gap-4'>
+            {mode === 'sign-up' && (
+              <AuthField
+                id='name' type='text' autoFocus maxLength={60} autoComplete='name' placeholder='Name'
+                value={fields.name} onChange={set('name')} onBlur={leave('name')} error={shown('name')}
+              />
             )}
+            <AuthField
+              id='email' type='email' autoFocus={mode === 'sign-in'} autoComplete='email' placeholder='Email'
+              value={fields.email} onChange={set('email')} onBlur={leave('email')} error={shown('email')}
+            />
+            <AuthField
+              id='password' type={passwordType} autoComplete={mode === 'sign-up' ? 'new-password' : 'current-password'} placeholder='Password'
+              value={fields.password} onChange={set('password')} onBlur={leave('password')} error={shown('password')}
+              hint={mode === 'sign-up' ? `At least ${MIN_PASSWORD} characters` : undefined} trailing={eye}
+            />
+            {mode === 'sign-up' && (
+              <AuthField
+                id='confirm' type={passwordType} autoComplete='new-password' placeholder='Confirm password'
+                value={fields.confirm} onChange={set('confirm')} onBlur={leave('confirm')} error={shown('confirm')} trailing={eye}
+              />
+            )}
+
+            {formError && (
+              <p role='alert' className='rounded-lg bg-red-50 px-3 py-2 text-xs font-outfit leading-relaxed text-red-600'>
+                {formError.text}
+                {formError.switchTo && (
+                  <button
+                    type='button'
+                    onClick={() => switchMode(formError.switchTo!)}
+                    className='ml-1 underline underline-offset-2 hover:text-red-800 cursor-pointer'
+                  >
+                    {formError.switchTo === 'sign-in' ? 'Sign in instead' : 'Sign up instead'}
+                  </button>
+                )}
+              </p>
+            )}
+
             <button
               type='submit'
               disabled={busy}
-              className='rounded-full bg-black py-2 text-xs font-jetbrains-mono text-white transition-colors hover:bg-gray-800 cursor-pointer disabled:cursor-wait disabled:opacity-60'
+              className='rounded-full bg-black py-2 text-sm font-outfit text-white transition-colors hover:bg-gray-800 cursor-pointer disabled:cursor-wait disabled:opacity-60'
             >
               {busy ? 'One moment...' : mode === 'sign-up' ? 'Sign up' : 'Sign in'}
             </button>
             <button
               type='button'
-              onClick={() => { setMode(mode === 'sign-up' ? 'sign-in' : 'sign-up'); setMessage(null) }}
-              className='self-center text-xs font-jetbrains-mono text-gray-500 transition-colors hover:text-black cursor-pointer'
+              onClick={() => switchMode(mode === 'sign-up' ? 'sign-in' : 'sign-up')}
+              className='self-center text-xs font-outfit text-gray-500 transition-colors hover:text-black cursor-pointer'
             >
               {mode === 'sign-up' ? 'Already have an account? Sign in' : 'New here? Sign up'}
             </button>

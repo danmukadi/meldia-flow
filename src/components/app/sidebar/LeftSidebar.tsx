@@ -5,6 +5,8 @@ import type { Analysis } from '@/lib/flow/results'
 import ResultsPanel from './ResultsPanel'
 import ResultsStart from './ResultsStart'
 import SolutionDetail from './SolutionDetail'
+import { FeedbackLink } from '../feedback/FeedbackPrompts'
+import { sendPrompt } from '../feedback/sendFeedback'
 import SavedSystems, { type SavedSystem } from './SavedSystems'
 
 // The left sidebar: the active system, its stats, saved systems, the tabs on
@@ -44,7 +46,19 @@ interface LeftSidebarProps {
   savedSystems: SavedSystem[]
   activeSystemId: string | null
   isSignedIn: boolean
+  userName: string | null // the name they signed up with
+  accountsOn: boolean // accounts are set up and we know whether someone is signed in
+  onSignIn: () => void
+  onSignUp: () => void // from a guest's result: sign up for a true result
+  onSignOut: () => void
   isLoadingSaved: boolean
+  canStartNew: boolean
+  onStartNew: () => void
+  onOpenSaved: (id: string) => void
+  onOpenSettings: () => void // Settings is a page of its own
+  onRenameSaved: (system: SavedSystem) => void
+  onDeleteSaved: (system: SavedSystem) => void
+  systemLimit: number
   // the solution open on the Results tab (the grid shows its suggested edit)
   analysis: Analysis // what a run finds, worked out from the board
   openSolutionId: string | null
@@ -54,7 +68,7 @@ interface LeftSidebarProps {
   setIntroPending: (pending: boolean) => void
 }
 
-export default function LeftSidebar({ isSidebarExpanded, setIsSidebarExpanded, isSidebarHovered, setIsSidebarHovered, sidebarTab, setSidebarTab, hasSystem, systemName, isNamingSystem, isConfirmingDelete, setIsConfirmingDelete, cancelDelete, deleteSystem, pushHistory, systemComponentIds, createdLabel, health, stats, savedSystems, activeSystemId, isSignedIn, isLoadingSaved, openSolutionId, onOpenSolution, resultsIntroId, introPending, setIntroPending, analysis }: LeftSidebarProps) {
+export default function LeftSidebar({ isSidebarExpanded, setIsSidebarExpanded, isSidebarHovered, setIsSidebarHovered, sidebarTab, setSidebarTab, hasSystem, systemName, isNamingSystem, isConfirmingDelete, setIsConfirmingDelete, cancelDelete, deleteSystem, pushHistory, systemComponentIds, createdLabel, health, stats, savedSystems, activeSystemId, isSignedIn, userName, accountsOn, onSignIn, onSignUp, onSignOut, isLoadingSaved, canStartNew, onStartNew, onOpenSaved, onOpenSettings, onRenameSaved, onDeleteSaved, systemLimit, openSolutionId, onOpenSolution, resultsIntroId, introPending, setIntroPending, analysis }: LeftSidebarProps) {
   const openSolution = analysis.solutions.find(s => s.id === openSolutionId)
   // Before the first run, the Results tab is a checklist of what it takes to get results.
   const hasRun = resultsIntroId > 0
@@ -87,6 +101,8 @@ export default function LeftSidebar({ isSidebarExpanded, setIsSidebarExpanded, i
               onClick={() => {
                 if (tab.id === 'retract') {
                   setIsSidebarExpanded(false);
+                } else if (tab.id === 'settings') {
+                  onOpenSettings();
                 } else {
                   setSidebarTab(tab.id);
                 }
@@ -100,16 +116,32 @@ export default function LeftSidebar({ isSidebarExpanded, setIsSidebarExpanded, i
         </div>
 
         {/* Sidebar content: the Results tab, or the home view for every other tab */}
-        <div className={`flex flex-col mt-10 h-full gap-5 overflow-y-auto pb-10 px-6 ${sidebarTab === 'results' ? 'no-scrollbar' : ''}`}>
+        <div className={`flex flex-col mt-10 h-full gap-5 overflow-y-auto px-6 ${sidebarTab === 'results' ? 'no-scrollbar pb-10' : 'pb-24'}`}>
           {sidebarTab === 'results' ? (!hasRun
             ? <ResultsStart steps={resultsSteps} />
             : openSolution
-            ? <SolutionDetail solution={openSolution} analysis={analysis} onBack={() => onOpenSolution(null)} />
-            : <ResultsPanel key={resultsIntroId} analysis={analysis} onOpenSolution={onOpenSolution} introPending={introPending} setIntroPending={setIntroPending} />
+            ? <SolutionDetail key={openSolution.id} solution={openSolution} analysis={analysis} feedbackOn={accountsOn} onBack={() => onOpenSolution(null)} />
+            : <ResultsPanel key={resultsIntroId} analysis={analysis} isGuest={accountsOn && !isSignedIn} feedbackOn={accountsOn} onSignUp={onSignUp} onOpenSolution={onOpenSolution} introPending={introPending} setIntroPending={setIntroPending} />
           ) : <>
-          <div className='mt-10'>
-             <img src='/logo/meldia-flow-logo.svg' alt='Meldia Flow' className='mb-8 h-14 w-auto' />
-             <p className='text-sm font-light font-outfit'>Welcome back, Daniel!</p>
+          <div>
+             {/* The logo, with log out (or log in, for a guest) across from it */}
+             <div className='mb-6 flex items-center justify-between'>
+               <img src='/logo/meldia-flow-logo.svg' alt='Meldia Flow' className='h-10 w-auto' />
+               {accountsOn && (
+                 <button
+                   type='button'
+                   title={isSignedIn ? 'Log out' : 'Log in'}
+                   aria-label={isSignedIn ? 'Log out' : 'Log in'}
+                   onClick={isSignedIn ? onSignOut : onSignIn}
+                   className='flex h-9 w-9 items-center justify-center rounded-full border border-dashed border-gray-300 bg-white text-gray-500 transition-colors hover:border-gray-500 hover:bg-gray-100 hover:text-black cursor-pointer'
+                 >
+                   <i className='bx bxs-door-open text-lg'></i>
+                 </button>
+               )}
+             </div>
+             <p className='text-sm font-light font-outfit'>
+               {isSignedIn ? (userName ? `Welcome back, ${userName.split(' ')[0]}!` : 'Welcome back!') : 'Welcome!'}
+             </p>
           <p className='text-3xl font-outfit'>Your FlowMap</p>
           <p className='mt-8 text-sm font-light font-outfit leading-relaxed'>
             Meldia Flow maps how your money moves. Add your income, bills and accounts as cards, connect them, and see where every dollar goes each week, month and year.
@@ -242,7 +274,14 @@ export default function LeftSidebar({ isSidebarExpanded, setIsSidebarExpanded, i
           </div>
 
           {/* Saved systems: from the user's account */}
-          <SavedSystems systems={savedSystems} activeId={activeSystemId} isSignedIn={isSignedIn} isLoading={isLoadingSaved} />
+          <SavedSystems systems={savedSystems} activeId={activeSystemId} isSignedIn={isSignedIn} isLoading={isLoadingSaved} canStartNew={canStartNew} onStartNew={onStartNew} onOpen={onOpenSaved} onRename={onRenameSaved} onDelete={onDeleteSaved} limit={systemLimit} />
+
+          {/* Feedback, always there at the foot of the sidebar */}
+          {accountsOn && (
+            <div className='mt-auto pt-6'>
+              <FeedbackLink onSend={data => sendPrompt('general', data, hasRun ? analysis : null)} />
+            </div>
+          )}
           </>}
         </div>
 

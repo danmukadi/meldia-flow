@@ -25,11 +25,17 @@ function savedAgo(iso: string, now: number) {
   return new Date(iso).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
-export default function SavedSystems({ systems, activeId, isSignedIn, isLoading }: {
+export default function SavedSystems({ systems, activeId, isSignedIn, isLoading, canStartNew, onStartNew, onOpen, onRename, onDelete, limit }: {
   systems: SavedSystem[]
   activeId: string | null
   isSignedIn: boolean
   isLoading: boolean
+  canStartNew: boolean // there's something on screen to start over from
+  onStartNew: () => void
+  onOpen: (id: string) => void
+  onRename: (system: SavedSystem) => void
+  onDelete: (system: SavedSystem) => void
+  limit: number // how many this account can keep
 }) {
   // The current time, read in the browser only (never while the page is being
   // prerendered), then every minute so "5 min ago" stays true.
@@ -46,16 +52,30 @@ export default function SavedSystems({ systems, activeId, isSignedIn, isLoading 
 
   return (
     <div className='mt-[2rem]'>
-      <p className='text-xs font-jetbrains-mono text-gray-400 font-extralight mb-3'>Saved Systems</p>
+      <div className='mb-3 flex items-center justify-between'>
+        <p className='text-xs font-jetbrains-mono text-gray-400 font-extralight'>
+          Saved Systems{isSignedIn && systems.length > 0 ? ` · ${systems.length}/${limit}` : ''}
+        </p>
+        {canStartNew && (
+          <button
+            type='button'
+            onClick={onStartNew}
+            className='flex items-center gap-1 rounded-full px-2 py-1 text-xs font-outfit text-gray-500 transition-colors hover:bg-blue-100 hover:text-blue-600 cursor-pointer'
+          >
+            <i className='bx bx-sitemap text-sm'></i>
+            New system
+          </button>
+        )}
+      </div>
       {!isSignedIn ? (
         <p className='text-xs font-jetbrains-mono font-extralight leading-relaxed text-gray-400'>
-          Sign up to save your systems and come back to them anytime.
+          Your system isn’t saved. Sign up to keep it and come back to it anytime.
         </p>
       ) : isLoading && systems.length === 0 ? (
         <p className='text-xs font-jetbrains-mono font-extralight text-gray-400'>Loading...</p>
       ) : systems.length === 0 ? (
         <p className='text-xs font-jetbrains-mono font-extralight leading-relaxed text-gray-400'>
-          Nothing saved yet. Press Save in the Command Center.
+          Nothing saved yet. Your system saves itself as you work.
         </p>
       ) : (
         <div className='flex flex-col'>
@@ -64,14 +84,39 @@ export default function SavedSystems({ systems, activeId, isSignedIn, isLoading 
             return (
               <div
                 key={system.id}
-                className={`flex items-center gap-3 p-3 transition-colors cursor-pointer ${active ? 'bg-gray-100' : 'hover:bg-gray-100'}`}
+                className={`group flex items-center transition-colors ${active ? 'bg-gray-100' : 'hover:bg-gray-100'}`}
               >
-                <i className={`bx ${active ? 'bxs-folder-open text-black' : 'bx-folder text-gray-500'} text-lg`}></i>
-                <div className='min-w-0 flex-1'>
-                  <p className='truncate text-sm font-outfit'>{system.name}</p>
-                  <p className='text-xs font-jetbrains-mono text-gray-400 font-extralight'>
-                    {active ? 'Open now · ' : ''}Saved {now === null ? '' : savedAgo(system.updatedAt, now)}
-                  </p>
+                <button
+                  type='button'
+                  onClick={() => onOpen(system.id)}
+                  disabled={active}
+                  className={`flex min-w-0 flex-1 items-center gap-3 p-3 text-left ${active ? 'cursor-default' : 'cursor-pointer'}`}
+                >
+                  <i className={`bx ${active ? 'bxs-folder-open text-black' : 'bx-folder text-gray-500'} text-lg`}></i>
+                  <div className='min-w-0 flex-1'>
+                    <p className='truncate text-sm font-outfit'>{system.name}</p>
+                    <p className='text-xs font-jetbrains-mono text-gray-400 font-extralight'>
+                      {active ? 'Open now · ' : ''}Saved {now === null ? '' : savedAgo(system.updatedAt, now)}
+                    </p>
+                  </div>
+                </button>
+                <div className='mr-2 flex shrink-0 gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100'>
+                  <button
+                    type='button'
+                    onClick={() => onRename(system)}
+                    aria-label={`Rename ${system.name}`}
+                    className='flex h-7 w-7 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-white hover:text-black cursor-pointer'
+                  >
+                    <i className='bx bx-edit-alt text-base'></i>
+                  </button>
+                  <button
+                    type='button'
+                    onClick={() => onDelete(system)}
+                    aria-label={`Delete ${system.name}`}
+                    className='flex h-7 w-7 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-red-100 hover:text-red-600 cursor-pointer'
+                  >
+                    <i className='bx bx-trash text-base'></i>
+                  </button>
                 </div>
               </div>
             )

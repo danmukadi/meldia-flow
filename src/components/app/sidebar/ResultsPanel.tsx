@@ -8,6 +8,9 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { formatDollars } from '@/lib/flow/money'
 import type { Analysis, Finding, Solution, Tone } from '@/lib/flow/results'
 import Goldie from '../Goldie'
+import { FeedbackLink, VerdictPrompt, WishPrompt } from '../feedback/FeedbackPrompts'
+import { sendPrompt } from '../feedback/sendFeedback'
+import { getFeedbackState, markDone, resultsPrompt } from '@/hooks/feedbackStore'
 import PixelCue, { type PixelShape } from './PixelCue'
 import VoiceBars from './VoiceBars'
 
@@ -93,7 +96,9 @@ const N = ({ children }: { children: ReactNode }) => <span className='font-norma
 
 // What to say about the run: the label and headline at the top, a short
 // explanation, and a longer one on request. The numbers come from the analysis.
-function words(a: Analysis) {
+// For a guest the system is partial, and a partial system can only understate what
+// goes out: bad news is firm, good news is provisional ("So far so good").
+function words(a: Analysis, isGuest: boolean) {
   const { income, bills, savings, out, leftOver } = a
   const gap = out - income // how far the plan is past the income (when it is)
   const canSave = income - bills // what's left once the bills are paid
@@ -102,6 +107,7 @@ function words(a: Analysis) {
     const over = bills - income
     return {
       label: 'Top issue',
+      note: isGuest ? 'This only counts what you’ve added, so the real picture can only be tighter.' : null,
       headline: `You’re spending ${money(over)} more than you earn.`,
       short: (
         <>
@@ -119,6 +125,7 @@ function words(a: Analysis) {
   if (a.kind === 'plan') {
     return {
       label: 'Top issue',
+      note: isGuest ? 'This only counts what you’ve added, so the real picture can only be tighter.' : null,
       headline: `Your plan is ${money(gap)} more than you earn.`,
       short: (
         <>
@@ -137,8 +144,9 @@ function words(a: Analysis) {
     const connected = a.loose === 0
     const pct = income > 0 ? Math.round((leftOver / income) * 100) : 0
     return {
-      label: 'All clear',
-      headline: 'Your system works.',
+      label: isGuest ? 'A first look' : 'All clear',
+      note: isGuest ? 'This only covers what you’ve added so far. Bills you haven’t added yet will take from your left over, so a true result needs your full system.' : null,
+      headline: isGuest ? 'So far so good.' : 'Your system works.',
       short: savings > 0 ? (
         <>
           Your bills come to <N>{money(bills)}</N> and you plan to save <N>{money(savings)}</N>, so <N>{money(out)}</N> goes out each month. Your <N>{money(income)}</N> income covers it, with <N>{money(leftOver)}</N> left over.{connected && ' Everything is connected.'}
@@ -158,6 +166,7 @@ function words(a: Analysis) {
 
   return {
     label: 'Not yet',
+    note: null,
     headline: 'Not enough to read yet.',
     short: <>Results need an income and something going out, such as a bill or a saving. Add them and run the system again.</>,
     long: null,
@@ -175,15 +184,20 @@ type IntroPhase = 'blank' | 'goldie' | 'issue' | 'done'
 // `introPending` is true from a run until the tab opens for it. The intro plays
 // then, and only then: the panel tells the page (`setIntroPending(false)`), so
 // coming back to the tab, or back from a solution, doesn't replay it.
-export default function ResultsPanel({ analysis, onOpenSolution, introPending, setIntroPending }: {
+export default function ResultsPanel({ analysis, isGuest, feedbackOn, onSignUp, onOpenSolution, introPending, setIntroPending }: {
   analysis: Analysis
+  isGuest: boolean // a guest's system is partial, so the result is a first look
+  feedbackOn: boolean // feedback can be saved (accounts are set up)
+  onSignUp: () => void
   onOpenSolution: (id: string) => void
   introPending: boolean
   setIntroPending: (pending: boolean) => void
 }) {
   // the longer explanation under the top issue
   const [explainMore, setExplainMore] = useState(false)
-  const text = words(analysis)
+  // which feedback prompt to ask, decided when the panel opens (a run opens a new panel)
+  const [prompt] = useState(() => (feedbackOn ? resultsPrompt(getFeedbackState()) : null))
+  const text = words(analysis, isGuest)
 
   // decided once, when the panel opens (and skipped with reduced motion)
   const [openedForRun] = useState(introPending)
@@ -254,7 +268,23 @@ export default function ResultsPanel({ analysis, onOpenSolution, introPending, s
             {explainMore && <p className='mt-2 text-sm font-light font-outfit leading-relaxed text-gray-500'>{text.long}</p>}
           </>
         )}
+        {text.note && <p className='mt-3 text-sm font-light font-outfit leading-relaxed text-gray-500'>{text.note}</p>}
       </div>
+
+      {/* A guest: a true result needs the full system, which needs an account */}
+      {isGuest && kind !== 'empty' && (
+        <div className='mt-4 rounded-xl border border-dashed border-gray-300 p-4'>
+          <p className='text-sm font-outfit text-black'>Want a true result?</p>
+          <p className='mt-1 text-sm font-light font-outfit leading-relaxed text-gray-500'>Sign up free to add the rest of your system and keep it.</p>
+          <button
+            type='button'
+            onClick={onSignUp}
+            className='mt-3 rounded-full bg-black px-4 py-2 text-sm font-outfit text-white transition-colors hover:bg-gray-800 cursor-pointer'
+          >
+            Sign up free
+          </button>
+        </div>
+      )}
 
       {hasSections && (
         <>
@@ -263,7 +293,7 @@ export default function ResultsPanel({ analysis, onOpenSolution, introPending, s
           {/* It adds up: what's working */}
           {working.length > 0 && (
             <>
-              <p className='mt-8 text-2xl font-outfit leading-tight text-black'>Here’s what’s working.</p>
+              <p className='mt-8 text-2xl font-outfit leading-tight text-black'>{isGuest ? 'Here’s what’s working so far.' : 'Here’s what’s working.'}</p>
               <p className='mt-1 text-sm font-light font-outfit text-gray-400'>What holds your system up.</p>
               <div className='mt-3 flex flex-col gap-3'>
                 {working.map(finding => <FindingCard key={finding.name} finding={finding} />)}
@@ -323,7 +353,35 @@ export default function ResultsPanel({ analysis, onOpenSolution, introPending, s
               </tr>
             </tfoot>
           </table>
+
+          {/* Feedback: asked once, after a result has been seen */}
+          {prompt && (
+            <>
+              <div className='mt-10 border-t border-dashed border-gray-300' />
+              <div className='mt-8'>
+                {prompt === 'verdict' ? (
+                  <VerdictPrompt onSend={async data => {
+                    markDone('verdict')
+                    return sendPrompt('verdict', data, analysis)
+                  }} />
+                ) : (
+                  <WishPrompt onSend={async data => {
+                    const ok = await sendPrompt('wish', data, analysis)
+                    if (ok) markDone('wish')
+                    return ok
+                  }} />
+                )}
+              </div>
+            </>
+          )}
         </>
+      )}
+
+      {/* Always there */}
+      {feedbackOn && (
+        <div className='mt-8'>
+          <FeedbackLink onSend={data => sendPrompt('general', data, analysis)} />
+        </div>
       )}
       </div>
     </div>

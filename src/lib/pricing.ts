@@ -2,8 +2,7 @@
 // sign-up prompt and checkout all agree. See docs/pricing.md.
 
 export const PRICING = {
-  trial: { price: 1, days: 7 }, // $1 for 7 days, after the free runs
-  monthly: { price: 9 }, // $9 a month after the trial
+  monthly: { price: 9 }, // $9 a month (no trial: decided, see docs/pricing.md)
   yearly: { price: 79 }, // $79 a year (about $6.58 a month)
   currency: 'USD',
 } as const

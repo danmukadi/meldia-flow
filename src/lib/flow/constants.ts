@@ -27,5 +27,21 @@ export const SAVING_LINK_COLOR = '#3B82F6' // blue, income -> saving
 // aren't stopped after their free runs. Set to false to try the real rules.
 export const RELAXED_RUN_RULES = process.env.NODE_ENV !== 'production'
 
+// How many times the system can be run: a guest once per visit, a free account twice
+// for the life of the account, a subscribed account without limit. The 2 is also in
+// the database (supabase/migrations/0004_runs_and_wall.sql): keep them in step.
+export const RUN_LIMITS = { guest: 1, free: 2 }
+// Flip to true to skip the run limits while testing other things (development only).
+const SKIP_RUN_LIMITS_WHILE_TESTING = false
+export const RELAXED_RUN_LIMITS = process.env.NODE_ENV !== 'production' && SKIP_RUN_LIMITS_WHILE_TESTING
+
+// How many of each kind of card a guest can add (a signed-in user has no limit
+// for now), and a guest can't add groups of expenses at all. Not settled: see docs/funnel.md.
+export const GUEST_LIMITS = { income: 1, expense: 4, saving: 1 }
+
+// How many systems an account can keep: a free account one, a subscribed one up to
+// twenty. (A guest can't save at all.) Also enforced on the server and in the database.
+export const SYSTEM_LIMITS = { free: 1, paid: 20 }
+
 // Space kept between a new component and its neighbours, in grid px.
 export const PLACEMENT_GAP = 80

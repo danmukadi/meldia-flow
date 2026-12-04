@@ -48,3 +48,6 @@ export function unlinkedCount(board: Board) {
   const linked = new Set(board.connections.flatMap((c) => [c.from, c.to]))
   return componentIds(board).filter((id) => !linked.has(id)).length
 }
+
+// Whether there's anything on the board: a system or any component.
+export const boardHasContent = (board: Board) => board.jumpstartPos !== null || componentIds(board).length > 0

@@ -1,7 +1,9 @@
 'use client'
 
 import React, { useState, useRef, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { useBoard } from '@/hooks/useBoard';
+import { useBoardStorage } from '@/hooks/useBoardStorage';
 import { useViewport } from '@/hooks/useViewport';
 import { useSelection } from '@/hooks/useSelection';
 import { useDraggablePanel } from '@/hooks/useDraggablePanel';
@@ -13,12 +15,20 @@ import CenterMarker from '@/components/app/board/CenterMarker';
 import ConnectionLines from '@/components/app/board/ConnectionLines';
 import CutOverlay from '@/components/app/board/CutOverlay';
 import Minimap from '@/components/app/board/Minimap';
-import ButtonColumn, { type SaveState } from '@/components/app/command-center/ButtonColumn';
+import ButtonColumn from '@/components/app/command-center/ButtonColumn';
 import SignUpPrompt, { type SignUpReason } from '@/components/app/auth/SignUpPrompt';
-import { useAuth } from '@/hooks/useAuth';
-import { useGuestRuns } from '@/hooks/useGuestRuns';
-import { listSystems, saveSystem } from '@/server/systems';
+import LogOutConfirm from '@/components/app/auth/LogOutConfirm';
+import { countRun } from '@/hooks/feedbackStore';
+import { countGuestRun, guestHasRunsLeft } from '@/hooks/guestRuns';
+import { consumeRun } from '@/server/runs';
+import PlanWall from '@/components/app/auth/PlanWall';
+import { sendPrompt } from '@/components/app/feedback/sendFeedback';
+import SystemDialog, { type SystemDialogState } from '@/components/app/auth/SystemDialog';
 import type { SavedSystem } from '@/components/app/sidebar/SavedSystems';
+import { systemLimitFor } from '@/lib/flow/plan';
+import SystemConflict from '@/components/app/auth/SystemConflict';
+import { getBrowserSupabase } from '@/lib/supabase/client';
+import { useAuth } from '@/hooks/useAuth';
 import StatusStrip from '@/components/app/command-center/StatusStrip';
 import AddList, { ADD_OPTIONS, type AddOptionId } from '@/components/app/command-center/AddList';
 import ExpenseKindPicker from '@/components/app/command-center/ExpenseKindPicker';
@@ -39,10 +49,10 @@ import type { ExpenseGroupItem } from '@/lib/flow/types';
 import {
   JUMPSTART_KEY_ID, JUMPSTART_KEY_SIZE, INCOME_FLOW_SIZE, EXPENSE_SIZE, EXPENSE_GROUP_SIZE, SAVING_SIZE, PLACEMENT_GAP,
   SYSTEM_FOCUS_ZOOM, INCOME_FOCUS_ZOOM, EXPENSE_FOCUS_ZOOM, SAVING_FOCUS_ZOOM,
-  SYSTEM_LINK_COLOR, RELAXED_RUN_RULES,
+  SYSTEM_LINK_COLOR, GUEST_LIMITS, RELAXED_RUN_LIMITS,
 } from '@/lib/flow/constants';
 import { findFreeSpot as findFreeSpotAmong } from '@/lib/flow/placement';
-import { systemComponentIds as reachableFromSystem } from '@/lib/flow/graph';
+import { boardHasContent, systemComponentIds as reachableFromSystem } from '@/lib/flow/graph';
 import { boardCards as cardsOn, connectionPath as pathBetween, positionOf as positionOn } from '@/lib/flow/geometry';
 import { cutConnection as cutLink, linkComponents, linkIncomeToSystem, moveComponents, removeComponents, removeSystem, setPayerLink } from '@/lib/flow/actions';
 import {
@@ -86,12 +96,26 @@ export default function Test2Page() {
   const [isAddMode, setIsAddMode] = useState(false);
   // All board data (components, links, the system), undo and saving: see src/hooks/useBoard.ts
   const {
-    board, isLoaded: isDataLoaded, updateBoard,
+    board, isLoaded: isDataLoaded, loadBoard, updateBoard,
     setConnections, setIncomeFlows, setExpenseFlows, setSavingFlows, setExpenseGroups,
     setJumpstartPos, setSystemName, setSystemCreatedAt,
     hasHistory, takeSnapshot, pushHistory, setPendingSnapshot, commitPending, undo,
   } = useBoard();
   const { connections, incomeFlows, expenseFlows, savingFlows, expenseGroups, jumpstartPos, systemName, systemCreatedAt } = board;
+
+  // --- Accounts and where the board lives (src/hooks/useBoardStorage.ts, docs/funnel.md) ---
+  // A guest's board lives in this tab only, with a limit on each kind of card. Signing
+  // up moves it into their account, which is then where it lives. Without Supabase
+  // set up there are no accounts, so no limits.
+  const { user, isReady: authReady, isConfigured: hasAccounts } = useAuth();
+  const storage = useBoardStorage({ userId: user?.id ?? null, authReady, board, isLoaded: isDataLoaded, loadBoard });
+  const [signUpReason, setSignUpReason] = useState<SignUpReason | null>(null);
+  const router = useRouter();
+  const [confirmingLogout, setConfirmingLogout] = useState(false);
+  const isGuest = hasAccounts && authReady && !user;
+  const cardCount = { income: incomeFlows.length, expense: expenseFlows.length + expenseGroups.length, saving: savingFlows.length };
+  // the kinds a guest has used up: they get a lock in the add list
+  const lockedIds: AddOptionId[] = isGuest ? (['income', 'expense', 'saving'] as const).filter(kind => cardCount[kind] >= GUEST_LIMITS[kind]) : [];
   const [addQuery, setAddQuery] = useState('');
   // The Jumpstart Key (system creation card) on the grid. null = no system yet.
   const hasSystem = jumpstartPos !== null;
@@ -496,6 +520,15 @@ export default function Test2Page() {
   };
 
   // Single expense, from the "single or group" screen.
+  // A guest can't add groups of expenses: they're asked to sign up instead.
+  const startGuardedExpenseGroup = () => {
+    if (isGuest) {
+      setIsPickingExpenseKind(false);
+      setSignUpReason('limit');
+      return;
+    }
+    startExpenseGroup();
+  };
   const startSingleExpense = () => {
     setIsPickingExpenseKind(false);
     closeAddMode();
@@ -520,6 +553,12 @@ export default function Test2Page() {
   // zooms in on it, and switches the Command Center to naming it.
   // The other choices just close the list until their creation flows are built.
   const handleAddChoice = (id: AddOptionId) => {
+    // a guest at the limit for this kind is asked to sign up instead
+    if (id !== 'system' && lockedIds.includes(id)) {
+      closeAddMode();
+      setSignUpReason('limit');
+      return;
+    }
     if (id === 'expense') {
       // one more screen: a single expense, or a group of them
       setIsPickingExpenseKind(true);
@@ -593,69 +632,104 @@ export default function Test2Page() {
   // 'analyzing' while it runs (the status strip shows a gold-centered diamond
   // and "Analyzing..."), then 'done' (green success), then results open.
   const [runState, setRunState] = useState<'idle' | 'analyzing' | 'done'>('idle');
-  // --- Accounts, free runs and saving ---
-  // Guests get FREE_GUEST_RUNS runs; after that (and to save) they're asked to
-  // sign up. Without Supabase set up, there are no limits and saving is off.
-  const { user, isConfigured: hasAccounts } = useAuth();
-  const guestRuns = useGuestRuns();
-  const [signUpReason, setSignUpReason] = useState<SignUpReason | null>(null);
-  const [saveState, setSaveState] = useState<SaveState>('idle');
-  // which saved system this board is, so Save updates it instead of making a copy
-  const [savedSystemId, setSavedSystemId] = useState<string | null>(() => {
-    try { return typeof window === 'undefined' ? null : window.localStorage.getItem('flowSavedSystemId'); } catch { return null; }
-  });
-  // The signed-in user's saved systems (the sidebar's Saved Systems list).
-  const [savedSystems, setSavedSystems] = useState<SavedSystem[]>([]);
-  const [isLoadingSaved, setIsLoadingSaved] = useState(false);
-  const refreshSavedSystems = async () => {
-    setIsLoadingSaved(true);
-    const result = await listSystems();
-    if (result.ok) setSavedSystems(result.systems);
-    setIsLoadingSaved(false);
+  // Log out: the latest changes go to the account first, then the board is cleared
+  // from the screen (useBoardStorage does that once the session ends).
+  const signOut = async () => {
+    await storage.flush();
+    await getBrowserSupabase()?.auth.signOut();
   };
-  // load the list when someone signs in; clear it when they sign out
-  const userId = user?.id ?? null;
-  useEffect(() => {
-    if (!userId) return;
-    let cancelled = false;
-    listSystems().then(result => {
-      if (!cancelled && result.ok) setSavedSystems(result.systems);
-    });
-    return () => { cancelled = true; };
-  }, [userId]);
-  const visibleSavedSystems = userId ? savedSystems : [];
-
-  const flashSave = (state: SaveState) => {
-    setSaveState(state);
-    setTimeout(() => setSaveState('idle'), state === 'saved' ? 1600 : 2400);
+  // Start over with a blank board, or open another saved system: whatever was
+  // being edited, named or previewed is dropped with the old board.
+  const [systemDialog, setSystemDialog] = useState<SystemDialogState | null>(null);
+  const systemLimit = systemLimitFor(user);
+  const resetWorkspace = () => {
+    for (const editor of [incomeEditor, expenseEditor, savingEditor, groupEditor]) editor.clear();
+    setIsNamingSystem(false);
+    setIsConfirmingDelete(false);
+    setOpenSolutionId(null);
+    setRunCount(0); // Results goes back to its starting screen
+    setIntroPending(false);
   };
-  const saveToAccount = async () => {
-    setSaveState('saving');
-    const result = await saveSystem({ id: savedSystemId, board });
-    if (!result.ok) {
-      if (result.error === 'not-signed-in') setSignUpReason('save');
-      flashSave('error');
-      return;
-    }
-    setSavedSystemId(result.id);
-    try { window.localStorage.setItem('flowSavedSystemId', result.id); } catch { /* not remembered */ }
-    flashSave('saved');
-    refreshSavedSystems(); // shows up in the sidebar with its new saved time
+  const startNewSystem = async (replace: boolean) => {
+    await storage.startNew({ replace });
+    resetWorkspace();
+  };
+  const openSavedSystem = async (id: string) => {
+    if (await storage.openSystem(id)) resetWorkspace();
+  };
+  // Who's asked first: a guest (their system isn't saved) and an account that's at
+  // its limit (a free one replaces its system, a subscribed one has to delete one).
+  const onStartNew = () => {
+    if (!user) setSystemDialog({ type: 'new-guest' });
+    else if (storage.savedSystems.length >= systemLimit) setSystemDialog({ type: systemLimit > 1 ? 'new-full' : 'new-replace' });
+    else startNewSystem(false);
+  };
+  const renameSavedSystem = async (id: string, name: string) => {
+    const ok = await storage.renameSaved(id, name);
+    if (ok && id === storage.savedSystemId) setSystemName(name); // the open one: its key shows the new name too
+    return ok;
+  };
+  const deleteSavedSystem = async (id: string) => {
+    const wasOpen = id === storage.savedSystemId;
+    const ok = await storage.removeSaved(id);
+    if (ok && wasOpen) resetWorkspace();
+    return ok;
+  };
+  // Settings is its own page: the latest changes go to the account first (a guest's
+  // board is already kept in the tab), so nothing is lost on the way.
+  const openSettings = async () => {
+    await storage.flush();
+    router.push('/app/settings');
   };
   const onSave = () => {
-    if (saveState === 'saving') return;
     if (!user) setSignUpReason('save'); // also explains when accounts aren't set up yet
-    else saveToAccount();
+    else storage.saveNow();
   };
 
-  const runSystem = () => {
-    if (runState !== 'idle') return;
-    if (hasAccounts && !user && !RELAXED_RUN_RULES) {
-      if (!guestRuns.hasFreeRun) {
-        setSignUpReason('runs');
-        return;
+  // The plan wall: a guest who has used their run, or a free account its two, is asked
+  // to choose (a guest: a free account or membership; see PlanChoice.tsx).
+  const [planWall, setPlanWall] = useState<'guest' | 'free' | null>(null);
+  const [wallNotice, setWallNotice] = useState<string | undefined>(undefined);
+  const checkingRun = useRef(false);
+  const closeWall = (answer: 'signup' | 'subscribe' | 'later') => {
+    if (planWall) sendPrompt('wall', { answer, tags: [planWall] }, analysis); // which button, for learning
+    setPlanWall(null);
+    setWallNotice(undefined);
+  };
+  const wallSignUp = () => {
+    closeWall('signup');
+    setSignUpReason('runs');
+  };
+  const wallSubscribe = () => {
+    if (planWall === 'guest') {
+      closeWall('subscribe');
+      setSignUpReason('subscribe'); // a subscription needs an account
+    } else {
+      if (planWall) sendPrompt('wall', { answer: 'subscribe', tags: [planWall] }, analysis);
+      setWallNotice('Payments open soon. Thanks for wanting to subscribe!');
+    }
+  };
+
+  const runSystem = async () => {
+    if (runState !== 'idle' || checkingRun.current) return;
+    // Run limits (accounts only): a guest's run is counted in the tab, an account's in the database.
+    if (hasAccounts && authReady && !RELAXED_RUN_LIMITS) {
+      if (!user) {
+        if (!guestHasRunsLeft()) {
+          setPlanWall('guest');
+          return;
+        }
+        countGuestRun();
+      } else {
+        checkingRun.current = true;
+        const result = await consumeRun();
+        checkingRun.current = false;
+        if (result.ok && !result.allowed) {
+          setPlanWall('free');
+          return;
+        }
+        // (if it couldn't be checked, the run goes ahead: an outage shouldn't cost anyone a run)
       }
-      guestRuns.countRun();
     }
     setRunState('analyzing');
     setTimeout(() => {
@@ -664,6 +738,7 @@ export default function Test2Page() {
         setRunState('idle');
         setOpenSolutionId(null); // show the results, not a solution left open
         setRunCount(n => n + 1);
+        countRun(); // the feedback prompts count runs (a number only)
         setIntroPending(true);
         setSidebarTab('results');
         setIsSidebarExpanded(true);
@@ -746,7 +821,7 @@ export default function Test2Page() {
       )}
 
       {/* Main Menu - expandable sidebar */}
-      <LeftSidebar isSidebarExpanded={isSidebarExpanded} setIsSidebarExpanded={setIsSidebarExpanded} isSidebarHovered={isSidebarHovered} setIsSidebarHovered={setIsSidebarHovered} sidebarTab={sidebarTab} setSidebarTab={setSidebarTab} hasSystem={hasSystem} systemName={systemName} isNamingSystem={isNamingSystem} isConfirmingDelete={isConfirmingDelete} setIsConfirmingDelete={setIsConfirmingDelete} cancelDelete={cancelDelete} deleteSystem={deleteSystem} pushHistory={pushHistory} systemComponentIds={systemComponentIds} createdLabel={createdLabel} health={health} stats={stats} savedSystems={visibleSavedSystems} activeSystemId={savedSystemId} isSignedIn={!!user} isLoadingSaved={isLoadingSaved} openSolutionId={openSolutionId} onOpenSolution={openSolution} resultsIntroId={runCount} introPending={introPending} setIntroPending={setIntroPending} analysis={analysis} />
+      <LeftSidebar isSidebarExpanded={isSidebarExpanded} setIsSidebarExpanded={setIsSidebarExpanded} isSidebarHovered={isSidebarHovered} setIsSidebarHovered={setIsSidebarHovered} sidebarTab={sidebarTab} setSidebarTab={setSidebarTab} hasSystem={hasSystem} systemName={systemName} isNamingSystem={isNamingSystem} isConfirmingDelete={isConfirmingDelete} setIsConfirmingDelete={setIsConfirmingDelete} cancelDelete={cancelDelete} deleteSystem={deleteSystem} pushHistory={pushHistory} systemComponentIds={systemComponentIds} createdLabel={createdLabel} health={health} stats={stats} savedSystems={storage.savedSystems} activeSystemId={storage.savedSystemId} isSignedIn={!!user} userName={typeof user?.user_metadata?.name === 'string' ? user.user_metadata.name : null} isLoadingSaved={!!user && !storage.accountReady && !storage.conflict} canStartNew={boardHasContent(board)} onStartNew={onStartNew} onOpenSaved={openSavedSystem} onOpenSettings={openSettings} onRenameSaved={(system: SavedSystem) => setSystemDialog({ type: 'rename', id: system.id, name: system.name })} onDeleteSaved={(system: SavedSystem) => setSystemDialog({ type: 'delete', id: system.id, name: system.name, isOpen: system.id === storage.savedSystemId })} systemLimit={systemLimit} accountsOn={hasAccounts && authReady} onSignIn={() => setSignUpReason('login')} onSignUp={() => setSignUpReason('result')} onSignOut={() => setConfirmingLogout(true)} openSolutionId={openSolutionId} onOpenSolution={openSolution} resultsIntroId={runCount} introPending={introPending} setIntroPending={setIntroPending} analysis={analysis} />
 
       {/* Canvas-synchronized layer for square workspace */}
       <div
@@ -920,7 +995,7 @@ export default function Test2Page() {
         style={commandCenter.position ? { left: commandCenter.position.x, top: commandCenter.position.y } : undefined}
         {...commandCenter.handlers}
       >
-        <ButtonColumn onAdd={onAdd} showAddList={showAddList} isCutMode={isCutMode} toggleCutMode={toggleCutMode} undo={undo} canUndo={canUndo} onSave={onSave} saveState={saveState} />
+        <ButtonColumn onAdd={onAdd} showAddList={showAddList} isCutMode={isCutMode} toggleCutMode={toggleCutMode} undo={undo} canUndo={canUndo} onSave={onSave} saveState={storage.saveState} />
         {/* Static white panel with a light gray panel of equal width popping
             up from behind its top edge */}
         <div className="relative w-[320px] mt-10">
@@ -928,7 +1003,7 @@ export default function Test2Page() {
           {editingGroup ? (
             <ExpenseGroupForm editingGroup={editingGroup} groupBeforeEdit={groupBeforeEdit} groupSuccess={groupSuccess} updateEditingGroup={updateEditingGroup} updateGroupItem={updateGroupItem} addGroupItem={addGroupItem} removeGroupItem={removeGroupItem} cancelGroup={cancelGroup} confirmGroup={confirmGroup} groupAmountTexts={groupAmountTexts} setGroupAmountTexts={setGroupAmountTexts} incomeFlows={incomeFlows} />
           ) : isPickingExpenseKind ? (
-            <ExpenseKindPicker startSingleExpense={startSingleExpense} startExpenseGroup={startExpenseGroup} setIsPickingExpenseKind={setIsPickingExpenseKind} />
+            <ExpenseKindPicker startSingleExpense={startSingleExpense} startExpenseGroup={startGuardedExpenseGroup} groupLocked={isGuest} setIsPickingExpenseKind={setIsPickingExpenseKind} />
           ) : editingSaving ? (
             <SavingsForm editingSaving={editingSaving} savingBeforeEdit={savingBeforeEdit} savingSuccess={savingSuccess} updateEditingSaving={updateEditingSaving} cancelSaving={cancelSaving} confirmSaving={confirmSaving} savingAmountText={savingAmountText} setSavingAmountText={setSavingAmountText} savingGoalText={savingGoalText} setSavingGoalText={setSavingGoalText} incomeFlows={incomeFlows} />
           ) : editingExpense ? (
@@ -938,7 +1013,7 @@ export default function Test2Page() {
           ) : isNamingSystem ? (
             <SystemNamingForm systemName={systemName} setSystemName={setSystemName} namingSuccess={namingSuccess} confirmNaming={confirmNaming} cancelNaming={cancelNaming} />
           ) : showAddList ? (
-            <AddList addInputRef={addInputRef} hasSystem={hasSystem} addQuery={addQuery} setAddQuery={setAddQuery} closeAddMode={closeAddMode} addResults={addResults} handleAddChoice={handleAddChoice} nextStepMessage={nextStepMessage} canRunSystem={canRunSystem} runSystem={runSystem} runState={runState} />
+            <AddList addInputRef={addInputRef} hasSystem={hasSystem} addQuery={addQuery} setAddQuery={setAddQuery} closeAddMode={closeAddMode} addResults={addResults} handleAddChoice={handleAddChoice} lockedIds={lockedIds} nextStepMessage={nextStepMessage} canRunSystem={canRunSystem} runSystem={runSystem} runState={runState} />
           ) : (
             <CommandCenterIdle hasSystem={hasSystem} />
           )}
@@ -950,10 +1025,45 @@ export default function Test2Page() {
         <SignUpPrompt
           reason={signUpReason}
           onClose={() => setSignUpReason(null)}
-          onSignedIn={() => {
-            const reason = signUpReason;
-            setSignUpReason(null);
-            if (reason === 'save') saveToAccount(); // carry on with what they were doing
+          // the board moves into their account on its own (useBoardStorage)
+          onSignedIn={() => setSignUpReason(null)}
+        />
+      )}
+
+      {/* Signed in with a system on screen and one already saved: keep one */}
+      {storage.conflict && <SystemConflict onKeep={storage.resolveConflict} />}
+
+      {/* Starting a new system, renaming and deleting ask first */}
+      {systemDialog && (
+        <SystemDialog
+          dialog={systemDialog}
+          limit={systemLimit}
+          onClose={() => setSystemDialog(null)}
+          onStartNew={startNewSystem}
+          onSignUp={() => { setSystemDialog(null); setSignUpReason('save'); }}
+          onRename={renameSavedSystem}
+          onDelete={deleteSavedSystem}
+        />
+      )}
+
+      {/* Out of free runs: choose how to keep going */}
+      {planWall && (
+        <PlanWall
+          variant={planWall}
+          notice={wallNotice}
+          onSignUp={wallSignUp}
+          onSubscribe={wallSubscribe}
+          onClose={() => closeWall('later')}
+        />
+      )}
+
+      {/* Log out asks first */}
+      {confirmingLogout && (
+        <LogOutConfirm
+          onCancel={() => setConfirmingLogout(false)}
+          onConfirm={async () => {
+            await signOut();
+            setConfirmingLogout(false);
           }}
         />
       )}
