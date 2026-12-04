@@ -20,6 +20,35 @@ Create a new project at supabase.com.
 
 Open **SQL Editor** in Supabase, paste in `supabase/migrations/0001_flow_systems.sql`, and run it. It creates `flow_systems`, which has one row per saved system with the whole board as JSON. It also adds Row Level Security policies, so users can only read and write their own systems.
 
+## 3b. Limit how many systems an account keeps
+
+Run `supabase/migrations/0002_system_limit.sql` too. A free account can keep **1** saved system and a subscribed one **20** (`SYSTEM_LIMITS` in `src/lib/flow/constants.ts`; keep the numbers in the SQL in step). The app checks this and explains it, and this trigger is the backstop, since the browser can talk to the table directly.
+
+Payments aren't built, so "subscribed" is a flag, `subscribed: true` in the user's `app_metadata`. Only the server side of Supabase can set it (a user can't give it to themselves). To try the paid plan on an account, run this in the SQL editor, then sign out and back in so the new flag reaches the session:
+
+```sql
+update auth.users
+set raw_app_meta_data = raw_app_meta_data || '{"subscribed": true}'
+where email = 'the-account@example.com';
+```
+
+When Stripe arrives, its webhook sets the same flag.
+
+## 3c. Feedback
+
+Run `supabase/migrations/0003_feedback.sql` too. It creates the `feedback` table behind the in-app feedback prompts (see [feedback.md](feedback.md)). Anyone can send feedback, nobody can read it from the browser: you read it in the Table Editor.
+
+## 3d. Run limits and the plan wall
+
+Run `supabase/migrations/0004_runs_and_wall.sql` too. It adds `flow_usage` (how many runs each account has used; users can read their own count but only the `consume_run` function can raise it) and lets the feedback table record which button someone tapped on the plan wall (kind `wall`).
+
+Limits (`RUN_LIMITS` in `src/lib/flow/constants.ts`; the free account's 2 is also in the SQL): a guest gets 1 run per visit (counted in the tab), a free account 2 for the life of the account, a subscribed account no limit. Out of runs, they see the plan wall (see [funnel.md](funnel.md)).
+
+While testing:
+- To get a free account's runs back: `update public.flow_usage set runs = 0 where user_id = (select id from auth.users where email = 'the-account@example.com');`
+- To skip the run limits entirely in development, set `SKIP_RUN_LIMITS_WHILE_TESTING` to `true` in `src/lib/flow/constants.ts` (it has no effect in production).
+- If the run count can't be checked (an outage), the run goes ahead.
+
 ## 4. Auth settings
 
 Under **Authentication → Providers**, email is on by default.
@@ -28,19 +57,28 @@ Under **Authentication → Providers**, email is on by default.
 
 ## How it works in the app
 
-- **Guests** can build a system and run it `FREE_GUEST_RUNS` times (2, set in `src/hooks/useGuestRuns.ts`). The next run asks them to sign up. The count is kept in their browser, which makes it a soft limit for v1. A real limit would be checked on the server.
+- **Guests** build a capped system (`GUEST_LIMITS`) that lives in the tab only, so a finance board is never left on a shared computer. They can run it for free. Signing up moves the board into the account. See [funnel.md](funnel.md).
+- **No sign-up or login page, on purpose.** For v1 the goal is observations and feedback, so there's the least friction possible: a small sign up / sign in modal over the app, which opens when a guest runs out of free runs or tries to save. A real sign-up page can come later.
+- **The sign-up modal checks as they go:** a name, a valid email, a password of at least 8 characters (the form is stricter than Supabase's own minimum of 6) and a matching confirmation, with a message under each field that needs fixing, and a show / hide eye on the password fields. Supabase's errors are put in plain words (an email that already has an account offers "Sign in instead", wrong credentials, too many tries, no connection). When email confirmation is on, a "Check your email" step follows sign-up. There's no "forgot password" yet: it needs a page to set the new password.
+- **Log in and log out:** a round icon across from the logo at the top of the Home tab. A guest sees "log in" (it opens the modal on signing in) and a signed-in user sees "log out" (the exit icon). Logging out clears the account's saved systems from the sidebar and forgets the open system's saved id, but the board stays in the browser, as a guest's does. It's hidden until we know whether someone is signed in, and when accounts aren't set up.
 - **While testing:** in development only, the guest limit is off and a system can be run without an income or an expense (`RELAXED_RUN_RULES` in `src/lib/flow/constants.ts`). Production always uses the real rules.
+- **Signed-in users' systems save themselves** a moment after each change (`useBoardStorage`), and load when they sign in. The Save System button saves right now.
 - **Save System:**
   - Guests are asked to sign up first.
   - Signed-in users save to their account through `saveSystem` in `src/server/systems.ts`.
   - The button spins while saving, then shows a green check, or red if it failed.
   - Saving again updates the same system instead of creating a copy.
+- **Several systems:**
+  - **New system** (`bx-sitemap`, next to the Saved Systems title) saves the open system and starts a blank one. A guest is asked first, since theirs isn't kept. A free account that already has its one system is asked whether the new one should replace it. A subscribed account at 20 is told to delete one first.
+  - **Open** a saved system by clicking it. The current one is saved first.
+  - **Rename** and **delete** appear when you hover a row (pencil and bin). Both ask in a small modal. Rename also changes the name on the board's key. Deleting the open system blanks the screen.
+  - A guest can't save at all.
 - **Saved Systems** (left sidebar) lists the signed-in user's systems, newest first, with when each was last saved ("just now", "5 min ago"...). It refreshes right after every save, and the system that's open now is marked. Guests see a nudge to sign up.
 - **Server Functions** (`src/server/systems.ts`) check the signed-in user and validate the board on every call, because they can be called directly, not only from the app.
+- **Settings** (`/app/settings`, opened from the cog in the sidebar, which saves the board first) is a full page: your plan and what you've used (runs, saved systems), your name and password, downloading or deleting all your saved systems, and a plain privacy note. Guests see a sign-up card and the privacy note. Changing the password asks for the current one first. Deleting the account isn't built (it needs the secret key on the server): the page says to email us if `NEXT_PUBLIC_CONTACT_EMAIL` is set in `.env.local`, otherwise to use the Feedback link. Designs: `/app/test-settings`.
 - **Session:** `src/proxy.ts` keeps the sign-in session fresh on `/app` pages.
 
 ## Not built yet
 
-- A way to sign out. It could live in the Settings tab.
-- Opening a saved system from the sidebar list (the list is live; `loadSystem` in `src/server/systems.ts` is ready for it).
-- Guest boards stay in the browser after signing up, and only reach the account when saved.
+- Payments. Until then the subscription flag above is set by hand.
+- Choosing which system loads on sign-in: it's always the most recently saved.

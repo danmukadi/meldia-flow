@@ -20,3 +20,7 @@ Ideas we liked but shelved for later.
   - **A bridge to Afford (the strongest one):** Flow knows the monthly left-over, and Afford answers "can I afford this?" Afford gets sharper with Flow's numbers, and each Afford question is a reason to keep the Flow system current.
 - **Pricing tension:** $9 a month is a subscription for something many people may open only a few times a year. The $79 yearly plan fits that rhythm better. Worth watching in the trial feedback (see [pricing.md](pricing.md)).
 - **What to validate first, before building any of it:** do people come back on their own, and what do they come back to do? That should decide which idea, if any, comes first.
+
+## Win-back emails (later)
+
+Once there's a stronger system for it: use the emails of free accounts to catch people who fell out of the loop and find out why (a short question, an automatic nudge to come back when a month turns over). Needs consent at sign-up (a plain line and a tick box) and an unsubscribe link in every email. See "Known loophole" in [funnel.md](funnel.md).
