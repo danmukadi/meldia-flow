@@ -93,14 +93,14 @@ function AuthField({ id, error, hint, trailing, ...input }: {
           aria-invalid={!!error}
           aria-describedby={error ? `auth-${id}-error` : undefined}
           {...input}
-          className={`w-full border-b bg-transparent pb-1.5 text-sm font-outfit text-black placeholder:text-gray-300 outline-none transition-colors ${trailing ? 'pr-8' : ''} ${error ? 'border-red-400' : 'border-gray-200 focus:border-black'}`}
+          className={`w-full border-b bg-transparent pb-1.5 text-sm font-outfit text-black dark:text-gray-200 placeholder:text-gray-300 dark:placeholder:text-gray-600 outline-none transition-colors ${trailing ? 'pr-8' : ''} ${error ? 'border-red-400' : 'border-gray-200 dark:border-gray-800 focus:border-black dark:focus:border-gray-200'}`}
         />
         {trailing}
       </div>
       {error ? (
         <p id={`auth-${id}-error`} role='alert' className='mt-1 text-xs font-outfit text-red-500'>{error}</p>
       ) : hint ? (
-        <p className='mt-1 text-xs font-outfit text-gray-400'>{hint}</p>
+        <p className='mt-1 text-xs font-outfit text-gray-400 dark:text-gray-500'>{hint}</p>
       ) : null}
     </div>
   )
@@ -184,7 +184,7 @@ export default function SignUpPrompt({ reason, onClose, onSignedIn }: {
       onClick={() => setShowPasswords(show => !show)}
       aria-label={showPasswords ? 'Hide passwords' : 'Show passwords'}
       title={showPasswords ? 'Hide passwords' : 'Show passwords'}
-      className='absolute right-0 top-0 flex h-6 w-6 items-center justify-center text-gray-400 transition-colors hover:text-black cursor-pointer'
+      className='absolute right-0 top-0 flex h-6 w-6 items-center justify-center text-gray-400 dark:text-gray-500 transition-colors hover:text-black dark:hover:text-gray-200 cursor-pointer'
     >
       <i className={`bx ${showPasswords ? 'bx-hide' : 'bx-show'} text-lg`}></i>
     </button>
@@ -194,7 +194,7 @@ export default function SignUpPrompt({ reason, onClose, onSignedIn }: {
   return (
     <div className='fixed inset-0 z-[60] flex items-center justify-center bg-black/30 backdrop-blur-[2px]' onMouseDown={onClose}>
       <div
-        className='w-[360px] rounded-xl bg-white p-6 shadow-xl'
+        className='w-[360px] rounded-xl bg-white dark:bg-gray-900 p-6 shadow-xl'
         onMouseDown={(e) => e.stopPropagation()}
         role='dialog'
         aria-modal='true'
@@ -202,10 +202,10 @@ export default function SignUpPrompt({ reason, onClose, onSignedIn }: {
       >
         <div className='flex items-start justify-between gap-4'>
           <div>
-            <p id='sign-up-title' className='text-lg font-outfit text-black'>
+            <p id='sign-up-title' className='text-lg font-outfit text-black dark:text-gray-200'>
               {sentTo ? 'Check your email' : mode === 'sign-up' ? COPY[reason].title : 'Welcome back'}
             </p>
-            <p className='mt-1 text-sm font-light font-outfit leading-relaxed text-gray-500'>
+            <p className='mt-1 text-sm font-light font-outfit leading-relaxed text-gray-500 dark:text-gray-400'>
               {sentTo
                 ? `We sent a link to ${sentTo}. Open it to confirm your account, then come back and sign in here.`
                 : mode === 'sign-up' ? COPY[reason].note : 'Sign in to keep going and save your system.'}
@@ -216,19 +216,19 @@ export default function SignUpPrompt({ reason, onClose, onSignedIn }: {
             title='Close'
             aria-label='Close'
             onClick={onClose}
-            className='flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-gray-100 hover:text-black cursor-pointer'
+            className='flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-gray-400 dark:text-gray-500 transition-colors hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-black dark:hover:text-gray-200 cursor-pointer'
           >
             <i className='bx bx-x text-base'></i>
           </button>
         </div>
 
         {!supabase ? (
-          <p className='mt-5 text-sm font-light font-outfit text-gray-500'>Accounts aren&apos;t set up yet.</p>
+          <p className='mt-5 text-sm font-light font-outfit text-gray-500 dark:text-gray-400'>Accounts aren&apos;t set up yet.</p>
         ) : sentTo ? (
           <button
             type='button'
             onClick={() => switchMode('sign-in')}
-            className='mt-5 w-full rounded-full bg-black py-2 text-sm font-outfit text-white transition-colors hover:bg-gray-800 cursor-pointer'
+            className='mt-5 w-full rounded-full bg-black dark:bg-gray-200 dark:text-black py-2 text-sm font-outfit text-white transition-colors hover:bg-gray-800 dark:hover:bg-white cursor-pointer'
           >
             Go to sign in
           </button>
@@ -257,13 +257,13 @@ export default function SignUpPrompt({ reason, onClose, onSignedIn }: {
             )}
 
             {formError && (
-              <p role='alert' className='rounded-lg bg-red-50 px-3 py-2 text-xs font-outfit leading-relaxed text-red-600'>
+              <p role='alert' className='rounded-lg bg-red-50 dark:bg-red-500/20 px-3 py-2 text-xs font-outfit leading-relaxed text-red-600'>
                 {formError.text}
                 {formError.switchTo && (
                   <button
                     type='button'
                     onClick={() => switchMode(formError.switchTo!)}
-                    className='ml-1 underline underline-offset-2 hover:text-red-800 cursor-pointer'
+                    className='ml-1 underline underline-offset-2 hover:text-red-800 dark:hover:text-red-300 cursor-pointer'
                   >
                     {formError.switchTo === 'sign-in' ? 'Sign in instead' : 'Sign up instead'}
                   </button>
@@ -274,14 +274,14 @@ export default function SignUpPrompt({ reason, onClose, onSignedIn }: {
             <button
               type='submit'
               disabled={busy}
-              className='rounded-full bg-black py-2 text-sm font-outfit text-white transition-colors hover:bg-gray-800 cursor-pointer disabled:cursor-wait disabled:opacity-60'
+              className='rounded-full bg-black dark:bg-gray-200 dark:text-black py-2 text-sm font-outfit text-white transition-colors hover:bg-gray-800 dark:hover:bg-white cursor-pointer disabled:cursor-wait disabled:opacity-60'
             >
               {busy ? 'One moment...' : mode === 'sign-up' ? 'Sign up' : 'Sign in'}
             </button>
             <button
               type='button'
               onClick={() => switchMode(mode === 'sign-up' ? 'sign-in' : 'sign-up')}
-              className='self-center text-xs font-outfit text-gray-500 transition-colors hover:text-black cursor-pointer'
+              className='self-center text-xs font-outfit text-gray-500 dark:text-gray-400 transition-colors hover:text-black dark:hover:text-gray-200 cursor-pointer'
             >
               {mode === 'sign-up' ? 'Already have an account? Sign in' : 'New here? Sign up'}
             </button>

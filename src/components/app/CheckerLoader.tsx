@@ -40,7 +40,7 @@ const DIAMOND_CENTER = 12
 // Clockwise around the diamond's edge, from the top.
 const DIAMOND_PATH = [2, 8, 14, 18, 22, 16, 10, 6]
 
-function DiamondLoader({ tick, square, glowing, travel }: { tick: number; square: number; glowing: boolean; travel: boolean }) {
+function DiamondLoader({ tick, square, glowing, travel, red, green }: { tick: number; square: number; glowing: boolean; travel: boolean; red: boolean; green: boolean }) {
   // the gold dot's glow breathes in and out (full while `glowing`)
   const glow = glowing ? 1 : (Math.sin(tick * 0.5) + 1) / 2
   return (
@@ -58,8 +58,8 @@ function DiamondLoader({ tick, square, glowing, travel }: { tick: number; square
           return (
             <span
               key={cell}
-              className='relative z-10 bg-mygold'
-              style={{ width: square, height: square, boxShadow: `0 0 ${3 + glow * 5}px ${1 + glow}px rgba(255, 199, 0, ${0.5 + glow * 0.5})` }}
+              className={`relative z-10 ${red ? 'bg-red-500' : green ? 'bg-green-500' : 'bg-mygold'}`}
+              style={{ width: square, height: square, boxShadow: `0 0 ${3 + glow * 5}px ${1 + glow}px ${red ? 'rgba(239, 68, 68' : green ? 'rgba(34, 197, 94' : 'rgba(255, 199, 0'}, ${0.5 + glow * 0.5})` }}
             />
           )
         }
@@ -67,23 +67,25 @@ function DiamondLoader({ tick, square, glowing, travel }: { tick: number; square
           return (
             <span
               key={cell}
-              className={`relative z-10 ${glowing ? 'bg-mygold' : 'bg-black'}`}
-              style={{ width: square, height: square, ...(glowing ? { boxShadow: '0 0 8px 2px rgba(255, 199, 0, 0.9)' } : null) }}
+              className={`relative z-10 ${red ? 'bg-red-500' : green ? 'bg-green-500' : glowing ? 'bg-mygold' : 'bg-black dark:bg-white'}`}
+              style={{ width: square, height: square, ...(red ? { boxShadow: '0 0 6px 1px rgba(239, 68, 68, 0.8)' } : green ? { boxShadow: '0 0 6px 1px rgba(34, 197, 94, 0.8)' } : glowing ? { boxShadow: '0 0 8px 2px rgba(255, 199, 0, 0.9)' } : null) }}
             />
           )
         }
-        return <span key={cell} className={(r + c) % 2 === 0 ? 'bg-gray-300' : 'bg-gray-200'} style={{ width: square, height: square }} />
+        return <span key={cell} className={(r + c) % 2 === 0 ? 'bg-gray-300 dark:bg-gray-700' : 'bg-gray-200 dark:bg-gray-800'} style={{ width: square, height: square }} />
       })}
     </div>
   )
 }
 
-export default function CheckerLoader({ mode = 'snake', square = SQUARE, paused = false, glow = false, travel = false }: {
+export default function CheckerLoader({ mode = 'snake', square = SQUARE, paused = false, glow = false, travel = false, red = false, green = false }: {
   mode?: 'snake' | 'plus' | 'diamond'
   square?: number
   paused?: boolean
   glow?: boolean
   travel?: boolean
+  red?: boolean // diamond only: the moving square (or the dot in the middle) is red instead of black / gold
+  green?: boolean // diamond only: the same, in green (the income's colour)
 }) {
   const [tick, setTick] = useState(0);
 
@@ -93,7 +95,7 @@ export default function CheckerLoader({ mode = 'snake', square = SQUARE, paused 
     return () => clearInterval(id);
   }, [paused]);
 
-  if (mode === 'diamond') return <DiamondLoader tick={tick} square={square} glowing={glow} travel={travel} />;
+  if (mode === 'diamond') return <DiamondLoader tick={tick} square={square} glowing={glow} travel={travel} red={red} green={green} />;
 
   const path = mode === 'plus' ? PLUS_PATH : SNAKE_PATH;
   const active = path[tick % path.length];
@@ -108,9 +110,9 @@ export default function CheckerLoader({ mode = 'snake', square = SQUARE, paused 
       {Array.from({ length: SIZE * SIZE }, (_, cell) => {
         const checker = (Math.floor(cell / SIZE) + (cell % SIZE)) % 2 === 0;
         const color =
-          cell === active ? (glow ? 'bg-mygold' : 'bg-black')
-          : mode === 'plus' ? (PLUS_CELLS.has(cell) ? 'bg-gray-400' : 'bg-gray-200')
-          : checker ? 'bg-gray-300' : 'bg-gray-200';
+          cell === active ? (glow ? 'bg-mygold' : 'bg-black dark:bg-white')
+          : mode === 'plus' ? (PLUS_CELLS.has(cell) ? 'bg-gray-400 dark:bg-gray-600' : 'bg-gray-200 dark:bg-gray-800')
+          : checker ? 'bg-gray-300 dark:bg-gray-700' : 'bg-gray-200 dark:bg-gray-800';
         return (
           <span
             key={cell}

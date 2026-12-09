@@ -29,7 +29,7 @@ function Chips({ options, picked, onToggle }: { options: string[]; picked: strin
             key={option}
             type='button'
             onClick={() => onToggle(option)}
-            className={`rounded-full border-[0.5px] px-3 py-1.5 text-xs font-outfit transition-colors cursor-pointer ${on ? 'border-black bg-black text-white' : 'border-gray-300 bg-white text-gray-600 hover:border-gray-400 hover:text-black'}`}
+            className={`rounded-full border-[0.5px] px-3 py-1.5 text-xs font-outfit transition-colors cursor-pointer ${on ? 'border-black dark:border-gray-200 bg-black dark:bg-gray-200 dark:text-black text-white' : 'border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-600 dark:text-gray-300 hover:border-gray-400 hover:text-black dark:hover:text-gray-200'}`}
           >
             {option}
           </button>
@@ -47,7 +47,7 @@ function TextBox({ value, onChange, placeholder, rows = 3 }: { value: string; on
       placeholder={placeholder}
       rows={rows}
       maxLength={600}
-      className='w-full resize-none rounded-lg border-[0.5px] border-gray-300 bg-white px-3 py-2 text-sm font-outfit font-light leading-relaxed text-black outline-none transition-colors placeholder:text-gray-400 focus:border-black'
+      className='w-full resize-none rounded-lg border-[0.5px] border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 py-2 text-sm font-outfit font-light leading-relaxed text-black dark:text-gray-200 outline-none transition-colors placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:border-black dark:focus:border-gray-200'
     />
   )
 }
@@ -57,12 +57,12 @@ function SendRow({ onSend, busy, error, note }: { onSend: () => void; busy: bool
     <div className='mt-3'>
       {error && <p role='alert' className='mb-2 text-xs font-outfit text-red-600'>Couldn’t send that. Check your connection and try again.</p>}
       <div className='flex items-center justify-between gap-3'>
-        <p className='text-xs font-light font-outfit leading-snug text-gray-400'>{note}</p>
+        <p className='text-xs font-light font-outfit leading-snug text-gray-400 dark:text-gray-500'>{note}</p>
         <button
           type='button'
           onClick={onSend}
           disabled={busy}
-          className='shrink-0 rounded-full bg-black px-4 py-1.5 text-sm font-outfit text-white transition-colors hover:bg-gray-800 cursor-pointer disabled:cursor-wait disabled:opacity-60'
+          className='shrink-0 rounded-full bg-black dark:bg-gray-200 dark:text-black px-4 py-1.5 text-sm font-outfit text-white transition-colors hover:bg-gray-800 dark:hover:bg-white cursor-pointer disabled:cursor-wait disabled:opacity-60'
         >
           {busy ? 'Sending...' : 'Send'}
         </button>
@@ -89,10 +89,10 @@ function useSubmit(onSend: OnSend, onSent: () => void) {
 function Thanks({ line }: { line: string }) {
   return (
     <div className='flex items-center gap-3'>
-      <span className='flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-600'>
+      <span className='flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-green-100 dark:bg-green-500/20 text-green-600'>
         <i className='bx bx-check text-base'></i>
       </span>
-      <p className='text-sm font-outfit text-gray-600'>{line}</p>
+      <p className='text-sm font-outfit text-gray-600 dark:text-gray-300'>{line}</p>
     </div>
   )
 }
@@ -118,7 +118,7 @@ export function VerdictPrompt({ onSend }: { onSend: OnSend }) {
     <div>
       <div className='flex items-center gap-2.5'>
         <Goldie size={28} />
-        <p className='text-xl font-outfit leading-tight text-black'>Did we get your month right?</p>
+        <p className='text-xl font-outfit leading-tight text-black dark:text-gray-200'>Did we get your month right?</p>
       </div>
 
       {sent ? (
@@ -133,17 +133,17 @@ export function VerdictPrompt({ onSend }: { onSend: OnSend }) {
                 key={id}
                 type='button'
                 onClick={() => choose(id)}
-                className='rounded-xl border-[0.5px] border-gray-200 bg-gray-100 py-3 text-sm font-outfit text-gray-700 transition-all hover:border-gray-200 hover:bg-white hover:text-black hover:shadow-sm cursor-pointer'
+                className='rounded-xl border-[0.5px] border-gray-200 dark:border-gray-800 bg-gray-100 dark:bg-gray-800 py-3 text-sm font-outfit text-gray-700 dark:text-gray-300 transition-all hover:border-gray-200 dark:hover:border-gray-800 hover:bg-white dark:hover:bg-gray-900 hover:text-black dark:hover:text-gray-200 hover:shadow-sm cursor-pointer'
               >
                 {label}
               </button>
             ))}
           </div>
-          <p className='mt-3 text-xs font-light font-outfit leading-snug text-gray-400'>{PRIVACY_NOTE}</p>
+          <p className='mt-3 text-xs font-light font-outfit leading-snug text-gray-400 dark:text-gray-500'>{PRIVACY_NOTE}</p>
         </>
       ) : (
         <div className='mt-4'>
-          <p className='mb-2 text-sm font-light font-outfit text-gray-500'>What’s off?</p>
+          <p className='mb-2 text-sm font-light font-outfit text-gray-500 dark:text-gray-400'>What’s off?</p>
           <Chips
             options={VERDICT_TAGS}
             picked={tags}
@@ -175,9 +175,9 @@ export function FixPrompt({ onSend }: { onSend: OnSend }) {
   }
 
   return (
-    <div className='rounded-xl border-[0.5px] border-gray-200 bg-gray-50 p-4'>
-      <p className='text-lg font-outfit leading-tight text-black'>Would you actually do this?</p>
-      <p className='mt-0.5 text-sm font-light font-outfit text-gray-400'>An honest answer helps most.</p>
+    <div className='rounded-xl border-[0.5px] border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/60 p-4'>
+      <p className='text-lg font-outfit leading-tight text-black dark:text-gray-200'>Would you actually do this?</p>
+      <p className='mt-0.5 text-sm font-light font-outfit text-gray-400 dark:text-gray-500'>An honest answer helps most.</p>
 
       {sent ? (
         <div className='mt-4'>
@@ -190,7 +190,7 @@ export function FixPrompt({ onSend }: { onSend: OnSend }) {
               key={id}
               type='button'
               onClick={() => choose(id)}
-              className='rounded-xl border-[0.5px] border-gray-200 bg-white py-2.5 text-sm font-outfit text-gray-700 transition-all hover:text-black hover:shadow-sm cursor-pointer'
+              className='rounded-xl border-[0.5px] border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 py-2.5 text-sm font-outfit text-gray-700 dark:text-gray-300 transition-all hover:text-black dark:hover:text-gray-200 hover:shadow-sm cursor-pointer'
             >
               {label}
             </button>
@@ -198,7 +198,7 @@ export function FixPrompt({ onSend }: { onSend: OnSend }) {
         </div>
       ) : (
         <div className='mt-4'>
-          <p className='mb-2 text-sm font-light font-outfit text-gray-500'>Why not?</p>
+          <p className='mb-2 text-sm font-light font-outfit text-gray-500 dark:text-gray-400'>Why not?</p>
           <Chips
             options={FIX_TAGS}
             picked={tags}
@@ -222,10 +222,10 @@ export function WishPrompt({ onSend }: { onSend: OnSend }) {
   const { busy, error, submit } = useSubmit(onSend, () => setSent(true))
 
   return (
-    <div className='rounded-xl border-[0.5px] border-gray-200 bg-gray-50 p-4'>
-      <p className='text-xs font-light font-outfit text-gray-400'>You’ve run it twice</p>
-      <p className='mt-0.5 text-lg font-outfit leading-tight text-black'>What would make this more useful?</p>
-      <p className='mt-0.5 text-sm font-light font-outfit leading-relaxed text-gray-400'>Something you wish it could do, or didn’t.</p>
+    <div className='rounded-xl border-[0.5px] border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/60 p-4'>
+      <p className='text-xs font-light font-outfit text-gray-400 dark:text-gray-500'>You’ve run it twice</p>
+      <p className='mt-0.5 text-lg font-outfit leading-tight text-black dark:text-gray-200'>What would make this more useful?</p>
+      <p className='mt-0.5 text-sm font-light font-outfit leading-relaxed text-gray-400 dark:text-gray-500'>Something you wish it could do, or didn’t.</p>
 
       {sent ? (
         <div className='mt-4'>
@@ -262,27 +262,27 @@ export function FeedbackLink({ onSend }: { onSend: OnSend }) {
       <button
         type='button'
         onClick={() => setOpen(true)}
-        className='group flex w-full items-center gap-3 rounded-xl p-3 text-left transition-colors hover:bg-gray-100 cursor-pointer'
+        className='group flex w-full items-center gap-3 rounded-xl p-3 text-left transition-colors hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer'
       >
-        <span className='flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-dashed border-gray-300 text-gray-500 transition-colors group-hover:border-black group-hover:text-black'>
+        <span className='flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-dashed border-gray-300 dark:border-gray-700 text-gray-500 dark:text-gray-400 transition-colors group-hover:border-black dark:group-hover:border-gray-200 group-hover:text-black dark:group-hover:text-gray-200'>
           <i className='bx bx-message-square-dots text-lg'></i>
         </span>
         <span className='min-w-0'>
-          <span className='block text-sm font-outfit text-black'>Feedback</span>
-          <span className='block text-xs font-light font-outfit leading-snug text-gray-400'>The more you tell us, the better this gets.</span>
+          <span className='block text-sm font-outfit text-black dark:text-gray-200'>Feedback</span>
+          <span className='block text-xs font-light font-outfit leading-snug text-gray-400 dark:text-gray-500'>The more you tell us, the better this gets.</span>
         </span>
       </button>
     )
   }
 
   return (
-    <div className='rounded-xl border-[0.5px] border-gray-200 bg-gray-50 p-4'>
+    <div className='rounded-xl border-[0.5px] border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/60 p-4'>
       <div className='flex items-start justify-between'>
         <div>
-          <p className='text-lg font-outfit leading-tight text-black'>Tell us anything.</p>
-          <p className='mt-0.5 text-sm font-light font-outfit text-gray-400'>The more you tell us, the better this gets.</p>
+          <p className='text-lg font-outfit leading-tight text-black dark:text-gray-200'>Tell us anything.</p>
+          <p className='mt-0.5 text-sm font-light font-outfit text-gray-400 dark:text-gray-500'>The more you tell us, the better this gets.</p>
         </div>
-        <button type='button' onClick={close} aria-label='Close' className='-mr-1 -mt-1 flex h-7 w-7 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-white hover:text-black cursor-pointer'>
+        <button type='button' onClick={close} aria-label='Close' className='-mr-1 -mt-1 flex h-7 w-7 items-center justify-center rounded-full text-gray-400 dark:text-gray-500 transition-colors hover:bg-white dark:hover:bg-gray-900 hover:text-black dark:hover:text-gray-200 cursor-pointer'>
           <i className='bx bx-x text-lg'></i>
         </button>
       </div>
@@ -311,14 +311,14 @@ export function SidebarFrame({ title, note, children }: { title: string; note: s
     <div>
       <div className='mb-3 flex items-baseline justify-between'>
         <div>
-          <p className='text-lg font-outfit text-black'>{title}</p>
-          <p className='text-sm font-light font-outfit text-gray-500'>{note}</p>
+          <p className='text-lg font-outfit text-black dark:text-gray-200'>{title}</p>
+          <p className='text-sm font-light font-outfit text-gray-500 dark:text-gray-400'>{note}</p>
         </div>
-        <button type='button' onClick={() => setRound(r => r + 1)} className='text-xs font-jetbrains-mono font-extralight text-gray-400 underline underline-offset-2 hover:text-black cursor-pointer'>
+        <button type='button' onClick={() => setRound(r => r + 1)} className='text-xs font-jetbrains-mono font-extralight text-gray-400 dark:text-gray-500 underline underline-offset-2 hover:text-black dark:hover:text-gray-200 cursor-pointer'>
           Replay
         </button>
       </div>
-      <div key={round} className='w-[22rem] bg-white px-6 py-6 shadow-lg'>{children}</div>
+      <div key={round} className='w-[22rem] bg-white dark:bg-gray-900 px-6 py-6 shadow-lg'>{children}</div>
     </div>
   )
 }

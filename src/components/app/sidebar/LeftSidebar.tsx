@@ -84,7 +84,7 @@ export default function LeftSidebar({ isSidebarExpanded, setIsSidebarExpanded, i
     <>
       {/* Expanded sidebar */}
       <div
-        className={`fixed left-0 top-0 h-screen w-[22rem] bg-white/90 backdrop-blur-sm shadow-lg z-50 transition-transform duration-500 ease-in-out ${isSidebarExpanded ? 'translate-x-0' : '-translate-x-full'
+        className={`fixed left-0 top-0 h-screen w-[22rem] bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm shadow-lg z-50 transition-transform duration-500 ease-in-out ${isSidebarExpanded ? 'translate-x-0' : '-translate-x-full'
           }`}
       >
         {/* Tabs sticking out of the sidebar's right edge. They ride along with
@@ -107,7 +107,7 @@ export default function LeftSidebar({ isSidebarExpanded, setIsSidebarExpanded, i
                   setSidebarTab(tab.id);
                 }
               }}
-              className={`w-12 h-9 shadow-lg rounded-r-xl flex items-center justify-center transition-colors duration-300 cursor-pointer ${sidebarTab === tab.id ? 'bg-black text-white' : 'bg-white/90 backdrop-blur-sm text-gray-600 hover:bg-gray-100'
+              className={`w-12 h-9 shadow-lg rounded-r-xl flex items-center justify-center transition-colors duration-300 cursor-pointer ${sidebarTab === tab.id ? 'bg-black dark:bg-gray-200 dark:text-black text-white' : 'bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
                 }`}
             >
               <i className={`bx ${tab.icon} text-base`}></i>
@@ -133,7 +133,7 @@ export default function LeftSidebar({ isSidebarExpanded, setIsSidebarExpanded, i
                    title={isSignedIn ? 'Log out' : 'Log in'}
                    aria-label={isSignedIn ? 'Log out' : 'Log in'}
                    onClick={isSignedIn ? onSignOut : onSignIn}
-                   className='flex h-9 w-9 items-center justify-center rounded-full border border-dashed border-gray-300 bg-white text-gray-500 transition-colors hover:border-gray-500 hover:bg-gray-100 hover:text-black cursor-pointer'
+                   className='flex h-9 w-9 items-center justify-center rounded-full border border-dashed border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-500 dark:text-gray-400 transition-colors hover:border-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-black dark:hover:text-gray-200 cursor-pointer'
                  >
                    <i className='bx bxs-door-open text-lg'></i>
                  </button>
@@ -150,17 +150,17 @@ export default function LeftSidebar({ isSidebarExpanded, setIsSidebarExpanded, i
 
           {/* Active system indicator */}
           <div className='mt-[2rem]'>
-            <p className='text-xs font-jetbrains-mono font-extralight text-gray-500'>Currently active:</p>
+            <p className='text-xs font-jetbrains-mono font-extralight text-gray-500 dark:text-gray-400'>Currently active:</p>
             <div className='mt-1 flex items-center gap-2.5'>
               {/* green + pinging when a system is active, gray when there's none */}
               <span className='relative flex h-2.5 w-2.5'>
                 {hasSystem && <span className='absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-75' />}
-                <span className={`relative inline-flex h-2.5 w-2.5 rounded-full ${hasSystem ? 'bg-green-500 shadow-[0_0_8px_2px_rgba(34,197,94,0.6)]' : 'bg-gray-300'}`} />
+                <span className={`relative inline-flex h-2.5 w-2.5 rounded-full ${hasSystem ? 'bg-green-500 shadow-[0_0_8px_2px_rgba(34,197,94,0.6)]' : 'bg-gray-300 dark:bg-gray-700'}`} />
               </span>
               {/* Max 15 characters here so the name never runs into the delete button */}
               <p
                 title={systemName.length > SIDEBAR_NAME_MAX ? systemName : undefined}
-                className={`min-w-0 truncate text-xl font-jetbrains-mono ${hasSystem && systemName ? 'text-black' : 'text-gray-300'}`}
+                className={`min-w-0 truncate text-xl font-jetbrains-mono ${hasSystem && systemName ? 'text-black dark:text-gray-200' : 'text-gray-300 dark:text-gray-600'}`}
               >
                 {hasSystem
                   ? systemName
@@ -175,7 +175,7 @@ export default function LeftSidebar({ isSidebarExpanded, setIsSidebarExpanded, i
                   type='button'
                   title='Delete system'
                   onClick={() => setIsConfirmingDelete(true)}
-                  className='ml-auto flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-dashed border-gray-300 text-gray-400 transition-colors hover:border-red-500 hover:bg-red-50 hover:text-red-600 cursor-pointer'
+                  className='ml-auto flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-dashed border-gray-300 dark:border-gray-700 text-gray-400 dark:text-gray-500 transition-colors hover:border-red-500 hover:bg-red-50 dark:hover:bg-red-500/20 hover:text-red-600 cursor-pointer'
                 >
                   <i className='bx bx-x text-base'></i>
                 </button>
@@ -185,11 +185,11 @@ export default function LeftSidebar({ isSidebarExpanded, setIsSidebarExpanded, i
             {/* Confirm step: are you sure? Affected components glow on the grid meanwhile. */}
             {hasSystem && isConfirmingDelete && (
               <div className='mt-3 rounded-lg border border-dashed border-red-300 bg-red-50/60 p-3'>
-                <p className='text-sm font-outfit text-red-700'>Delete {systemName || 'this system'}?</p>
+                <p className='text-sm font-outfit text-red-700 dark:text-red-300'>Delete {systemName || 'this system'}?</p>
                 <p className='mt-1 text-xs font-jetbrains-mono font-extralight text-red-600/90 leading-relaxed'>
                   {systemComponentIds.size > 0 ? (
                     <>
-                      This also deletes <span className='font-normal text-red-700'>all {systemComponentIds.size} connected component{systemComponentIds.size === 1 ? '' : 's'}</span>, glowing red on the grid. This can&apos;t be undone.
+                      This also deletes <span className='font-normal text-red-700 dark:text-red-300'>all {systemComponentIds.size} connected component{systemComponentIds.size === 1 ? '' : 's'}</span>, glowing red on the grid. This can&apos;t be undone.
                     </>
                   ) : (
                     <>Deleting a system also deletes every component connected to it. Nothing is connected right now, so only the system goes. This can&apos;t be undone.</>
@@ -199,7 +199,7 @@ export default function LeftSidebar({ isSidebarExpanded, setIsSidebarExpanded, i
                   <button
                     type='button'
                     onClick={cancelDelete}
-                    className='rounded-full px-3 py-1 text-xs font-jetbrains-mono text-gray-600 transition-colors hover:bg-white cursor-pointer'
+                    className='rounded-full px-3 py-1 text-xs font-jetbrains-mono text-gray-600 dark:text-gray-300 transition-colors hover:bg-white dark:hover:bg-gray-900 cursor-pointer'
                   >
                     Cancel
                   </button>
@@ -214,56 +214,56 @@ export default function LeftSidebar({ isSidebarExpanded, setIsSidebarExpanded, i
                 </div>
               </div>
             )}
-            <p className='mt-1 text-xs font-jetbrains-mono font-extralight text-gray-400'>Date created: {createdLabel}</p>
-            <div className='mt-4 border-b border-gray-200' />
+            <p className='mt-1 text-xs font-jetbrains-mono font-extralight text-gray-400 dark:text-gray-500'>Date created: {createdLabel}</p>
+            <div className='mt-4 border-b border-gray-200 dark:border-gray-800' />
 
             {/* System metrics */}
             <div className='mt-4 flex flex-col gap-4'>
               {/* Health: how complete and connected the system is (see `health`) */}
               <div className='flex items-center justify-between gap-4'>
                 <div>
-                  <p className='text-xs font-jetbrains-mono font-extralight text-gray-400'>Health</p>
-                  <p className='mt-1 text-2xl font-sans-flex text-black font-medium'>{health}%</p>
+                  <p className='text-xs font-jetbrains-mono font-extralight text-gray-400 dark:text-gray-500'>Health</p>
+                  <p className='mt-1 text-2xl font-sans-flex text-black dark:text-gray-200 font-medium'>{health}%</p>
                 </div>
                 <button
                   type='button'
-                  className='flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-jetbrains-mono text-gray-600 shadow-md transition-colors hover:bg-gray-50 cursor-pointer'
+                  className='flex items-center gap-1.5 rounded-full bg-white dark:bg-gray-900 px-3 py-1.5 text-xs font-jetbrains-mono text-gray-600 dark:text-gray-300 shadow-md transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/60 cursor-pointer'
                 >
                   <i className='bx bx-info-circle text-sm'></i>
                   More info
                 </button>
               </div>
 
-              <div className='border-b border-gray-200' />
+              <div className='border-b border-gray-200 dark:border-gray-800' />
 
               <div className='grid grid-cols-2 gap-x-4 gap-y-4'>
                 <div>
-                  <p className='text-xs font-jetbrains-mono font-extralight text-gray-400'># of components</p>
-                  <p className='mt-1 text-2xl font-sans-flex text-black'>{pad2(stats.components)}</p>
+                  <p className='text-xs font-jetbrains-mono font-extralight text-gray-400 dark:text-gray-500'># of components</p>
+                  <p className='mt-1 text-2xl font-sans-flex text-black dark:text-gray-200'>{pad2(stats.components)}</p>
                 </div>
                 <div>
-                  <p className='text-xs font-jetbrains-mono font-extralight text-gray-400'># of connections</p>
-                  <p className='mt-1 text-2xl font-sans-flex text-black'>{pad2(stats.connections)}</p>
+                  <p className='text-xs font-jetbrains-mono font-extralight text-gray-400 dark:text-gray-500'># of connections</p>
+                  <p className='mt-1 text-2xl font-sans-flex text-black dark:text-gray-200'>{pad2(stats.connections)}</p>
                 </div>
                 <div>
-                  <p className='text-xs font-jetbrains-mono font-extralight text-gray-400'>Unlinked components</p>
-                  <p className='mt-1 text-2xl font-sans-flex text-black'>{pad2(stats.unlinked)}</p>
+                  <p className='text-xs font-jetbrains-mono font-extralight text-gray-400 dark:text-gray-500'>Unlinked components</p>
+                  <p className='mt-1 text-2xl font-sans-flex text-black dark:text-gray-200'>{pad2(stats.unlinked)}</p>
                 </div>
               </div>
 
               {/* Count of each component type */}
               <table className='w-full text-xs font-jetbrains-mono'>
                 <thead>
-                  <tr className='border-b border-gray-200 text-gray-400'>
+                  <tr className='border-b border-gray-200 dark:border-gray-800 text-gray-400 dark:text-gray-500'>
                     <th className='pb-2 text-left font-extralight'>Type</th>
                     <th className='pb-2 text-right font-extralight'>Count</th>
                   </tr>
                 </thead>
-                <tbody className='divide-y divide-gray-100'>
+                <tbody className='divide-y divide-gray-100 dark:divide-gray-800'>
                   {stats.types.map(row => (
                     <tr key={row.type}>
-                      <td className='py-1.5 font-extralight text-gray-600'>{row.type}</td>
-                      <td className={`py-1.5 text-right font-sans-flex ${row.count ? 'text-black' : 'text-gray-300'}`}>
+                      <td className='py-1.5 font-extralight text-gray-600 dark:text-gray-300'>{row.type}</td>
+                      <td className={`py-1.5 text-right font-sans-flex ${row.count ? 'text-black dark:text-gray-200' : 'text-gray-300 dark:text-gray-600'}`}>
                         {pad2(row.count)}
                       </td>
                     </tr>
@@ -288,7 +288,7 @@ export default function LeftSidebar({ isSidebarExpanded, setIsSidebarExpanded, i
         {/* Results tab: the scrollbar is hidden, so the content fades out at the
             bottom edge to show there's more below */}
         {sidebarTab === 'results' && (
-          <div className='pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-white to-transparent' />
+          <div className='pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-white dark:from-gray-900 to-transparent' />
         )}
       </div>
 
@@ -297,7 +297,7 @@ export default function LeftSidebar({ isSidebarExpanded, setIsSidebarExpanded, i
         onClick={() => setIsSidebarExpanded(true)}
         onMouseEnter={() => setIsSidebarHovered(true)}
         onMouseLeave={() => setIsSidebarHovered(false)}
-        className={`fixed left-0 top-1/2 -translate-y-1/2 w-14 h-16 shadow-lg rounded-r-xl flex items-center justify-center transition-all duration-500 ease-in-out z-40 ${isSidebarHovered ? 'bg-blue' : 'bg-white/90 backdrop-blur-sm'
+        className={`fixed left-0 top-1/2 -translate-y-1/2 w-14 h-16 shadow-lg rounded-r-xl flex items-center justify-center transition-all duration-500 ease-in-out z-40 ${isSidebarHovered ? 'bg-blue' : 'bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm'
           } ${isSidebarExpanded ? '-translate-x-14 opacity-0' : 'translate-x-0 opacity-100'
           }`}
       >

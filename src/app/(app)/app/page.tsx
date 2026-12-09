@@ -32,6 +32,7 @@ import { useAuth } from '@/hooks/useAuth';
 import StatusStrip from '@/components/app/command-center/StatusStrip';
 import AddList, { ADD_OPTIONS, type AddOptionId } from '@/components/app/command-center/AddList';
 import ExpenseKindPicker from '@/components/app/command-center/ExpenseKindPicker';
+import { useAppTheme } from '@/components/app/appTheme';
 import CommandCenterIdle from '@/components/app/command-center/CommandCenterIdle';
 import IncomeForm from '@/components/app/command-center/forms/IncomeForm';
 import ExpenseForm from '@/components/app/command-center/forms/ExpenseForm';
@@ -231,6 +232,7 @@ export default function Test2Page() {
 
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [theme] = useAppTheme(); // the dots are drawn in a colour that shows on the page
 
   // Draw main canvas dots
   useEffect(() => {
@@ -252,7 +254,7 @@ export default function Test2Page() {
 
     // Draw dots. DOT_SPACING only controls how far apart the dots are drawn;
     // the workspace size still comes from SPACING, so cards don't move.
-    ctx.fillStyle = '#1f2937'; // a step darker than the original #374151
+    ctx.fillStyle = theme === 'dark' ? '#d1d5db' : '#1f2937'; // light mode: a step darker than the original #374151
     for (let y = 0; y < GRID_HEIGHT; y += DOT_SPACING) {
       for (let x = 0; x < GRID_WIDTH; x += DOT_SPACING) {
         ctx.fillRect(x, y, 0.5, .5);
@@ -261,7 +263,7 @@ export default function Test2Page() {
 
     // Restore context
     ctx.restore();
-  }, [panOffset, zoom]);
+  }, [panOffset, zoom, theme]);
 
   const findFreeSpot = (w: number, h: number, anchor: { x: number; y: number }) => findFreeSpotAmong(boardCards, w, h, anchor);
 
@@ -786,7 +788,7 @@ export default function Test2Page() {
 
   return (
     <div
-      className={`relative w-full h-screen bg-white overflow-hidden ${isPanning ? 'cursor-grabbing' : ''}`}
+      className={`relative w-full h-screen bg-white dark:bg-gray-950 overflow-hidden ${isPanning ? 'cursor-grabbing' : ''}`}
       onMouseDownCapture={(e) => {
         // middle button (or left click while Space is held) over the grid -
         // empty space or cards - pans the screen; panels like the sidebar and

@@ -58,14 +58,14 @@ export default function SavingsCard({
   // Month or Annual view (starts on Month)
   const [view, setView] = useState<'month' | 'year'>('month')
   return (
-    <div className='relative flex flex-col bg-white border-gray-200 border-[0.5px] p-5 rounded-xl h-[24rem] w-[30rem] shadow-sm'>
+    <div className='card-grain relative flex flex-col bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 border-[0.5px] p-5 rounded-xl h-[24rem] w-[30rem] shadow-sm dark:text-gray-200'>
       <p className='text-xs font-light font-outfit text-blue'>Saving</p>
       <p className='flex h-7 items-center text-lg font-outfit'>
-        {name ? <span className='whitespace-pre'>{name}</span> : !editing && <span className='text-gray-300'>Saving name</span>}
+        {name ? <span className='whitespace-pre'>{name}</span> : !editing && <span className='text-gray-300 dark:text-gray-600'>Saving name</span>}
         {editing && (
           <>
             <style>{CARET_CSS}</style>
-            <span className='savings-caret ml-0.5 h-5 w-[2px] bg-black' />
+            <span className='savings-caret ml-0.5 h-5 w-[2px] bg-black dark:bg-gray-200' />
           </>
         )}
       </p>
@@ -78,40 +78,40 @@ export default function SavingsCard({
           format={formatCurrency}
           className='font-sans-flex text-4xl font-medium tabular-nums tracking-tight'
         />
-        <p className='font-outfit text-sm text-gray-500'>per {view}</p>
+        <p className='font-outfit text-sm text-gray-500 dark:text-gray-400'>per {view}</p>
       </div>
 
       {/* Share of income (feeds the savings rate in results) */}
-      <p className='relative z-10 mt-2 flex items-baseline gap-1 font-outfit text-xs text-gray-500'>
+      <p className='relative z-10 mt-2 flex items-baseline gap-1 font-outfit text-xs text-gray-500 dark:text-gray-400'>
         {share === null ? (
-          <span className='font-sans-flex text-base text-gray-300'>—</span>
+          <span className='font-sans-flex text-base text-gray-300 dark:text-gray-600'>—</span>
         ) : (
-          <span className='font-sans-flex text-base font-medium tabular-nums text-black'>{share.toFixed(0)}%</span>
+          <span className='font-sans-flex text-base font-medium tabular-nums text-black dark:text-gray-200'>{share.toFixed(0)}%</span>
         )}
         of income
       </p>
 
       {/* Funded by (no specific income = "General income") */}
-      <p className='relative z-10 mt-2 flex min-w-0 max-w-[55%] items-center gap-1.5 font-outfit text-xs text-gray-500'>
+      <p className='relative z-10 mt-2 flex min-w-0 max-w-[55%] items-center gap-1.5 font-outfit text-xs text-gray-500 dark:text-gray-400'>
         <span className='h-1.5 w-1.5 shrink-0 rounded-full bg-green-500' />
         <span className='truncate'>Funded by {fundedBy || 'General income'}</span>
       </p>
 
       {/* Dashed divider, then the goal (optional) */}
-      <div className='relative z-10 mt-3 max-w-[55%] border-t border-dashed border-gray-300' />
+      <div className='relative z-10 mt-3 max-w-[55%] border-t border-dashed border-gray-300 dark:border-gray-700' />
       <div className='relative z-10 mt-4 max-w-[55%] font-outfit'>
         {goal ? (
           <>
             <p className='text-xs uppercase tracking-wider text-blue'>Goal</p>
-            <p className='font-sans-flex text-3xl font-semibold tabular-nums tracking-tight text-black'>{formatCurrency(goal)}</p>
+            <p className='font-sans-flex text-3xl font-semibold tabular-nums tracking-tight text-black dark:text-gray-200'>{formatCurrency(goal)}</p>
             {monthsToGoal !== null && (
-              <p className='mt-1 text-sm text-gray-500'>
+              <p className='mt-1 text-sm text-gray-500 dark:text-gray-400'>
                 <span className='font-sans-flex font-semibold tabular-nums text-blue'>{monthsToGoal} month{monthsToGoal === 1 ? '' : 's'}</span> to go at this rate
               </p>
             )}
           </>
         ) : (
-          <p className='text-sm text-gray-400'>No goal set</p>
+          <p className='text-sm text-gray-400 dark:text-gray-500'>No goal set</p>
         )}
       </div>
 
@@ -127,7 +127,7 @@ export default function SavingsCard({
         <button
           type='button'
           onClick={() => setView(view === 'month' ? 'year' : 'month')}
-          className='bg-black px-3 py-1 text-sm text-white cursor-pointer font-jetbrains-mono'
+          className='bg-black dark:bg-gray-200 px-3 py-1 text-sm text-white cursor-pointer font-jetbrains-mono dark:text-black'
         >
           {view === 'month' ? 'Month' : 'Annual'}
         </button>

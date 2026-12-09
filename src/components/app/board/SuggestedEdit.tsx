@@ -43,7 +43,7 @@ export default function SuggestedEdit({ board, solution, monthlyIncome, incomeNa
     <>
       {/* the original, dimmed */}
       <div
-        className='absolute z-10 rounded-xl bg-white/70 pointer-events-none'
+        className='absolute z-10 rounded-xl bg-white/70 dark:bg-gray-900/70 pointer-events-none'
         style={{ left: card.position.x, top: card.position.y, width: size.width, height: size.height }}
       />
 

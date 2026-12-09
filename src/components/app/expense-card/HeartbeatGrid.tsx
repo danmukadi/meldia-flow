@@ -94,7 +94,7 @@ export default function HeartbeatGrid({
     const gctx = gridLayer.getContext('2d')
     if (gctx) {
       gctx.scale(dpr, dpr)
-      gctx.fillStyle = 'rgba(0, 0, 0, 0.045)'
+      gctx.fillStyle = 'rgba(128, 128, 128, 0.09)' // mid gray: reads the same on white, and shows on dark
       for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) gctx.fillRect(offsetX + c * STEP, offsetY + r * STEP, CELL, CELL)
     }
 

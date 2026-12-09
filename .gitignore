@@ -41,3 +41,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# where the design pages' dragged layouts are saved while developing (see src/components/dev/DragLayout.tsx)
+/dev-layout/

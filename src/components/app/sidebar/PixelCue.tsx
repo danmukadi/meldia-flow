@@ -35,7 +35,7 @@ export default function PixelCue({ shape, glow = false }: { shape: PixelShape; g
       {Array.from({ length: cells }, (_, cell) => (
         <span
           key={cell}
-          className={`${cell === lit ? (glow ? 'bg-mygold' : 'bg-black') : 'bg-gray-300'} ${cell === lit && glow ? 'relative z-10' : ''}`}
+          className={`${cell === lit ? (glow ? 'bg-mygold' : 'bg-black dark:bg-gray-200 dark:text-black') : 'bg-gray-300 dark:bg-gray-700'} ${cell === lit && glow ? 'relative z-10' : ''}`}
           style={{ width: SQUARE, height: SQUARE, ...(cell === lit && glow ? { boxShadow: '0 0 8px 2px rgba(255, 199, 0, 0.9)' } : null) }}
         />
       ))}

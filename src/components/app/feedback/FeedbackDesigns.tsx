@@ -8,8 +8,8 @@ const send = async () => true
 
 export default function FeedbackDesigns() {
   return (
-    <div className='min-h-screen bg-gray-100 px-10 py-12'>
-      <p className='mb-10 text-3xl font-outfit text-black'>Feedback designs</p>
+    <div className='min-h-screen bg-gray-100 dark:bg-gray-800 px-10 py-12'>
+      <p className='mb-10 text-3xl font-outfit text-black dark:text-gray-200'>Feedback designs</p>
       <div className='flex flex-wrap items-start gap-x-14 gap-y-14'>
         <SidebarFrame title='1. After the first run' note='Bottom of Results, once Goldie has finished.'>
           <VerdictPrompt onSend={send} />

@@ -177,8 +177,10 @@ export default function FunnelDots({
   className = '',
   mode = 'streaks',
   steps = FUNNEL_STEPS,
+  minVisiblePx,
 }: {
   className?: string
+  minVisiblePx?: number // keep animating down to this on-screen width (see canvasLoop.ts); the homepage's turned funnel is narrow
   mode?: FunnelMode
   steps?: number[] // block heights; can change every frame while the funnel animates
 }) {
@@ -272,13 +274,13 @@ export default function FunnelDots({
 
     // Respect the OS "reduce motion" setting: show the dots, skip the animation.
     // Otherwise animate at 30fps, paused while off-screen (see canvasLoop.ts).
-    const stopLoop = reduceMotion ? () => {} : runCanvasLoop(canvas, draw)
+    const stopLoop = reduceMotion ? () => {} : runCanvasLoop(canvas, draw, 30, minVisiblePx)
 
     return () => {
       stopLoop()
       observer.disconnect()
     }
-  }, [])
+  }, [minVisiblePx])
 
   return <canvas ref={canvasRef} className={className} aria-hidden='true' />
 }

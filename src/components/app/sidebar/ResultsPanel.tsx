@@ -32,7 +32,7 @@ function SolutionTab({ solution, onOpen }: { solution: Solution; onOpen: () => v
       onMouseLeave={() => setActive(false)}
       onFocus={() => setActive(true)}
       onBlur={() => setActive(false)}
-      className='flex h-28 w-full flex-col items-start justify-between rounded-lg bg-gray-100 p-4 text-left text-gray-500 transition-all hover:bg-white hover:text-black hover:shadow-sm cursor-pointer'
+      className='flex h-28 w-full flex-col items-start justify-between rounded-lg bg-gray-100 dark:bg-gray-800 p-4 text-left text-gray-500 dark:text-gray-400 transition-all hover:bg-white dark:hover:bg-gray-900 hover:text-black dark:hover:text-gray-200 hover:shadow-sm cursor-pointer'
     >
       <PixelCue shape={SHAPE[solution.target]} glow={active} />
       <span className='text-sm font-outfit leading-tight'>{solution.button}</span>
@@ -46,10 +46,10 @@ const DOT_STYLE: Record<Finding['tag'], string> = { Warning: 'bg-amber-500', Not
 const BAR_STYLE: Record<Finding['tag'], string> = { Warning: 'bg-amber-400', Notice: 'bg-gray-400', Good: 'bg-green-500' }
 
 // A finding, laid out like the cards on the grid.
-function FindingCard({ finding }: { finding: Finding }) {
+export function FindingCard({ finding, showGuide = true }: { finding: Finding; showGuide?: boolean }) {
   const color = TONE_COLOR[finding.tone]
   return (
-    <div className='relative rounded-xl border-[0.5px] border-gray-200 bg-white p-4 shadow-sm'>
+    <div className={`relative rounded-xl border-[0.5px] p-4 border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:shadow-none`}>
       <p className={`text-xs font-light font-outfit ${color}`}>{finding.kind}</p>
       <p className='text-lg font-outfit'>{finding.name}</p>
 
@@ -64,35 +64,39 @@ function FindingCard({ finding }: { finding: Finding }) {
 
       <div className='mt-3 flex items-baseline gap-2'>
         <span className='font-sans-flex text-4xl font-medium tabular-nums tracking-tight'>{finding.big}</span>
-        <p className='font-outfit text-sm text-gray-500'>{finding.unit}</p>
+        <p className='font-outfit text-sm text-gray-500 dark:text-gray-400'>{finding.unit}</p>
       </div>
       {finding.facts.length > 0 && (
-        <div className='mt-2 flex items-center gap-3 font-outfit text-xs text-gray-500'>
+        <div className='mt-2 flex items-center gap-3 font-outfit text-xs text-gray-500 dark:text-gray-400'>
           {finding.facts.map((fact, i) => (
             <span key={fact} className='flex items-center gap-3'>
-              {i > 0 && <span className='h-1 w-1 shrink-0 rounded-full bg-gray-300' />}
+              {i > 0 && <span className='h-1 w-1 shrink-0 rounded-full bg-gray-300 dark:bg-gray-700' />}
               {fact}
             </span>
           ))}
         </div>
       )}
 
-      <div className='mt-3 border-t border-dashed border-gray-300' />
-      <p className={`mt-3 text-xs font-outfit uppercase tracking-wider ${color}`}>Usual guide</p>
-      <p className='font-outfit text-sm text-gray-500'>{finding.guideText}</p>
-      {/* Share of income, with a tick at the guide */}
-      {finding.bar && (
-        <div className='relative mt-3 h-1.5 rounded-full bg-gray-100'>
-          <div className={`h-full rounded-full ${BAR_STYLE[finding.tag]}`} style={{ width: `${Math.min(100, (finding.bar.share / finding.bar.scaleMax) * 100)}%` }} />
-          <div className='absolute -top-1 h-3.5 w-px bg-gray-400' style={{ left: `${(finding.bar.guide / finding.bar.scaleMax) * 100}%` }} />
-        </div>
+      {showGuide && (
+        <>
+        <div className='mt-3 border-t border-dashed border-gray-300 dark:border-gray-700' />
+        <p className={`mt-3 text-xs font-outfit uppercase tracking-wider ${color}`}>Usual guide</p>
+        <p className='font-outfit text-sm text-gray-500 dark:text-gray-400'>{finding.guideText}</p>
+        {/* Share of income, with a tick at the guide */}
+        {finding.bar && (
+          <div className='relative mt-3 h-1.5 rounded-full bg-gray-100 dark:bg-gray-800'>
+            <div className={`h-full rounded-full ${BAR_STYLE[finding.tag]}`} style={{ width: `${Math.min(100, (finding.bar.share / finding.bar.scaleMax) * 100)}%` }} />
+            <div className='absolute -top-1 h-3.5 w-px bg-gray-400' style={{ left: `${(finding.bar.guide / finding.bar.scaleMax) * 100}%` }} />
+          </div>
+        )}
+        </>
       )}
     </div>
   )
 }
 
 // A number picked out in the text.
-const N = ({ children }: { children: ReactNode }) => <span className='font-normal text-black'>{children}</span>
+const N = ({ children }: { children: ReactNode }) => <span className='font-normal text-black dark:text-gray-200'>{children}</span>
 
 // What to say about the run: the label and headline at the top, a short
 // explanation, and a longer one on request. The numbers come from the analysis.
@@ -241,8 +245,8 @@ export default function ResultsPanel({ analysis, isGuest, feedbackOn, onSignUp, 
         </div>
 
         <div className={`transition-opacity duration-700 ${phase === 'blank' || phase === 'goldie' ? 'opacity-0' : 'opacity-100'}`}>
-          <p className='mt-6 text-sm font-light font-outfit text-gray-400'>{text.label}</p>
-          <p className='mt-1 text-3xl font-outfit leading-tight text-black'>{text.headline}</p>
+          <p className='mt-6 text-sm font-light font-outfit text-gray-400 dark:text-gray-500'>{text.label}</p>
+          <p className='mt-1 text-3xl font-outfit leading-tight text-black dark:text-gray-200'>{text.headline}</p>
         </div>
       </div>
 
@@ -251,7 +255,7 @@ export default function ResultsPanel({ analysis, isGuest, feedbackOn, onSignUp, 
 
       {/* The result explained simply, in short lines with the numbers that matter */}
       <div className='mt-3'>
-        <p className='text-sm font-light font-outfit leading-relaxed text-gray-500'>{text.short}</p>
+        <p className='text-sm font-light font-outfit leading-relaxed text-gray-500 dark:text-gray-400'>{text.short}</p>
 
         {/* A longer explanation, on request */}
         {text.long && (
@@ -260,26 +264,26 @@ export default function ResultsPanel({ analysis, isGuest, feedbackOn, onSignUp, 
               type='button'
               onClick={() => setExplainMore(open => !open)}
               aria-expanded={explainMore}
-              className='mt-3 flex items-center gap-1 text-sm font-light font-outfit text-gray-400 transition-colors hover:text-black cursor-pointer'
+              className='mt-3 flex items-center gap-1 text-sm font-light font-outfit text-gray-400 dark:text-gray-500 transition-colors hover:text-black dark:hover:text-gray-200 cursor-pointer'
             >
               {explainMore ? 'Show less' : 'Explain more'}
               <i className={`bx bx-chevron-down text-lg transition-transform ${explainMore ? 'rotate-180' : ''}`}></i>
             </button>
-            {explainMore && <p className='mt-2 text-sm font-light font-outfit leading-relaxed text-gray-500'>{text.long}</p>}
+            {explainMore && <p className='mt-2 text-sm font-light font-outfit leading-relaxed text-gray-500 dark:text-gray-400'>{text.long}</p>}
           </>
         )}
-        {text.note && <p className='mt-3 text-sm font-light font-outfit leading-relaxed text-gray-500'>{text.note}</p>}
+        {text.note && <p className='mt-3 text-sm font-light font-outfit leading-relaxed text-gray-500 dark:text-gray-400'>{text.note}</p>}
       </div>
 
       {/* A guest: a true result needs the full system, which needs an account */}
       {isGuest && kind !== 'empty' && (
-        <div className='mt-4 rounded-xl border border-dashed border-gray-300 p-4'>
-          <p className='text-sm font-outfit text-black'>Want a true result?</p>
-          <p className='mt-1 text-sm font-light font-outfit leading-relaxed text-gray-500'>Sign up free to add the rest of your system and keep it.</p>
+        <div className='mt-4 rounded-xl border border-dashed border-gray-300 dark:border-gray-700 p-4'>
+          <p className='text-sm font-outfit text-black dark:text-gray-200'>Want a true result?</p>
+          <p className='mt-1 text-sm font-light font-outfit leading-relaxed text-gray-500 dark:text-gray-400'>Sign up free to add the rest of your system and keep it.</p>
           <button
             type='button'
             onClick={onSignUp}
-            className='mt-3 rounded-full bg-black px-4 py-2 text-sm font-outfit text-white transition-colors hover:bg-gray-800 cursor-pointer'
+            className='mt-3 rounded-full bg-black dark:bg-gray-200 dark:text-black px-4 py-2 text-sm font-outfit text-white transition-colors hover:bg-gray-800 dark:hover:bg-white cursor-pointer'
           >
             Sign up free
           </button>
@@ -288,13 +292,13 @@ export default function ResultsPanel({ analysis, isGuest, feedbackOn, onSignUp, 
 
       {hasSections && (
         <>
-          <div className='mt-8 border-t border-dashed border-gray-300' />
+          <div className='mt-8 border-t border-dashed border-gray-300 dark:border-gray-700' />
 
           {/* It adds up: what's working */}
           {working.length > 0 && (
             <>
-              <p className='mt-8 text-2xl font-outfit leading-tight text-black'>{isGuest ? 'Here’s what’s working so far.' : 'Here’s what’s working.'}</p>
-              <p className='mt-1 text-sm font-light font-outfit text-gray-400'>What holds your system up.</p>
+              <p className='mt-8 text-2xl font-outfit leading-tight text-black dark:text-gray-200'>{isGuest ? 'Here’s what’s working so far.' : 'Here’s what’s working.'}</p>
+              <p className='mt-1 text-sm font-light font-outfit text-gray-400 dark:text-gray-500'>What holds your system up.</p>
               <div className='mt-3 flex flex-col gap-3'>
                 {working.map(finding => <FindingCard key={finding.name} finding={finding} />)}
               </div>
@@ -304,8 +308,8 @@ export default function ResultsPanel({ analysis, isGuest, feedbackOn, onSignUp, 
           {/* It doesn't add up: light fixes. Each shows its suggested edit on the grid and its details here */}
           {solutions.length > 0 && (
             <>
-              <p className='mt-8 text-2xl font-outfit leading-tight text-black'>Your fix is in.</p>
-              <p className='mt-1 text-sm font-light font-outfit text-gray-400'>Pick one to see it on your grid.</p>
+              <p className='mt-8 text-2xl font-outfit leading-tight text-black dark:text-gray-200'>Your fix is in.</p>
+              <p className='mt-1 text-sm font-light font-outfit text-gray-400 dark:text-gray-500'>Pick one to see it on your grid.</p>
               <div className='mt-3 flex flex-col gap-2'>
                 {solutions.map(solution => (
                   <SolutionTab key={solution.id} solution={solution} onOpen={() => onOpenSolution(solution.id)} />
@@ -317,10 +321,10 @@ export default function ResultsPanel({ analysis, isGuest, feedbackOn, onSignUp, 
           {/* What's pulling on the plan, most serious first (up to three) */}
           {problems.length > 0 && (
             <>
-              <p className={`${working.length > 0 || solutions.length > 0 ? 'mt-10' : 'mt-8'} text-2xl font-outfit leading-tight text-black`}>
+              <p className={`${working.length > 0 || solutions.length > 0 ? 'mt-10' : 'mt-8'} text-2xl font-outfit leading-tight text-black dark:text-gray-200`}>
                 {kind === 'fits' ? 'Worth a look.' : 'Here’s what’s behind it.'}
               </p>
-              <p className='mt-1 text-sm font-light font-outfit text-gray-400'>
+              <p className='mt-1 text-sm font-light font-outfit text-gray-400 dark:text-gray-500'>
                 {kind === 'fits' ? 'A few things you may want to know about.' : 'What pulls the most from your income.'}
               </p>
               <div className='mt-3 flex flex-col gap-3'>
@@ -329,26 +333,26 @@ export default function ResultsPanel({ analysis, isGuest, feedbackOn, onSignUp, 
             </>
           )}
 
-          <p className='mt-10 text-2xl font-outfit leading-tight text-black'>Here’s your month in numbers.</p>
-          <p className='mt-1 text-sm font-light font-outfit text-gray-400'>What comes in and where it goes.</p>
+          <p className='mt-10 text-2xl font-outfit leading-tight text-black dark:text-gray-200'>Here’s your month in numbers.</p>
+          <p className='mt-1 text-sm font-light font-outfit text-gray-400 dark:text-gray-500'>What comes in and where it goes.</p>
           <table className='mt-3 w-full text-xs font-jetbrains-mono'>
             <thead>
-              <tr className='border-b border-gray-200 text-gray-400'>
+              <tr className='border-b border-gray-200 dark:border-gray-800 text-gray-400 dark:text-gray-500'>
                 <th className='pb-2 text-left font-extralight'>Each month</th>
                 <th className='pb-2 text-right font-extralight'>Amount</th>
               </tr>
             </thead>
-            <tbody className='divide-y divide-gray-100'>
+            <tbody className='divide-y divide-gray-100 dark:divide-gray-800'>
               {breakdown.map(row => (
                 <tr key={row.label}>
-                  <td className='py-1.5 font-extralight text-gray-600'>{row.label}</td>
-                  <td className='py-1.5 text-right font-sans-flex text-black'>{row.amount}</td>
+                  <td className='py-1.5 font-extralight text-gray-600 dark:text-gray-300'>{row.label}</td>
+                  <td className='py-1.5 text-right font-sans-flex text-black dark:text-gray-200'>{row.amount}</td>
                 </tr>
               ))}
             </tbody>
             <tfoot>
-              <tr className='border-t border-gray-200'>
-                <td className='pt-2 font-extralight text-gray-600'>Left over</td>
+              <tr className='border-t border-gray-200 dark:border-gray-800'>
+                <td className='pt-2 font-extralight text-gray-600 dark:text-gray-300'>Left over</td>
                 <td className={`pt-2 text-right font-sans-flex ${analysis.leftOver < 0 ? 'text-red-600' : 'text-green-600'}`}>{money(analysis.leftOver)}</td>
               </tr>
             </tfoot>
@@ -357,7 +361,7 @@ export default function ResultsPanel({ analysis, isGuest, feedbackOn, onSignUp, 
           {/* Feedback: asked once, after a result has been seen */}
           {prompt && (
             <>
-              <div className='mt-10 border-t border-dashed border-gray-300' />
+              <div className='mt-10 border-t border-dashed border-gray-300 dark:border-gray-700' />
               <div className='mt-8'>
                 {prompt === 'verdict' ? (
                   <VerdictPrompt onSend={async data => {

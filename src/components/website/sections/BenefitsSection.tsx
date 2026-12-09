@@ -1,0 +1,80 @@
+'use client'
+
+import { useState } from 'react'
+
+// The "Benefits" section: its title, centred, then two parts (the five benefits on the left third), closed off
+// by a line. The title is a small gold square with
+// "BENEFITS" beside it, the headline and a short line under it, between the same 20rem margin lines as
+// the sections above.
+
+const BENEFITS = [
+  { title: 'Build your best financial system', text: 'Design how your money should move, then adjust it until it works.', detail: 'Start with what you earn and spend today. Then move things around: pay a bill from a different income, add a savings goal, drop what you don’t use. Run it again each time and keep the version that works for you.' },
+  { title: 'Keep more of what you make', text: 'Find what pulls hardest on your income and where there’s room to save.', detail: 'After a run, your results show what takes the most from your income, next to the usual guide, so you can see which costs are heavy and where you could free up money.' },
+  { title: 'Know what you need to earn', text: 'See whether your income carries your life, and how far short it is if not.', detail: 'Your system adds up what goes out against what comes in. If it doesn’t fit, you see the size of the gap and what bringing in more would change.' },
+  { title: 'See your financial model', text: 'Income, bills and savings connected, so one change shows its effect on the rest.', detail: 'Every card is linked to what it depends on: which income pays which bill, what feeds your savings, and what is left over each week, month or year.' },
+  { title: 'Test big decisions first', text: 'A new rent, a raise or a bigger goal: try it on your board before you commit.', detail: 'Change a rent amount, raise a paycheck or add a goal, then run it again. You see the effect on your month before you sign anything.' },
+]
+
+export default function BenefitsSection() {
+  const [selected, setSelected] = useState(0) // which benefit the right side shows
+  const shown = BENEFITS[selected]
+  return (
+    <section id='benefits' className='relative bg-white dark:bg-black'>
+      {/* lines down the page at the 20rem margins */}
+      <div className='absolute inset-y-0 left-80 w-px bg-gray-200 dark:bg-gray-600' aria-hidden='true' />
+      <div className='absolute inset-y-0 right-80 w-px bg-gray-200 dark:bg-gray-600' aria-hidden='true' />
+      {/* squares where the margin lines cross the line under the section above, at the top of this section */}
+      <span className='absolute left-80 top-0 z-10 h-2 w-2 -translate-x-1/2 -translate-y-1/2 border border-gray-400 bg-white dark:border-gray-500 dark:bg-black' aria-hidden='true' />
+      <span className='absolute right-80 top-0 z-10 h-2 w-2 translate-x-1/2 -translate-y-1/2 border border-gray-400 bg-white dark:border-gray-500 dark:bg-black' aria-hidden='true' />
+
+      <div className='flex flex-col items-center px-[23rem] py-28 text-center'>
+        <div className='flex items-center gap-2.5'>
+          <span className='h-2.5 w-2.5 bg-mygold' aria-hidden='true' />
+          <p className='text-sm font-jetbrains-mono uppercase tracking-widest text-gray-500 dark:text-gray-400'>Benefits</p>
+        </div>
+        <h2 className='mt-3 text-5xl font-outfit leading-[1.1] tracking-tight text-black dark:text-gray-200'>See your money clearly.</h2>
+        <p className='mt-4 max-w-md text-sm font-light font-jetbrains-mono leading-relaxed text-gray-500 dark:text-gray-400'>
+          What changes once your income, bills and savings sit on one board.
+        </p>
+      </div>
+
+      {/* two parts between the margin lines: the five benefits in a column on the left (a third of the width), the visual and its detail on the right */}
+      <div className='mx-80 flex divide-x divide-gray-200 border-t border-gray-200 dark:divide-gray-600 dark:border-gray-600'>
+        <ol className='w-1/3 shrink-0 divide-y divide-gray-200 dark:divide-gray-600'>
+          {BENEFITS.map((benefit, i) => (
+            <li key={benefit.title}>
+              {/* click to show it on the right: gray on hover, a gold bar once picked */}
+              <button
+                type='button'
+                onClick={() => setSelected(i)}
+                aria-pressed={i === selected}
+                className={`flex w-full cursor-pointer gap-4 border-l-2 px-8 py-8 text-left transition-colors ${i === selected ? 'border-mygold bg-gray-100 dark:bg-white/10' : 'border-transparent hover:bg-gray-50 dark:hover:bg-white/5'}`}
+              >
+                <span className='pt-1 text-sm font-jetbrains-mono text-yellow-600 dark:text-yellow-400'>{String(i + 1).padStart(2, '0')}</span>
+                <span className='block'>
+                  <span className='block text-xl font-outfit leading-tight text-black dark:text-gray-200'>{benefit.title}</span>
+                  <span className='mt-2 block text-sm font-light font-jetbrains-mono leading-relaxed text-gray-500 dark:text-gray-400'>{benefit.text}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ol>
+        {/* the other two thirds: the visual on top (still to come), the detail under it */}
+        <div className='flex flex-1 flex-col'>
+          <div className='min-h-[24rem] flex-1' />
+          <div className='border-t border-gray-200 px-12 py-10 dark:border-gray-600'>
+            <h3 className='text-2xl font-outfit leading-tight text-black dark:text-gray-200'>{shown.title}</h3>
+            <p className='mt-3 max-w-xl text-sm font-light font-jetbrains-mono leading-relaxed text-gray-500 dark:text-gray-400'>
+              {shown.detail}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* the line that closes the section off, end to end, with squares where the margin lines cross it */}
+      <div className='absolute inset-x-0 bottom-0 h-px bg-gray-200 dark:bg-gray-600' aria-hidden='true' />
+      <span className='absolute bottom-0 left-80 z-10 h-2 w-2 -translate-x-1/2 translate-y-1/2 border border-gray-400 bg-white dark:border-gray-500 dark:bg-black' aria-hidden='true' />
+      <span className='absolute bottom-0 right-80 z-10 h-2 w-2 translate-x-1/2 translate-y-1/2 border border-gray-400 bg-white dark:border-gray-500 dark:bg-black' aria-hidden='true' />
+    </section>
+  )
+}

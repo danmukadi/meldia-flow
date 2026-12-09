@@ -56,6 +56,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      // tells Next to leave smooth scrolling off when moving between pages (see globals.css)
+      data-scroll-behavior="smooth"
       className={`${geistSans.variable} ${geistMono.variable} ${jetbrainsMono.variable} ${googleSansFlex.variable} ${outfit.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>

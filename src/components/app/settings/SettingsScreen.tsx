@@ -36,7 +36,7 @@ export default function SettingsScreen() {
     return () => { cancelled = true }
   }, [userId])
 
-  if (!isReady) return <div className='min-h-screen bg-gray-50' />
+  if (!isReady) return <div className='min-h-screen bg-gray-50 dark:bg-gray-800/60' />
 
   const supabase = getBrowserSupabase()
   const member = isSubscribed(user)

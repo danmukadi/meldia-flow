@@ -6,7 +6,7 @@ const Page = () => {
   if (process.env.NODE_ENV === 'production') notFound()
   return (
     <div className='flex min-h-screen items-center justify-center'>
-      <div className='h-[calc(100vh-3rem)] w-[300px] bg-white rounded-lg shadow-md'>
+      <div className='h-[calc(100vh-3rem)] w-[300px] bg-white dark:bg-gray-900 rounded-lg shadow-md'>
         <p className="text-xl font-outfit">Welcome back, Daniel!</p>
         </div>
     </div>

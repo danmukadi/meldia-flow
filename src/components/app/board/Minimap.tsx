@@ -61,7 +61,7 @@ export default function Minimap({ cards, center, panOffset, zoom, onPan }: Minim
   }
 
   return (
-    <div className='absolute bottom-4 right-4 bg-gray-100 rounded-lg shadow-md overflow-hidden p-2'>
+    <div className='absolute bottom-4 right-4 bg-gray-100 dark:bg-gray-800 rounded-lg shadow-md overflow-hidden p-2'>
       <div
         className={`relative overflow-hidden ${isDragging ? 'cursor-grabbing' : 'cursor-pointer'}`}
         style={{ width: `${MAP_WIDTH}px`, height: `${MAP_HEIGHT}px` }}
@@ -87,7 +87,7 @@ export default function Minimap({ cards, center, panOffset, zoom, onPan }: Minim
           return (
             <div
               key={card.id}
-              className='absolute bg-black pointer-events-none'
+              className='absolute bg-black dark:bg-gray-200 dark:text-black pointer-events-none'
               style={{ left: `${x}px`, top: `${y}px`, width: `${Math.max(3, card.w * region.scale)}px`, height: `${Math.max(3, card.h * region.scale)}px` }}
             />
           )
@@ -95,7 +95,7 @@ export default function Minimap({ cards, center, panOffset, zoom, onPan }: Minim
 
         {/* Viewport indicator */}
         <div
-          className='absolute border-2 border-white bg-white/50 pointer-events-none'
+          className='absolute border-2 border-white dark:border-gray-400 bg-white/50 dark:bg-white/10 pointer-events-none'
           style={{ left: `${viewBox.x}px`, top: `${viewBox.y}px`, width: `${viewBox.width}px`, height: `${viewBox.height}px` }}
         />
       </div>

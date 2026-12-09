@@ -8,7 +8,7 @@
 
 const MIN_VISIBLE_PX = 80 // narrower than this on screen = too small to bother animating
 
-export function runCanvasLoop(canvas: HTMLCanvasElement, draw: (timeMs: number) => void, fps = 30) {
+export function runCanvasLoop(canvas: HTMLCanvasElement, draw: (timeMs: number) => void, fps = 30, minVisiblePx = MIN_VISIBLE_PX) {
   let visible = true
   let frame = 0
   let last = -Infinity
@@ -22,7 +22,7 @@ export function runCanvasLoop(canvas: HTMLCanvasElement, draw: (timeMs: number) 
   const loop = (time: number) => {
     frame = requestAnimationFrame(loop)
     if (!visible || time - last < interval - 1) return
-    if (canvas.getBoundingClientRect().width < MIN_VISIBLE_PX) return
+    if (canvas.getBoundingClientRect().width < minVisiblePx) return
     last = time
     draw(time)
   }

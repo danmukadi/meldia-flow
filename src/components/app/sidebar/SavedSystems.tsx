@@ -53,14 +53,14 @@ export default function SavedSystems({ systems, activeId, isSignedIn, isLoading,
   return (
     <div className='mt-[2rem]'>
       <div className='mb-3 flex items-center justify-between'>
-        <p className='text-xs font-jetbrains-mono text-gray-400 font-extralight'>
+        <p className='text-xs font-jetbrains-mono text-gray-400 dark:text-gray-500 font-extralight'>
           Saved Systems{isSignedIn && systems.length > 0 ? ` · ${systems.length}/${limit}` : ''}
         </p>
         {canStartNew && (
           <button
             type='button'
             onClick={onStartNew}
-            className='flex items-center gap-1 rounded-full px-2 py-1 text-xs font-outfit text-gray-500 transition-colors hover:bg-blue-100 hover:text-blue-600 cursor-pointer'
+            className='flex items-center gap-1 rounded-full px-2 py-1 text-xs font-outfit text-gray-500 dark:text-gray-400 transition-colors hover:bg-blue-100 dark:hover:bg-blue-500/20 hover:text-blue-600 cursor-pointer'
           >
             <i className='bx bx-sitemap text-sm'></i>
             New system
@@ -68,13 +68,13 @@ export default function SavedSystems({ systems, activeId, isSignedIn, isLoading,
         )}
       </div>
       {!isSignedIn ? (
-        <p className='text-xs font-jetbrains-mono font-extralight leading-relaxed text-gray-400'>
+        <p className='text-xs font-jetbrains-mono font-extralight leading-relaxed text-gray-400 dark:text-gray-500'>
           Your system isn’t saved. Sign up to keep it and come back to it anytime.
         </p>
       ) : isLoading && systems.length === 0 ? (
-        <p className='text-xs font-jetbrains-mono font-extralight text-gray-400'>Loading...</p>
+        <p className='text-xs font-jetbrains-mono font-extralight text-gray-400 dark:text-gray-500'>Loading...</p>
       ) : systems.length === 0 ? (
-        <p className='text-xs font-jetbrains-mono font-extralight leading-relaxed text-gray-400'>
+        <p className='text-xs font-jetbrains-mono font-extralight leading-relaxed text-gray-400 dark:text-gray-500'>
           Nothing saved yet. Your system saves itself as you work.
         </p>
       ) : (
@@ -84,7 +84,7 @@ export default function SavedSystems({ systems, activeId, isSignedIn, isLoading,
             return (
               <div
                 key={system.id}
-                className={`group flex items-center transition-colors ${active ? 'bg-gray-100' : 'hover:bg-gray-100'}`}
+                className={`group flex items-center transition-colors ${active ? 'bg-gray-100 dark:bg-gray-800' : 'hover:bg-gray-100 dark:hover:bg-gray-800'}`}
               >
                 <button
                   type='button'
@@ -92,10 +92,10 @@ export default function SavedSystems({ systems, activeId, isSignedIn, isLoading,
                   disabled={active}
                   className={`flex min-w-0 flex-1 items-center gap-3 p-3 text-left ${active ? 'cursor-default' : 'cursor-pointer'}`}
                 >
-                  <i className={`bx ${active ? 'bxs-folder-open text-black' : 'bx-folder text-gray-500'} text-lg`}></i>
+                  <i className={`bx ${active ? 'bxs-folder-open text-black dark:text-gray-200' : 'bx-folder text-gray-500 dark:text-gray-400'} text-lg`}></i>
                   <div className='min-w-0 flex-1'>
                     <p className='truncate text-sm font-outfit'>{system.name}</p>
-                    <p className='text-xs font-jetbrains-mono text-gray-400 font-extralight'>
+                    <p className='text-xs font-jetbrains-mono text-gray-400 dark:text-gray-500 font-extralight'>
                       {active ? 'Open now · ' : ''}Saved {now === null ? '' : savedAgo(system.updatedAt, now)}
                     </p>
                   </div>
@@ -105,7 +105,7 @@ export default function SavedSystems({ systems, activeId, isSignedIn, isLoading,
                     type='button'
                     onClick={() => onRename(system)}
                     aria-label={`Rename ${system.name}`}
-                    className='flex h-7 w-7 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-white hover:text-black cursor-pointer'
+                    className='flex h-7 w-7 items-center justify-center rounded-full text-gray-400 dark:text-gray-500 transition-colors hover:bg-white dark:hover:bg-gray-900 hover:text-black dark:hover:text-gray-200 cursor-pointer'
                   >
                     <i className='bx bx-edit-alt text-base'></i>
                   </button>
@@ -113,7 +113,7 @@ export default function SavedSystems({ systems, activeId, isSignedIn, isLoading,
                     type='button'
                     onClick={() => onDelete(system)}
                     aria-label={`Delete ${system.name}`}
-                    className='flex h-7 w-7 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-red-100 hover:text-red-600 cursor-pointer'
+                    className='flex h-7 w-7 items-center justify-center rounded-full text-gray-400 dark:text-gray-500 transition-colors hover:bg-red-100 dark:hover:bg-red-500/20 hover:text-red-600 cursor-pointer'
                   >
                     <i className='bx bx-trash text-base'></i>
                   </button>

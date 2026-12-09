@@ -8,22 +8,22 @@ type Point = { x: number; y: number }
 // Color sets. green = income card; red = expense card; blue = savings card; gold = jumpstart key (sits on a black card).
 const TONES = {
   green: {
-    ring: 'border-gray-300 hover:border-green-500 hover:bg-green-50',
-    ringActive: 'border-green-500 bg-green-50',
+    ring: 'border-gray-300 dark:border-gray-700 hover:border-green-500 hover:bg-green-50',
+    ringActive: 'border-green-500 bg-green-50 dark:bg-green-500/20',
     orb: 'bg-[radial-gradient(circle_at_35%_30%,#bbf7d0,#22c55e_45%,#15803d)] shadow-[0_0_8px_rgba(34,197,94,0.7),0_2px_4px_rgba(0,0,0,0.25)]',
     line: '#22c55e',
     lineGlow: '[filter:drop-shadow(0_0_4px_rgba(34,197,94,0.6))]',
   },
   red: {
-    ring: 'border-gray-300 hover:border-red-500 hover:bg-red-50',
-    ringActive: 'border-red-500 bg-red-50',
+    ring: 'border-gray-300 dark:border-gray-700 hover:border-red-500 hover:bg-red-50',
+    ringActive: 'border-red-500 bg-red-50 dark:bg-red-500/20',
     orb: 'bg-[radial-gradient(circle_at_35%_30%,#fecaca,#ef4444_45%,#b91c1c)] shadow-[0_0_8px_rgba(239,68,68,0.7),0_2px_4px_rgba(0,0,0,0.25)]',
     line: '#ef4444',
     lineGlow: '[filter:drop-shadow(0_0_4px_rgba(239,68,68,0.6))]',
   },
   blue: {
-    ring: 'border-gray-300 hover:border-blue-500 hover:bg-blue-50',
-    ringActive: 'border-blue-500 bg-blue-50',
+    ring: 'border-gray-300 dark:border-gray-700 hover:border-blue-500 hover:bg-blue-50',
+    ringActive: 'border-blue-500 bg-blue-50 dark:bg-blue-500/20',
     orb: 'bg-[radial-gradient(circle_at_35%_30%,#bfdbfe,#3b82f6_45%,#1d4ed8)] shadow-[0_0_8px_rgba(59,130,246,0.7),0_2px_4px_rgba(0,0,0,0.25)]',
     line: '#3B82F6',
     lineGlow: '[filter:drop-shadow(0_0_4px_rgba(59,130,246,0.6))]',
@@ -40,7 +40,8 @@ const TONES = {
 // Orb (green by default, or gold) in a dashed circle. Press and drag on it to pull a line out to the
 // pointer; letting go drops the line (nothing to connect to yet).
 // onConnectEnd gets where the pointer was released, for hooking up real links later.
-export default function ConnectorOrb({ onConnectEnd, tone = 'green', disabled = false }: { onConnectEnd?: (at: Point) => void; tone?: keyof typeof TONES; disabled?: boolean }) {
+// onDrag (optional) gets the pointer's position while it's dragged.
+export default function ConnectorOrb({ onConnectEnd, onDrag, tone = 'green', disabled = false }: { onConnectEnd?: (at: Point) => void; onDrag?: (at: Point) => void; tone?: keyof typeof TONES; disabled?: boolean }) {
   const t = TONES[tone]
   const orbRef = useRef<HTMLButtonElement>(null)
   const [drag, setDrag] = useState<{ from: Point; to: Point } | null>(null)
@@ -60,6 +61,7 @@ export default function ConnectorOrb({ onConnectEnd, tone = 'green', disabled = 
   const handlePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (!drag) return
     setDrag({ from: drag.from, to: { x: e.clientX, y: e.clientY } })
+    onDrag?.({ x: e.clientX, y: e.clientY }) // where the pointer is now (the homepage lights up what it's near)
   }
 
   const handlePointerUp = (e: React.PointerEvent<HTMLButtonElement>) => {

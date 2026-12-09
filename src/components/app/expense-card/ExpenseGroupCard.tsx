@@ -67,14 +67,14 @@ export default function ExpenseGroupCard({
   const share = monthlyIncome ? (total / monthlyIncome) * 100 : null
 
   return (
-    <div className='relative flex flex-col bg-white border-gray-200 border-[0.5px] p-5 rounded-xl h-[31rem] w-[30rem] shadow-sm'>
+    <div className='card-grain relative flex flex-col bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 border-[0.5px] p-5 rounded-xl h-[31rem] w-[30rem] shadow-sm dark:text-gray-200'>
       <p className='text-xs font-light font-outfit text-red-500'>Expenses</p>
       <p className='flex h-7 items-center text-lg font-outfit'>
-        {name ? <span className='whitespace-pre'>{name}</span> : !editing && <span className='text-gray-300'>Group name</span>}
+        {name ? <span className='whitespace-pre'>{name}</span> : !editing && <span className='text-gray-300 dark:text-gray-600'>Group name</span>}
         {editing && (
           <>
             <style>{CARET_CSS}</style>
-            <span className='group-caret ml-0.5 h-5 w-[2px] bg-black' />
+            <span className='group-caret ml-0.5 h-5 w-[2px] bg-black dark:bg-gray-200' />
           </>
         )}
       </p>
@@ -91,7 +91,7 @@ export default function ExpenseGroupCard({
         <button
           type='button'
           onClick={() => setView(view === 'month' ? 'year' : 'month')}
-          className='bg-black px-3 py-1 text-sm text-white cursor-pointer font-jetbrains-mono'
+          className='bg-black dark:bg-gray-200 px-3 py-1 text-sm text-white cursor-pointer font-jetbrains-mono dark:text-black'
         >
           {view === 'month' ? 'Month' : 'Annual'}
         </button>
@@ -100,21 +100,21 @@ export default function ExpenseGroupCard({
       {/* Total of everything in the group (animates when the view flips) */}
       <div className='mt-3 flex items-baseline gap-2'>
         <AnimatedNumber value={perView(total)} format={formatCurrency} className='font-sans-flex text-4xl font-medium tabular-nums tracking-tight' />
-        <p className='font-outfit text-sm text-gray-500'>per {view}</p>
+        <p className='font-outfit text-sm text-gray-500 dark:text-gray-400'>per {view}</p>
       </div>
 
       {/* Paid by · share of income (same quiet row as the single expense card) */}
-      <div className='mt-2 flex items-center gap-3 font-outfit text-xs text-gray-500'>
+      <div className='mt-2 flex items-center gap-3 font-outfit text-xs text-gray-500 dark:text-gray-400'>
         <span className='flex min-w-0 items-center gap-1.5'>
           <span className='h-1.5 w-1.5 shrink-0 rounded-full bg-green-500' />
           <span className='truncate'>Paid by {paidBy || 'General income'}</span>
         </span>
-        <span className='h-1 w-1 shrink-0 rounded-full bg-gray-300' />
+        <span className='h-1 w-1 shrink-0 rounded-full bg-gray-300 dark:bg-gray-700' />
         <span className='shrink-0'>
           {share === null ? (
-            <span className='text-gray-300'>—</span>
+            <span className='text-gray-300 dark:text-gray-600'>—</span>
           ) : (
-            <span className='font-sans-flex font-medium tabular-nums text-black'>{share.toFixed(0)}%</span>
+            <span className='font-sans-flex font-medium tabular-nums text-black dark:text-gray-200'>{share.toFixed(0)}%</span>
           )}{' '}
           of income
         </span>
@@ -132,22 +132,22 @@ export default function ExpenseGroupCard({
         }}
       >
       <table className='w-full text-xs font-jetbrains-mono'>
-        <thead className='sticky top-0 bg-white'>
-          <tr className='border-b border-gray-200 text-gray-400'>
+        <thead className='sticky top-0 bg-white dark:bg-gray-900'>
+          <tr className='border-b border-gray-200 dark:border-gray-800 text-gray-400 dark:text-gray-500'>
             <th className='pb-2 text-left font-extralight'>Item</th>
             <th className='pb-2 text-right font-extralight'>{view === 'month' ? 'Monthly' : 'Yearly'}</th>
           </tr>
         </thead>
-        <tbody className='divide-y divide-gray-100'>
+        <tbody className='divide-y divide-gray-100 dark:divide-gray-800'>
           {items.map((item, i) => (
             <tr key={i}>
-              <td className='py-1.5 font-extralight text-gray-600'>
-                {item.name || <span className='text-gray-300'>Item</span>}
+              <td className='py-1.5 font-extralight text-gray-600 dark:text-gray-300'>
+                {item.name || <span className='text-gray-300 dark:text-gray-600'>Item</span>}
                 {/* paid yearly: a small tag, since the amount shown is converted */}
-                {item.frequency === 'yearly' && <span className='ml-1.5 text-[10px] text-gray-300'>yearly</span>}
+                {item.frequency === 'yearly' && <span className='ml-1.5 text-[10px] text-gray-300 dark:text-gray-600'>yearly</span>}
               </td>
               <td className='py-1.5 text-right'>
-                <AnimatedNumber value={perView(monthlyOf(item))} format={formatCurrency} className='font-sans-flex tabular-nums text-black' />
+                <AnimatedNumber value={perView(monthlyOf(item))} format={formatCurrency} className='font-sans-flex tabular-nums text-black dark:text-gray-200' />
               </td>
             </tr>
           ))}
@@ -157,7 +157,7 @@ export default function ExpenseGroupCard({
       {/* "there's more below": only with more than 5 items, hidden once scrolled to the end */}
       {scrolls && (
         <div className={`flex justify-center transition-opacity duration-200 ${atBottom ? 'opacity-0' : 'opacity-100'}`}>
-          <i className='bx bx-chevron-down text-lg leading-none text-gray-400'></i>
+          <i className='bx bx-chevron-down text-lg leading-none text-gray-400 dark:text-gray-500'></i>
         </div>
       )}
 

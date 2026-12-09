@@ -69,7 +69,7 @@ export default function CutOverlay({ connections, connectionPath, hoveredCut, se
         </svg>
       </div>
       {/* hint */}
-      <div className="pointer-events-none absolute left-1/2 top-6 -translate-x-1/2 rounded-full bg-white/95 px-4 py-2 text-xs font-jetbrains-mono text-gray-600 shadow-md">
+      <div className="pointer-events-none absolute left-1/2 top-6 -translate-x-1/2 rounded-full bg-white/95 dark:bg-gray-900/95 px-4 py-2 text-xs font-jetbrains-mono text-gray-600 dark:text-gray-300 shadow-md">
         {connections.length ? 'Click a line to cut it · Esc to finish' : 'No links to cut · Esc to finish'}
       </div>
     </>

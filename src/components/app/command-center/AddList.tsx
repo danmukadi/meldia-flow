@@ -43,9 +43,9 @@ export default function AddList({ addInputRef, hasSystem, addQuery, setAddQuery,
   return (
     // Command Center - add list: search bar with a list of things to add.
     // The default view once a system exists.
-    <div data-no-drag className="relative flex h-[420px] flex-col bg-white rounded-lg shadow-md cursor-default">
-      <div className="flex items-center gap-2 border-b border-gray-100 px-4 py-3">
-        <i className="bx bx-search text-base text-gray-400"></i>
+    <div data-no-drag className="relative flex h-[420px] flex-col bg-white dark:bg-gray-900 rounded-lg shadow-md cursor-default">
+      <div className="flex items-center gap-2 border-b border-gray-100 dark:border-gray-800 px-4 py-3">
+        <i className="bx bx-search text-base text-gray-400 dark:text-gray-500"></i>
         <input
           ref={addInputRef}
           autoFocus={!hasSystem}
@@ -59,7 +59,7 @@ export default function AddList({ addInputRef, hasSystem, addQuery, setAddQuery,
             if (e.key === 'Enter' && addResults[0]) handleAddChoice(addResults[0].id);
           }}
           placeholder="What do you want to add?"
-          className="flex-1 bg-transparent text-sm font-outfit text-black placeholder:text-gray-400 outline-none"
+          className="flex-1 bg-transparent text-sm font-outfit text-black dark:text-gray-200 placeholder:text-gray-400 dark:placeholder:text-gray-500 outline-none"
         />
         {/* Close only when the list was opened with + (no system yet) */}
         {!hasSystem && (
@@ -67,7 +67,7 @@ export default function AddList({ addInputRef, hasSystem, addQuery, setAddQuery,
             type="button"
             title="Close"
             onClick={closeAddMode}
-            className="flex h-6 w-6 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-gray-100 hover:text-black cursor-pointer"
+            className="flex h-6 w-6 items-center justify-center rounded-full text-gray-400 dark:text-gray-500 transition-colors hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-black dark:hover:text-gray-200 cursor-pointer"
           >
             <i className="bx bx-x text-base"></i>
           </button>
@@ -81,25 +81,25 @@ export default function AddList({ addInputRef, hasSystem, addQuery, setAddQuery,
               type="button"
               onClick={() => handleAddChoice(option.id)}
               title={lockedIds.includes(option.id) ? 'Sign up to add more' : undefined}
-              className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm font-outfit text-gray-700 transition-colors hover:bg-gray-100 cursor-pointer"
+              className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm font-outfit text-gray-700 dark:text-gray-300 transition-colors hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer"
             >
               <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: option.color }} />
               {option.label}
-              {lockedIds.includes(option.id) && <i className="bx bx-lock-alt ml-auto text-sm text-gray-400"></i>}
+              {lockedIds.includes(option.id) && <i className="bx bx-lock-alt ml-auto text-sm text-gray-400 dark:text-gray-500"></i>}
             </button>
           </li>
         ))}
         {addResults.length === 0 && (
-          <li className="px-3 py-2 text-xs font-jetbrains-mono font-extralight text-gray-400">No matches</li>
+          <li className="px-3 py-2 text-xs font-jetbrains-mono font-extralight text-gray-400 dark:text-gray-500">No matches</li>
         )}
       </ul>
 
       {/* With a system: Goldie at the bottom with a nudge toward the next step */}
       {hasSystem && (
-        <div className="mt-auto border-t border-gray-100 px-5 py-4">
+        <div className="mt-auto border-t border-gray-100 dark:border-gray-800 px-5 py-4">
           <div className="flex items-center gap-3">
             <Goldie size={24} />
-            <p className="text-xs font-jetbrains-mono font-extralight text-gray-500 leading-relaxed">{nextStepMessage}</p>
+            <p className="text-xs font-jetbrains-mono font-extralight text-gray-500 dark:text-gray-400 leading-relaxed">{nextStepMessage}</p>
           </div>
           {/* Once there's a system, an income and an expense, the system
               can be run for results */}
@@ -115,8 +115,8 @@ export default function AddList({ addInputRef, hasSystem, addQuery, setAddQuery,
                   runState === 'done'
                     ? 'bg-green-500 scale-105 shadow-[0_0_14px_3px_rgba(34,197,94,0.45)]'
                     : runState === 'analyzing'
-                      ? 'bg-black shadow-[0_0_18px_4px_rgba(255,199,0,0.5)] cursor-wait'
-                      : 'bg-black shadow-[0_0_14px_2px_rgba(255,199,0,0.35)] cursor-pointer'
+                      ? 'bg-black dark:bg-gray-200 dark:text-black shadow-[0_0_18px_4px_rgba(255,199,0,0.5)] cursor-wait'
+                      : 'bg-black dark:bg-gray-200 dark:text-black shadow-[0_0_14px_2px_rgba(255,199,0,0.35)] cursor-pointer'
                 }`}
               >
                 {runState === 'done' ? (
@@ -134,7 +134,7 @@ export default function AddList({ addInputRef, hasSystem, addQuery, setAddQuery,
 
       {/* V1: with no system yet, System is the only choice */}
       {!hasSystem && (
-        <p className="mt-auto px-5 pb-4 text-xs font-jetbrains-mono font-extralight text-gray-400 leading-relaxed">
+        <p className="mt-auto px-5 pb-4 text-xs font-jetbrains-mono font-extralight text-gray-400 dark:text-gray-500 leading-relaxed">
           Start with a system. Income, Expense and Saving unlock once you have one.
         </p>
       )}

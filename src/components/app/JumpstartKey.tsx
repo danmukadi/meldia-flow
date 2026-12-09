@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 
 // 8-bit loader: a 3x3 grid of touching gold squares. A lit "head" snakes
 // down column 1, up column 2, down column 3, then back the same way, leaving
@@ -28,7 +28,7 @@ function ageOf(cell: number, tick: number) {
   return best;
 }
 
-function PixelLoader() {
+export function PixelLoader() {
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
@@ -90,9 +90,11 @@ export default function JumpstartKey({
   systemName = 'Demo System',
   connectedCount = 0,
   editing = false,
-}: { systemName?: string; connectedCount?: number; editing?: boolean }) {
+  orb,
+  orbSide = 'top',
+}: { systemName?: string; connectedCount?: number; editing?: boolean; orb?: ReactNode; orbSide?: 'top' | 'right' | 'bottom' }) {
   return (
-    <div className='relative flex items-center gap-5 bg-black border-gray-800 border-[0.5px] px-5 rounded-xl h-[5rem] w-[24rem] shadow-sm'>
+    <div className='card-grain relative flex items-center gap-5 bg-black border-gray-800 border-[0.5px] px-5 rounded-xl h-[5rem] w-[24rem] shadow-sm'>
       <PixelLoader />
       <div className='flex min-w-0 flex-col'>
         <p className='text-xs font-outfit text-yellow-400'>System creation</p>
@@ -106,6 +108,12 @@ export default function JumpstartKey({
           )}
         </p>
       </div>
+      {/* A connector orb to pull a link from, on the card's edge (used on the homepage) */}
+      {orb && (
+        <div className={`absolute rounded-full bg-black ${orbSide === 'right' ? 'right-0 top-1/2 translate-x-1/2 -translate-y-1/2' : orbSide === 'bottom' ? 'bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2' : 'left-1/2 top-0 -translate-x-1/2 -translate-y-1/2'}`}>
+          {orb}
+        </div>
+      )}
       {/* Number of connected components, far right */}
       <div className='ml-auto flex flex-col items-end'>
         <p className='text-xs font-outfit text-gray-500'>Connected</p>

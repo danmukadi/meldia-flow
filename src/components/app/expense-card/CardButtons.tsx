@@ -5,8 +5,8 @@ import { useEffect, useState } from 'react'
 // Edit + Delete buttons for the expense card's top-right corner: boxicons in
 // dashed circles, same style as the income card's buttons. Delete needs two
 // clicks (the first arms it, solid red, for 3 seconds).
-const CIRCLE_BUTTON = 'group flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-dashed border-gray-300 bg-white transition-colors hover:border-gray-500 hover:bg-gray-100 disabled:cursor-not-allowed disabled:hover:border-gray-300 disabled:hover:bg-white'
-const CIRCLE_ICON = 'text-lg text-gray-500 transition-colors group-hover:text-gray-900'
+const CIRCLE_BUTTON = 'group flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-dashed border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 transition-colors hover:border-gray-500 dark:hover:border-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 disabled:cursor-not-allowed disabled:hover:border-gray-300 dark:disabled:hover:border-gray-700 disabled:hover:bg-white dark:disabled:hover:bg-gray-900'
+const CIRCLE_ICON = 'text-lg text-gray-500 dark:text-gray-400 transition-colors group-hover:text-gray-900 dark:group-hover:text-gray-100'
 
 export default function CardButtons({
   onEdit,
@@ -42,11 +42,11 @@ export default function CardButtons({
             onDelete?.()
           } else setDeleteArmed(true)
         }}
-        className={`group flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-dashed transition-colors disabled:cursor-not-allowed disabled:hover:border-gray-300 disabled:hover:bg-white ${
-          deleteArmed ? 'border-red-500 bg-red-500' : 'border-gray-300 bg-white hover:border-red-500 hover:bg-red-50'
+        className={`group flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-dashed transition-colors disabled:cursor-not-allowed disabled:hover:border-gray-300 dark:disabled:hover:border-gray-700 disabled:hover:bg-white dark:disabled:hover:bg-gray-900 ${
+          deleteArmed ? 'border-red-500 bg-red-500' : 'border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 hover:border-red-500 hover:bg-red-50'
         }`}
       >
-        <i className={`bx bx-trash text-lg transition-colors ${deleteArmed ? 'text-white' : 'text-gray-500 group-hover:text-red-600'}`}></i>
+        <i className={`bx bx-trash text-lg transition-colors ${deleteArmed ? 'text-white' : 'text-gray-500 dark:text-gray-400 group-hover:text-red-600'}`}></i>
       </button>
     </div>
   )

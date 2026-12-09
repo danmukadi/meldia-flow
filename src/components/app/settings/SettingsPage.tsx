@@ -44,15 +44,15 @@ const SECTIONS = [
   { id: 'about', label: 'About' },
 ]
 
-const fieldClass = 'w-full rounded-lg border-[0.5px] border-gray-300 bg-white px-3 py-2 text-sm font-outfit text-black outline-none transition-colors focus:border-black'
-const buttonClass = 'rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-outfit text-gray-700 transition-colors hover:border-black hover:text-black cursor-pointer'
+const fieldClass = 'w-full rounded-lg border-[0.5px] border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 py-2 text-sm font-outfit text-black dark:text-gray-200 outline-none transition-colors focus:border-black dark:focus:border-gray-200'
+const buttonClass = 'rounded-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-2 text-sm font-outfit text-gray-700 dark:text-gray-300 transition-colors hover:border-black dark:hover:border-gray-200 hover:text-black dark:hover:text-gray-200 cursor-pointer'
 
 function Section({ id, title, note, children }: { id: string; title: string; note: string; children: ReactNode }) {
   return (
     <section id={id} className='scroll-mt-10'>
-      <p className='text-2xl font-outfit leading-tight text-black'>{title}</p>
-      <p className='mt-1 text-sm font-light font-outfit text-gray-400'>{note}</p>
-      <div className='mt-4 rounded-2xl border-[0.5px] border-gray-200 bg-white shadow-sm'>{children}</div>
+      <p className='text-2xl font-outfit leading-tight text-black dark:text-gray-200'>{title}</p>
+      <p className='mt-1 text-sm font-light font-outfit text-gray-400 dark:text-gray-500'>{note}</p>
+      <div className='mt-4 rounded-2xl border-[0.5px] border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm'>{children}</div>
     </section>
   )
 }
@@ -62,8 +62,8 @@ function Row({ title, note, children }: { title: string; note?: string; children
   return (
     <div className='flex items-center justify-between gap-6 p-5'>
       <div className='min-w-0'>
-        <p className='text-sm font-outfit text-black'>{title}</p>
-        {note && <p className='mt-0.5 text-xs font-light font-outfit leading-relaxed text-gray-400'>{note}</p>}
+        <p className='text-sm font-outfit text-black dark:text-gray-200'>{title}</p>
+        {note && <p className='mt-0.5 text-xs font-light font-outfit leading-relaxed text-gray-400 dark:text-gray-500'>{note}</p>}
       </div>
       {children && <div className='shrink-0'>{children}</div>}
     </div>
@@ -75,12 +75,12 @@ function Meter({ label, used, of }: { label: string; used: number | null; of: nu
   return (
     <div>
       <div className='flex items-baseline justify-between'>
-        <p className='text-sm font-outfit text-gray-500'>{label}</p>
-        <p className='font-sans-flex text-sm tabular-nums text-black'>{used === null ? '...' : `${used} of ${of}`}</p>
+        <p className='text-sm font-outfit text-gray-500 dark:text-gray-400'>{label}</p>
+        <p className='font-sans-flex text-sm tabular-nums text-black dark:text-gray-200'>{used === null ? '...' : `${used} of ${of}`}</p>
       </div>
       <div className='mt-2 flex gap-1'>
         {Array.from({ length: Math.min(of, 20) }, (_, i) => (
-          <span key={i} className={`h-1.5 flex-1 rounded-full ${used !== null && i < used ? 'bg-black' : 'bg-gray-200'}`} />
+          <span key={i} className={`h-1.5 flex-1 rounded-full ${used !== null && i < used ? 'bg-black dark:bg-gray-200 dark:text-black' : 'bg-gray-200 dark:bg-gray-700'}`} />
         ))}
       </div>
     </div>
@@ -99,7 +99,7 @@ function PasswordField({ id, label, value, onChange, shown, error, onToggle, aut
 }) {
   return (
     <div>
-      <label htmlFor={id} className='mb-1 block text-xs font-light font-outfit text-gray-500'>{label}</label>
+      <label htmlFor={id} className='mb-1 block text-xs font-light font-outfit text-gray-500 dark:text-gray-400'>{label}</label>
       <div className='relative'>
         <input
           id={id}
@@ -111,7 +111,7 @@ function PasswordField({ id, label, value, onChange, shown, error, onToggle, aut
           className={`${fieldClass} pr-10 ${error ? 'border-red-400' : ''}`}
         />
         {onToggle && (
-          <button type='button' onClick={onToggle} aria-label={shown ? 'Hide passwords' : 'Show passwords'} className='absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-gray-400 transition-colors hover:text-black cursor-pointer'>
+          <button type='button' onClick={onToggle} aria-label={shown ? 'Hide passwords' : 'Show passwords'} className='absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-gray-400 dark:text-gray-500 transition-colors hover:text-black dark:hover:text-gray-200 cursor-pointer'>
             <i className={`bx ${shown ? 'bx-hide' : 'bx-show'} text-lg`}></i>
           </button>
         )}
@@ -129,27 +129,27 @@ function PlanSection({ data }: { data: SettingsData }) {
       <div className={`grid gap-8 p-6 ${member ? '' : 'grid-cols-[1fr_20rem]'}`}>
         <div className='flex flex-col'>
           <div className='flex items-center gap-2'>
-            <p className='text-2xl font-outfit text-black'>{member ? 'Member' : 'Free account'}</p>
-            {member && <span className='rounded-full bg-mygold px-2.5 py-0.5 text-xs font-outfit text-black'>Active</span>}
+            <p className='text-2xl font-outfit text-black dark:text-gray-200'>{member ? 'Member' : 'Free account'}</p>
+            {member && <span className='rounded-full bg-mygold px-2.5 py-0.5 text-xs font-outfit text-black dark:text-gray-200'>Active</span>}
           </div>
           <div className='mt-6 flex flex-col gap-5'>
             {member
               ? <div className='flex items-baseline justify-between'>
-                  <p className='text-sm font-outfit text-gray-500'>Runs</p>
-                  <p className='text-sm font-outfit text-black'>Unlimited</p>
+                  <p className='text-sm font-outfit text-gray-500 dark:text-gray-400'>Runs</p>
+                  <p className='text-sm font-outfit text-black dark:text-gray-200'>Unlimited</p>
                 </div>
               : <Meter label='Runs' used={data.runsUsed} of={data.runLimit} />}
             <Meter label='Saved systems' used={data.systemsUsed} of={data.systemLimit} />
           </div>
           {!member && (
-            <p className='mt-6 text-xs font-light font-outfit leading-relaxed text-gray-400'>
+            <p className='mt-6 text-xs font-light font-outfit leading-relaxed text-gray-400 dark:text-gray-500'>
               Free accounts keep one system and get two runs in total. Members get unlimited runs and up to 20 saved systems.
             </p>
           )}
           {member && (
             <div className='mt-6'>
               <button type='button' disabled className={`${buttonClass} cursor-not-allowed opacity-60`}>Manage subscription</button>
-              <p className='mt-2 text-xs font-light font-outfit text-gray-400'>Opens when payments do.</p>
+              <p className='mt-2 text-xs font-light font-outfit text-gray-400 dark:text-gray-500'>Opens when payments do.</p>
             </div>
           )}
         </div>
@@ -214,7 +214,7 @@ function AccountSection({ data, actions }: { data: SettingsData; actions: Settin
   const nameChanged = name.trim() !== savedName
   return (
     <Section id='account' title='Account' note='Who you are in Meldia Flow.'>
-      <div className='divide-y divide-gray-100'>
+      <div className='divide-y divide-gray-100 dark:divide-gray-800'>
         <Row title='Name' note='Used in your welcome.'>
           <div>
             <div className='flex items-center gap-2'>
@@ -231,7 +231,7 @@ function AccountSection({ data, actions }: { data: SettingsData; actions: Settin
                 type='button'
                 disabled={!nameChanged || nameState.busy}
                 onClick={saveName}
-                className='rounded-full bg-black px-4 py-2 text-sm font-outfit text-white transition-colors hover:bg-gray-800 cursor-pointer disabled:cursor-default disabled:bg-gray-200 disabled:text-gray-400'
+                className='rounded-full bg-black dark:bg-gray-200 dark:text-black px-4 py-2 text-sm font-outfit text-white transition-colors hover:bg-gray-800 dark:hover:bg-white cursor-pointer disabled:cursor-default disabled:bg-gray-200 dark:disabled:bg-gray-700 disabled:text-gray-400 dark:disabled:text-gray-500'
               >
                 {nameState.busy ? 'Saving...' : 'Save'}
               </button>
@@ -241,21 +241,21 @@ function AccountSection({ data, actions }: { data: SettingsData; actions: Settin
           </div>
         </Row>
         <Row title='Email' note='You sign in with this. It can’t be changed yet.'>
-          <p className='text-sm font-outfit text-gray-500'>{data.email}</p>
+          <p className='text-sm font-outfit text-gray-500 dark:text-gray-400'>{data.email}</p>
         </Row>
         {changing ? (
           <form noValidate onSubmit={e => { e.preventDefault(); submitPassword() }} className='p-5'>
-            <p className='text-sm font-outfit text-black'>Change password</p>
+            <p className='text-sm font-outfit text-black dark:text-gray-200'>Change password</p>
             <div className='mt-3 grid max-w-sm gap-3'>
               <PasswordField id='current-password' label='Current password' value={pw.current} onChange={setField('current')} shown={shown} error={pwErrors.current} onToggle={() => setShown(v => !v)} autoComplete='current-password' />
               <PasswordField id='new-password' label='New password' value={pw.next} onChange={setField('next')} shown={shown} error={pwErrors.next} autoComplete='new-password' />
               <PasswordField id='confirm-password' label='Type the new one again' value={pw.confirm} onChange={setField('confirm')} shown={shown} error={pwErrors.confirm} autoComplete='new-password' />
-              <p className='-mt-1 text-xs font-light font-outfit text-gray-400'>At least {MIN_PASSWORD} characters</p>
+              <p className='-mt-1 text-xs font-light font-outfit text-gray-400 dark:text-gray-500'>At least {MIN_PASSWORD} characters</p>
             </div>
             {pwForm.error && <p role='alert' className='mt-3 text-sm font-outfit text-red-600'>{pwForm.error}</p>}
             <div className='mt-4 flex gap-2'>
               <button type='button' onClick={closePassword} disabled={pwForm.busy} className={buttonClass}>Cancel</button>
-              <button type='submit' disabled={pwForm.busy} className='rounded-full bg-black px-4 py-2 text-sm font-outfit text-white transition-colors hover:bg-gray-800 cursor-pointer disabled:cursor-wait disabled:opacity-60'>
+              <button type='submit' disabled={pwForm.busy} className='rounded-full bg-black dark:bg-gray-200 dark:text-black px-4 py-2 text-sm font-outfit text-white transition-colors hover:bg-gray-800 dark:hover:bg-white cursor-pointer disabled:cursor-wait disabled:opacity-60'>
                 {pwForm.busy ? 'Updating...' : 'Update password'}
               </button>
             </div>
@@ -290,7 +290,7 @@ function DataSection({ data, actions }: { data: SettingsData; actions: SettingsA
 
   return (
     <Section id='data' title='Your data' note='Yours to take, or to clear.'>
-      <div className='divide-y divide-gray-100'>
+      <div className='divide-y divide-gray-100 dark:divide-gray-800'>
         <Row
           title='Download my systems'
           note={downloadFailed ? 'That didn’t work. Check your connection and try again.' : 'A file with every system you’ve saved, in plain text you can open anywhere.'}
@@ -300,7 +300,7 @@ function DataSection({ data, actions }: { data: SettingsData; actions: SettingsA
           </button>
         </Row>
         <Row title='Delete all my saved systems' note={none ? 'You have no saved systems.' : 'Removes every saved system from your account for good. Your account stays.'}>
-          <button type='button' onClick={() => setConfirming(true)} disabled={none} className='rounded-full border border-red-200 bg-white px-4 py-2 text-sm font-outfit text-red-600 transition-colors hover:border-red-600 hover:bg-red-50 cursor-pointer disabled:cursor-default disabled:opacity-50 disabled:hover:border-red-200 disabled:hover:bg-white'>
+          <button type='button' onClick={() => setConfirming(true)} disabled={none} className='rounded-full border border-red-200 dark:border-red-500/30 bg-white dark:bg-gray-900 px-4 py-2 text-sm font-outfit text-red-600 transition-colors hover:border-red-600 hover:bg-red-50 dark:hover:bg-red-500/20 cursor-pointer disabled:cursor-default disabled:opacity-50 disabled:hover:border-red-200 dark:disabled:hover:border-red-500/30 disabled:hover:bg-white dark:disabled:hover:bg-gray-900'>
             Delete all
           </button>
         </Row>
@@ -338,11 +338,11 @@ function DataSection({ data, actions }: { data: SettingsData; actions: SettingsA
 function AboutSection({ contactEmail }: { contactEmail?: string }) {
   return (
     <Section id='about' title='About' note='How we treat your money data.'>
-      <div className='space-y-3 p-6 text-sm font-light font-outfit leading-relaxed text-gray-600'>
+      <div className='space-y-3 p-6 text-sm font-light font-outfit leading-relaxed text-gray-600 dark:text-gray-300'>
         <p>Without an account, your system lives only in the tab you’re using. We don’t keep it, and it’s gone when you close the tab.</p>
         <p>With an account, your saved systems are stored for you and nobody else can open them. We never sell your data.</p>
         <p>When you send us feedback, we keep your answer and the kind of result you got, never your numbers.</p>
-        <p className='pt-1 text-xs text-gray-400'>{contactEmail ? `Questions? ${contactEmail} · ` : ''}Meldia Flow v{APP_VERSION}</p>
+        <p className='pt-1 text-xs text-gray-400 dark:text-gray-500'>{contactEmail ? `Questions? ${contactEmail} · ` : ''}Meldia Flow v{APP_VERSION}</p>
       </div>
     </Section>
   )
@@ -353,12 +353,12 @@ function GuestSection({ actions }: { actions: SettingsActions }) {
     <Section id='account' title='Account' note='You’re using Meldia Flow as a guest.'>
       <div className='flex items-center justify-between gap-6 p-6'>
         <div>
-          <p className='text-lg font-outfit text-black'>Sign up to manage your account</p>
-          <p className='mt-1 text-sm font-light font-outfit leading-relaxed text-gray-500'>A free account keeps one system and gets two runs. Members get unlimited runs and up to 20 saved systems.</p>
+          <p className='text-lg font-outfit text-black dark:text-gray-200'>Sign up to manage your account</p>
+          <p className='mt-1 text-sm font-light font-outfit leading-relaxed text-gray-500 dark:text-gray-400'>A free account keeps one system and gets two runs. Members get unlimited runs and up to 20 saved systems.</p>
         </div>
         <div className='flex shrink-0 gap-2'>
           <button type='button' onClick={actions.onLogIn} className={buttonClass}>Log in</button>
-          <button type='button' onClick={actions.onSignUp} className='rounded-full bg-black px-4 py-2 text-sm font-outfit text-white transition-colors hover:bg-gray-800 cursor-pointer'>Sign up free</button>
+          <button type='button' onClick={actions.onSignUp} className='rounded-full bg-black dark:bg-gray-200 dark:text-black px-4 py-2 text-sm font-outfit text-white transition-colors hover:bg-gray-800 dark:hover:bg-white cursor-pointer'>Sign up free</button>
         </div>
       </div>
     </Section>
@@ -369,9 +369,9 @@ export default function SettingsPage({ data, actions }: { data: SettingsData; ac
   const guest = data.view === 'guest'
   const nav = guest ? [{ id: 'account', label: 'Account' }, { id: 'about', label: 'About' }] : SECTIONS
   return (
-    <div className='min-h-screen bg-gray-50'>
+    <div className='min-h-screen bg-gray-50 dark:bg-gray-800/60'>
       <header className='flex items-center justify-between px-10 py-5'>
-        <Link href='/app' className='flex items-center gap-2 text-sm font-outfit text-gray-500 transition-colors hover:text-black'>
+        <Link href='/app' className='flex items-center gap-2 text-sm font-outfit text-gray-500 dark:text-gray-400 transition-colors hover:text-black dark:hover:text-gray-200'>
           <i className='bx bx-arrow-back text-lg'></i>
           Back to your FlowMap
         </Link>
@@ -380,13 +380,13 @@ export default function SettingsPage({ data, actions }: { data: SettingsData; ac
       </header>
 
       <div className='mx-auto max-w-5xl px-10 pb-24 pt-4'>
-        <p className='text-4xl font-outfit text-black'>Settings</p>
+        <p className='text-4xl font-outfit text-black dark:text-gray-200'>Settings</p>
         <div className='mt-10 grid grid-cols-[10rem_1fr] gap-14'>
           <nav className='sticky top-10 self-start'>
             <ul className='flex flex-col gap-1'>
               {nav.map((s, i) => (
                 <li key={s.id}>
-                  <a href={`#${s.id}`} className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-outfit transition-colors ${i === 0 ? 'bg-white text-black shadow-sm' : 'text-gray-500 hover:text-black'}`}>
+                  <a href={`#${s.id}`} className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-outfit transition-colors ${i === 0 ? 'bg-white dark:bg-gray-900 text-black dark:text-gray-200 shadow-sm' : 'text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-gray-200'}`}>
                     {s.label}
                   </a>
                 </li>

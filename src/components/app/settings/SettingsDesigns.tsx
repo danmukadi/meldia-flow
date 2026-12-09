@@ -29,9 +29,9 @@ export default function SettingsDesigns() {
   const [view, setView] = useState<SettingsView>('free')
   return (
     <div>
-      <div className='fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 gap-1 rounded-full bg-black p-1 text-sm font-outfit shadow-xl'>
+      <div className='fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 gap-1 rounded-full bg-black dark:bg-gray-200 dark:text-black p-1 text-sm font-outfit shadow-xl'>
         {([['free', 'Free account'], ['member', 'Member'], ['guest', 'Guest']] as const).map(([id, label]) => (
-          <button key={id} type='button' onClick={() => setView(id)} className={`rounded-full px-4 py-1.5 transition-colors cursor-pointer ${view === id ? 'bg-white text-black' : 'text-gray-300 hover:text-white'}`}>
+          <button key={id} type='button' onClick={() => setView(id)} className={`rounded-full px-4 py-1.5 transition-colors cursor-pointer ${view === id ? 'bg-white dark:bg-gray-900 text-black dark:text-gray-200' : 'text-gray-300 dark:text-gray-600 hover:text-white'}`}>
             {label}
           </button>
         ))}

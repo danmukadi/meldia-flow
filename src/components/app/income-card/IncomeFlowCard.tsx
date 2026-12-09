@@ -37,8 +37,8 @@ const STAGES = [
 // Buttons stacked in the card's bottom-right corner, above the connector orb.
 // icon = boxicons class name.
 // Dashed-circle button style shared by the bottom-right buttons.
-const CIRCLE_BUTTON = 'group flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-dashed border-gray-300 bg-white transition-colors hover:border-gray-500 hover:bg-gray-100 disabled:cursor-not-allowed disabled:hover:border-gray-300 disabled:hover:bg-white'
-const CIRCLE_ICON = 'text-lg text-gray-500 transition-colors group-hover:text-gray-900'
+const CIRCLE_BUTTON = 'group flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-dashed border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 transition-colors hover:border-gray-500 dark:hover:border-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 disabled:cursor-not-allowed disabled:hover:border-gray-300 dark:disabled:hover:border-gray-700 disabled:hover:bg-white dark:disabled:hover:bg-gray-900'
+const CIRCLE_ICON = 'text-lg text-gray-500 dark:text-gray-400 transition-colors group-hover:text-gray-900 dark:group-hover:text-gray-100'
 
 // Height of the funnel's first block (100% of income), as a fraction of the
 // funnel area. The other blocks are this times their share.
@@ -130,17 +130,17 @@ export default function IncomeFlowCard({
   const funnelSteps = useTweened(stageShares.map((share) => (shaped ? Math.min(1, Math.max(0.02, share)) : 1) * FUNNEL_MAX_HEIGHT))
 
   return (
-        <div className='relative flex flex-col bg-white border-gray-200 border-[0.5px] p-5 rounded-xl h-[30rem] w-[46rem] shadow-sm'>
+        <div className='card-grain relative flex flex-col bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 border-[0.5px] p-5 rounded-xl h-[30rem] w-[46rem] shadow-sm dark:text-gray-200'>
             <div className='flex items-start justify-between font-outfit'>
                 {/* Top left: component type + income source (employer) */}
                 <div>
                     <p className='text-xs font-light text-green-600'>Income</p>
                     <p className='flex h-7 items-center text-lg font-outfit'>
-                        {source ? <span className='whitespace-pre'>{source}</span> : !editing && <span className='text-gray-300'>Income source</span>}
+                        {source ? <span className='whitespace-pre'>{source}</span> : !editing && <span className='text-gray-300 dark:text-gray-600'>Income source</span>}
                         {editing && (
                             <>
                                 <style>{CARET_CSS}</style>
-                                <span className='income-caret ml-0.5 h-5 w-[2px] bg-black' />
+                                <span className='income-caret ml-0.5 h-5 w-[2px] bg-black dark:bg-gray-200' />
                             </>
                         )}
                     </p>
@@ -154,14 +154,14 @@ export default function IncomeFlowCard({
                             <span className='relative inline-flex h-2 w-2 rounded-full bg-green-500'></span>
                         </span>
                         <p className='text-sm'>Cash flow</p>
-                        <div className='bg-black h-1 w-1 rounded-full'></div>
-                        <p className='text-sm text-gray-500'>Last <AnimatedNumber value={period.days} className='font-sans-flex tabular-nums' /> days</p>
+                        <div className='bg-black dark:bg-gray-200 h-1 w-1 rounded-full'></div>
+                        <p className='text-sm text-gray-500 dark:text-gray-400'>Last <AnimatedNumber value={period.days} className='font-sans-flex tabular-nums' /> days</p>
                     </div>
 
                     <button
                         type='button'
                         onClick={() => setPeriodIndex((periodIndex + 1) % PERIODS.length)}
-                        className='bg-black px-3 py-1 text-sm text-white cursor-pointer font-jetbrains-mono'
+                        className='bg-black dark:bg-gray-200 px-3 py-1 text-sm text-white cursor-pointer font-jetbrains-mono dark:text-black'
                     >
                         {period.label}
                     </button>
@@ -174,9 +174,9 @@ export default function IncomeFlowCard({
                 {/* Dashed lines (absolute): after columns 1-3, from here to the card's bottom
                     edge, ignoring the card's padding. The 4th line (where the funnel ends) is hidden. */}
                 <div className='pointer-events-none absolute -left-5 -right-5 top-0 -bottom-5 grid grid-cols-5'>
-                    <div className='border-r border-dashed border-gray-200/50'></div>
-                    <div className='border-r border-dashed border-gray-200/50'></div>
-                    <div className='border-r border-dashed border-gray-200/50'></div>
+                    <div className='border-r border-dashed border-gray-200/50 dark:border-gray-700/40'></div>
+                    <div className='border-r border-dashed border-gray-200/50 dark:border-gray-700/40'></div>
+                    <div className='border-r border-dashed border-gray-200/50 dark:border-gray-700/40'></div>
                     <div></div>
                     <div></div>
                 </div>
@@ -184,7 +184,7 @@ export default function IncomeFlowCard({
                 {/* Income amount (in flow), on top of the dashed lines */}
                 <div className='relative z-10 flex items-baseline gap-2'>
                     <AnimatedNumber value={incomeFor(period.per)} format={formatCurrency} className='font-sans-flex text-4xl font-medium tabular-nums tracking-tight' />
-                    <p className='font-outfit text-sm text-gray-500'>per {period.per}</p>
+                    <p className='font-outfit text-sm text-gray-500 dark:text-gray-400'>per {period.per}</p>
                 </div>
 
                 {/* Metrics row: one per funnel block in columns 1-4.
@@ -195,7 +195,7 @@ export default function IncomeFlowCard({
                 <div className='-mx-5 mt-6 grid grid-cols-5'>
                     {STAGES.map((stage, i) => (
                         <div key={stage} className='px-5'>
-                            <p className='font-outfit text-[11px] uppercase tracking-wider text-gray-500'>{stage}</p>
+                            <p className='font-outfit text-[11px] uppercase tracking-wider text-gray-500 dark:text-gray-400'>{stage}</p>
                             {/* Not shaped yet: only Income is known; the later stages show "—"
                                 until they come from connected components */}
                             {shaped || i === 0 ? (
@@ -207,13 +207,13 @@ export default function IncomeFlowCard({
                                         // (green while a suggestion is raising it, red when it's below 0)
                                         className={`mt-1 block font-sans-flex font-medium tabular-nums transition-colors duration-500 ${i === STAGES.length - 1 ? 'text-3xl tracking-tight' : 'text-sm'} ${i === STAGES.length - 1 && leftOverGain >= 0.5 ? 'text-green-600' : shaped && stageShares[i] < 0 ? 'text-red-600' : ''}`}
                                     />
-                                    <p className='font-sans-flex text-[11px] tabular-nums text-gray-400'>
+                                    <p className='font-sans-flex text-[11px] tabular-nums text-gray-400 dark:text-gray-500'>
                                         <AnimatedNumber value={(shaped ? stageShares[i] : 1) * 100} format={formatPercent} /> of income
                                     </p>
                                     {/* what the open suggestion would add, in the style of the "vs last period" metric */}
                                     {i === STAGES.length - 1 && leftOverGain >= 0.5 && (
                                         <div className='mt-2'>
-                                            <p className='font-outfit text-[11px] uppercase tracking-wider text-gray-500'>With this</p>
+                                            <p className='font-outfit text-[11px] uppercase tracking-wider text-gray-500 dark:text-gray-400'>With this</p>
                                             <p className='mt-1 flex items-center gap-0.5 font-sans-flex text-sm font-medium tabular-nums text-green-600'>
                                                 <i className='bx bx-up-arrow-alt text-base'></i>
                                                 <AnimatedNumber value={leftOverGain} format={formatCurrency} />
@@ -223,8 +223,8 @@ export default function IncomeFlowCard({
                                 </>
                             ) : (
                                 <>
-                                    <p className={`mt-1 font-sans-flex font-medium text-gray-300 ${i === STAGES.length - 1 ? 'text-3xl tracking-tight' : 'text-sm'}`}>—</p>
-                                    <p className='font-outfit text-[11px] text-gray-400'>Not known yet</p>
+                                    <p className={`mt-1 font-sans-flex font-medium text-gray-300 dark:text-gray-600 ${i === STAGES.length - 1 ? 'text-3xl tracking-tight' : 'text-sm'}`}>—</p>
+                                    <p className='font-outfit text-[11px] text-gray-400 dark:text-gray-500'>Not known yet</p>
                                 </>
                             )}
                         </div>
@@ -306,11 +306,11 @@ export default function IncomeFlowCard({
                         if (deleteArmed) { setDeleteArmed(false); onDelete?.() }
                         else setDeleteArmed(true)
                     }}
-                    className={`group flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-dashed transition-colors disabled:cursor-not-allowed disabled:hover:border-gray-300 disabled:hover:bg-white ${
-                        deleteArmed ? 'border-red-500 bg-red-500' : 'border-gray-300 bg-white hover:border-red-500 hover:bg-red-50'
+                    className={`group flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-dashed transition-colors disabled:cursor-not-allowed disabled:hover:border-gray-300 dark:disabled:hover:border-gray-700 disabled:hover:bg-white dark:disabled:hover:bg-gray-900 ${
+                        deleteArmed ? 'border-red-500 bg-red-500' : 'border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 hover:border-red-500 hover:bg-red-50'
                     }`}
                 >
-                    <i className={`bx bx-trash text-lg transition-colors ${deleteArmed ? 'text-white' : 'text-gray-500 group-hover:text-red-600'}`}></i>
+                    <i className={`bx bx-trash text-lg transition-colors ${deleteArmed ? 'text-white' : 'text-gray-500 dark:text-gray-400 group-hover:text-red-600'}`}></i>
                 </button>
 
                 <ConnectorOrb disabled={editing} onConnectEnd={onConnectEnd} />

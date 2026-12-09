@@ -23,23 +23,23 @@ function Shell({ title, children, onClose }: { title: string; children: ReactNod
   return (
     <div className='fixed inset-0 z-[60] flex items-center justify-center bg-black/30 backdrop-blur-[2px]' onMouseDown={onClose}>
       <div
-        className='w-[380px] rounded-xl bg-white p-6 shadow-xl'
+        className='w-[380px] rounded-xl bg-white dark:bg-gray-900 p-6 shadow-xl'
         onMouseDown={(e) => e.stopPropagation()}
         role='dialog'
         aria-modal='true'
         aria-labelledby='system-dialog-title'
       >
-        <p id='system-dialog-title' className='text-lg font-outfit text-black'>{title}</p>
+        <p id='system-dialog-title' className='text-lg font-outfit text-black dark:text-gray-200'>{title}</p>
         {children}
       </div>
     </div>
   )
 }
 
-const bodyClass = 'mt-1 text-sm font-light font-outfit leading-relaxed text-gray-500'
-const cancelClass = 'rounded-full px-4 py-2 text-sm font-outfit text-gray-600 transition-colors hover:bg-gray-100 cursor-pointer disabled:cursor-wait disabled:opacity-60'
+const bodyClass = 'mt-1 text-sm font-light font-outfit leading-relaxed text-gray-500 dark:text-gray-400'
+const cancelClass = 'rounded-full px-4 py-2 text-sm font-outfit text-gray-600 dark:text-gray-300 transition-colors hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer disabled:cursor-wait disabled:opacity-60'
 const confirmClass = (danger: boolean) =>
-  `rounded-full px-4 py-2 text-sm font-outfit text-white transition-colors cursor-pointer disabled:cursor-wait disabled:opacity-60 ${danger ? 'bg-red-600 hover:bg-red-700' : 'bg-black hover:bg-gray-800'}`
+  `rounded-full px-4 py-2 text-sm font-outfit text-white transition-colors cursor-pointer disabled:cursor-wait disabled:opacity-60 ${danger ? 'bg-red-600 hover:bg-red-700' : 'bg-black dark:bg-gray-200 dark:text-black hover:bg-gray-800 dark:hover:bg-white'}`
 
 export default function SystemDialog({ dialog, limit, onClose, onStartNew, onSignUp, onRename, onDelete }: {
   dialog: SystemDialogState
@@ -107,7 +107,7 @@ export default function SystemDialog({ dialog, limit, onClose, onStartNew, onSig
             onChange={(e) => { setName(e.target.value); setError(null) }}
             onFocus={(e) => e.currentTarget.select()}
             aria-invalid={!!error}
-            className={`mt-3 w-full rounded-lg border px-3 py-2 text-sm font-outfit text-black outline-none transition-colors ${error ? 'border-red-400' : 'border-gray-200 focus:border-black'}`}
+            className={`mt-3 w-full rounded-lg border px-3 py-2 text-sm font-outfit text-black dark:text-gray-200 outline-none transition-colors ${error ? 'border-red-400' : 'border-gray-200 dark:border-gray-800 focus:border-black dark:focus:border-gray-200'}`}
           />
           {error && <p role='alert' className='mt-2 text-xs font-outfit text-red-600'>{error}</p>}
           <div className='mt-6 flex justify-end gap-2'>
@@ -127,7 +127,7 @@ export default function SystemDialog({ dialog, limit, onClose, onStartNew, onSig
       body: (
         <>
           This clears everything on screen. Your current system isn’t saved, so it will be gone.{' '}
-          <button type='button' onClick={onSignUp} className='text-black underline underline-offset-2 cursor-pointer'>Sign up to keep it</button>
+          <button type='button' onClick={onSignUp} className='text-black dark:text-gray-200 underline underline-offset-2 cursor-pointer'>Sign up to keep it</button>
           {' '}first if you’d like it back later.
         </>
       ),

@@ -19,14 +19,14 @@ interface IncomeFormProps {
 export default function IncomeForm({ editingIncome, incomeBeforeEdit, incomeSuccess, updateEditingIncome, cancelIncome, confirmIncome, incomeAmountText, setIncomeAmountText }: IncomeFormProps) {
   return (
     // Command Center - income questions; each answer is mirrored on the card
-    <div data-no-drag className="relative flex h-[420px] flex-col gap-5 bg-white rounded-lg shadow-md px-6 py-6 cursor-default">
+    <div data-no-drag className="relative flex h-[420px] flex-col gap-5 bg-white dark:bg-gray-900 rounded-lg shadow-md px-6 py-6 cursor-default">
       <div>
         <p className="text-xs font-outfit text-green-600">Income</p>
-        <p className="text-sm font-outfit text-black">{incomeBeforeEdit ? 'Edit this income' : 'Tell us about this income'}</p>
+        <p className="text-sm font-outfit text-black dark:text-gray-200">{incomeBeforeEdit ? 'Edit this income' : 'Tell us about this income'}</p>
       </div>
 
       <label className="flex flex-col gap-1.5">
-        <span className="text-xs font-jetbrains-mono font-extralight text-gray-400">Where does it come from?</span>
+        <span className="text-xs font-jetbrains-mono font-extralight text-gray-400 dark:text-gray-500">Where does it come from?</span>
         <input
           autoFocus
           value={editingIncome.source}
@@ -35,14 +35,14 @@ export default function IncomeForm({ editingIncome, incomeBeforeEdit, incomeSucc
           onChange={e => updateEditingIncome({ source: e.target.value })}
           onKeyDown={e => { if (e.key === 'Escape' && !incomeSuccess) cancelIncome(); }}
           placeholder="e.g. Northwind Co."
-          className="w-full border-b border-gray-200 bg-transparent pb-1.5 text-base font-outfit text-black placeholder:text-gray-300 outline-none focus:border-black transition-colors"
+          className="w-full border-b border-gray-200 dark:border-gray-800 bg-transparent pb-1.5 text-base font-outfit text-black dark:text-gray-200 placeholder:text-gray-300 dark:placeholder:text-gray-600 outline-none focus:border-black dark:focus:border-gray-200 transition-colors"
         />
       </label>
 
       <label className="flex flex-col gap-1.5">
-        <span className="text-xs font-jetbrains-mono font-extralight text-gray-400">How much is each paycheck?</span>
-        <div className="flex items-baseline gap-1 border-b border-gray-200 pb-1.5 focus-within:border-black transition-colors">
-          <span className="font-sans-flex text-base text-gray-400">$</span>
+        <span className="text-xs font-jetbrains-mono font-extralight text-gray-400 dark:text-gray-500">How much is each paycheck?</span>
+        <div className="flex items-baseline gap-1 border-b border-gray-200 dark:border-gray-800 pb-1.5 focus-within:border-black dark:focus-within:border-gray-200 transition-colors">
+          <span className="font-sans-flex text-base text-gray-400 dark:text-gray-500">$</span>
           <input
             inputMode="decimal"
             value={incomeAmountText}
@@ -57,13 +57,13 @@ export default function IncomeForm({ editingIncome, incomeBeforeEdit, incomeSucc
               if (e.key === 'Escape' && !incomeSuccess) cancelIncome();
             }}
             placeholder="0.00"
-            className="w-full bg-transparent font-sans-flex text-base text-black placeholder:text-gray-300 outline-none"
+            className="w-full bg-transparent font-sans-flex text-base text-black dark:text-gray-200 placeholder:text-gray-300 dark:placeholder:text-gray-600 outline-none"
           />
         </div>
       </label>
 
       <div className="flex flex-col gap-2">
-        <span className="text-xs font-jetbrains-mono font-extralight text-gray-400">How often are you paid?</span>
+        <span className="text-xs font-jetbrains-mono font-extralight text-gray-400 dark:text-gray-500">How often are you paid?</span>
         <div className="grid grid-cols-2 gap-2">
           {PAY_FREQUENCIES.map(f => (
             <button
@@ -72,7 +72,7 @@ export default function IncomeForm({ editingIncome, incomeBeforeEdit, incomeSucc
               disabled={incomeSuccess}
               onClick={() => updateEditingIncome({ frequency: f.id })}
               className={`rounded-full px-3 py-1.5 text-xs font-jetbrains-mono transition-colors cursor-pointer ${
-                editingIncome.frequency === f.id ? 'bg-black text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                editingIncome.frequency === f.id ? 'bg-black dark:bg-gray-200 dark:text-black text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
               }`}
             >
               {f.label}
@@ -86,7 +86,7 @@ export default function IncomeForm({ editingIncome, incomeBeforeEdit, incomeSucc
           <button
             type="button"
             onClick={cancelIncome}
-            className="rounded-full px-4 py-1.5 text-xs font-jetbrains-mono text-gray-500 transition-colors hover:bg-gray-100 hover:text-black cursor-pointer"
+            className="rounded-full px-4 py-1.5 text-xs font-jetbrains-mono text-gray-500 dark:text-gray-400 transition-colors hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-black dark:hover:text-gray-200 cursor-pointer"
           >
             Cancel
           </button>
@@ -95,7 +95,7 @@ export default function IncomeForm({ editingIncome, incomeBeforeEdit, incomeSucc
           type="button"
           onClick={confirmIncome}
           className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-jetbrains-mono text-white transition-all duration-300 cursor-pointer ${
-            incomeSuccess ? 'bg-green-500 scale-105 shadow-[0_0_14px_3px_rgba(34,197,94,0.45)]' : 'bg-black hover:bg-gray-800'
+            incomeSuccess ? 'bg-green-500 scale-105 shadow-[0_0_14px_3px_rgba(34,197,94,0.45)]' : 'bg-black dark:bg-gray-200 dark:text-black hover:bg-gray-800 dark:hover:bg-white'
           }`}
         >
           {incomeSuccess ? (<><i className="bx bx-check text-sm"></i>{incomeBeforeEdit ? 'Changes saved' : 'Income added'}</>) : 'Done'}

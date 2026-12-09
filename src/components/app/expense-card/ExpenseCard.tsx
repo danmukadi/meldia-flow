@@ -58,14 +58,14 @@ export default function ExpenseCard({
   // Month or Annual view of the amount (starts on Month)
   const [view, setView] = useState<'month' | 'year'>('month')
   return (
-    <div className='relative flex flex-col bg-white border-gray-200 border-[0.5px] p-5 rounded-xl h-[20rem] w-[30rem] shadow-sm'>
+    <div className='card-grain relative flex flex-col bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 border-[0.5px] p-5 rounded-xl h-[20rem] w-[30rem] shadow-sm dark:text-gray-200'>
       <p className='text-xs font-light font-outfit text-red-500'>Expense</p>
       <p className='flex h-7 items-center text-lg font-outfit'>
-        {name ? <span className='whitespace-pre'>{name}</span> : !editing && <span className='text-gray-300'>Expense name</span>}
+        {name ? <span className='whitespace-pre'>{name}</span> : !editing && <span className='text-gray-300 dark:text-gray-600'>Expense name</span>}
         {editing && (
           <>
             <style>{CARET_CSS}</style>
-            <span className='expense-caret ml-0.5 h-5 w-[2px] bg-black' />
+            <span className='expense-caret ml-0.5 h-5 w-[2px] bg-black dark:bg-gray-200' />
           </>
         )}
       </p>
@@ -80,13 +80,13 @@ export default function ExpenseCard({
             <span className='relative inline-flex h-2 w-2 rounded-full bg-red-500'></span>
           </span>
           <p className='text-sm'>{category}</p>
-          <div className='bg-black h-1 w-1 rounded-full'></div>
-          <p className='text-sm text-gray-500'>{frequency === 'monthly' ? 'Every 30 days' : 'Every year'}</p>
+          <div className='bg-black dark:bg-gray-200 h-1 w-1 rounded-full'></div>
+          <p className='text-sm text-gray-500 dark:text-gray-400'>{frequency === 'monthly' ? 'Every 30 days' : 'Every year'}</p>
         </div>
         <button
           type='button'
           onClick={() => setView(view === 'month' ? 'year' : 'month')}
-          className='bg-black px-3 py-1 text-sm text-white cursor-pointer font-jetbrains-mono'
+          className='bg-black dark:bg-gray-200 px-3 py-1 text-sm text-white cursor-pointer font-jetbrains-mono dark:text-black'
         >
           {view === 'month' ? 'Month' : 'Annual'}
         </button>
@@ -100,28 +100,28 @@ export default function ExpenseCard({
           format={formatCurrency}
           className='font-sans-flex text-4xl font-medium tabular-nums tracking-tight'
         />
-        <p className='font-outfit text-sm text-gray-500'>per {view}</p>
+        <p className='font-outfit text-sm text-gray-500 dark:text-gray-400'>per {view}</p>
       </div>
       {/* how it's actually paid, when that differs from the view */}
       {((frequency === 'yearly' && view === 'month') || (frequency === 'monthly' && view === 'year')) && (
-        <p className='font-sans-flex text-xs tabular-nums text-gray-400'>
+        <p className='font-sans-flex text-xs tabular-nums text-gray-400 dark:text-gray-500'>
           {formatCurrency(amount)} paid {frequency}
         </p>
       )}
 
       {/* Paid by (optional) · share of income */}
-      <div className='mt-3 flex items-center gap-3 font-outfit text-xs text-gray-500'>
+      <div className='mt-3 flex items-center gap-3 font-outfit text-xs text-gray-500 dark:text-gray-400'>
         {/* no specific income = paid out of income in general */}
         <span className='flex min-w-0 items-center gap-1.5'>
           <span className='h-1.5 w-1.5 shrink-0 rounded-full bg-green-500' />
           <span className='truncate'>Paid by {paidBy || 'General income'}</span>
         </span>
-        <span className='h-1 w-1 shrink-0 rounded-full bg-gray-300' />
+        <span className='h-1 w-1 shrink-0 rounded-full bg-gray-300 dark:bg-gray-700' />
         <span className='shrink-0'>
           {share === null ? (
-            <span className='text-gray-300'>—</span>
+            <span className='text-gray-300 dark:text-gray-600'>—</span>
           ) : (
-            <span className='font-sans-flex font-medium tabular-nums text-black'>{share.toFixed(0)}%</span>
+            <span className='font-sans-flex font-medium tabular-nums text-black dark:text-gray-200'>{share.toFixed(0)}%</span>
           )}{' '}
           of income
         </span>
