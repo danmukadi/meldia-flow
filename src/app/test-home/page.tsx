@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
 import HomeTheme from '@/components/website/HomeTheme'
+import ScrollReveal from '@/components/website/ScrollReveal'
 import StickyNav from '@/components/website/StickyNav'
 import HeroBoard from '@/components/website/hero/HeroBoard'
 import HeroNav from '@/components/website/hero/HeroNav'
@@ -31,6 +32,8 @@ const Page = () => {
       {/* the navbar that hangs at the top once you scroll */}
       <StickyNav />
 
+      {/* brings the sections in as they're scrolled to */}
+      <ScrollReveal>
       {/* one box around the whole page, so the grain covers all of it */}
       <div className='relative'>
       {/* overflow-x-clip, not -hidden: hidden would make the hero its own scrolling box */}
@@ -48,10 +51,10 @@ const Page = () => {
         />
         <HeroNav />
         {/* the line that closes off the navbar, end to end */}
-        <div className='absolute inset-x-0 top-[4.5rem] h-px bg-gray-200 dark:bg-gray-600' />
+        <div className='load-line-x absolute inset-x-0 top-[4.5rem] h-px bg-gray-200 dark:bg-gray-600' />
         {/* the lines down the page at the 20rem margins, end to end */}
-        <div className='absolute inset-y-0 left-80 w-px bg-gray-200 dark:bg-gray-600' />
-        <div className='absolute inset-y-0 right-80 w-px bg-gray-200 dark:bg-gray-600' />
+        <div className='load-line-y absolute inset-y-0 left-80 w-px bg-gray-200 dark:bg-gray-600' />
+        <div className='load-line-y absolute inset-y-0 right-80 w-px bg-gray-200 dark:bg-gray-600' />
 
         {/* the words, centred under the navbar, with the system of cards under the buttons */}
         <div className='px-10 pb-16 pt-[9rem]'>
@@ -61,7 +64,7 @@ const Page = () => {
         </div>
 
         {/* the line at the base of the hero, end to end */}
-        <div className='absolute inset-x-0 bottom-0 h-px bg-gray-200 dark:bg-gray-600' />
+        <div className='load-line-x absolute inset-x-0 bottom-0 h-px bg-gray-200 dark:bg-gray-600' />
       </div>
 
       {/* right under the hero: what Meldia Flow is */}
@@ -90,6 +93,7 @@ const Page = () => {
       {/* the grain, over the whole page (dark mode) */}
       <div className='pointer-events-none absolute inset-0 z-[5000] hidden opacity-[0.16] mix-blend-screen dark:block' style={{ backgroundImage: NOISE, backgroundSize: '220px 220px' }} aria-hidden='true' />
       </div>
+      </ScrollReveal>
     </HomeTheme>
   )
 }

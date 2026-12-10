@@ -14,22 +14,22 @@ export default function WhatIsSection({ showImage = true, aside }: { showImage?:
   return (
     <section id='what' className='relative bg-white py-28 dark:bg-black'>
       {/* lines down the page at the 20rem margins, from the top of this section to its bottom */}
-      <div className='absolute inset-y-0 left-80 w-px bg-gray-200 dark:bg-gray-600' aria-hidden='true' />
-      <div className='absolute inset-y-0 right-80 w-px bg-gray-200 dark:bg-gray-600' aria-hidden='true' />
+      <div data-reveal='line-y' className='absolute inset-y-0 left-80 w-px bg-gray-200 dark:bg-gray-600' aria-hidden='true' />
+      <div data-reveal='line-y' className='absolute inset-y-0 right-80 w-px bg-gray-200 dark:bg-gray-600' aria-hidden='true' />
       {/* squares where the margin lines cross the hero's base line, at the top of this section */}
-      <span className='absolute left-80 top-0 z-10 h-2 w-2 -translate-x-1/2 -translate-y-1/2 border border-gray-400 bg-white dark:border-gray-500 dark:bg-black' aria-hidden='true' />
-      <span className='absolute right-80 top-0 z-10 h-2 w-2 translate-x-1/2 -translate-y-1/2 border border-gray-400 bg-white dark:border-gray-500 dark:bg-black' aria-hidden='true' />
+      <span data-reveal='pop' className='absolute left-80 top-0 z-10 h-2 w-2 -translate-x-1/2 -translate-y-1/2 border border-gray-400 bg-white dark:border-gray-500 dark:bg-black' aria-hidden='true' />
+      <span data-reveal='pop' className='absolute right-80 top-0 z-10 h-2 w-2 translate-x-1/2 -translate-y-1/2 border border-gray-400 bg-white dark:border-gray-500 dark:bg-black' aria-hidden='true' />
 
       {/* the content: 20rem margins, plus 3rem of padding between the margin lines and the content */}
       <div className={`grid px-[23rem] items-center gap-16 ${showImage || aside ? 'lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]' : ''}`}>
         {/* the words */}
         <div className={showImage || aside ? '' : 'max-w-2xl'}>
-          <div className='flex items-center gap-3'>
+          <div data-reveal='rise' className='flex items-center gap-3'>
             <CheckerLoader />
             <p className='text-sm font-jetbrains-mono text-gray-400'>What is Meldia Flow</p>
           </div>
-          <h2 className='mt-3 text-5xl font-outfit leading-[1.1] tracking-tight text-black dark:text-gray-200'>A flowchart for your finances.</h2>
-          <div className='mt-5 flex flex-col gap-3 text-base font-light font-jetbrains-mono leading-relaxed text-gray-500 dark:text-gray-400'>
+          <h2 data-reveal='rise' data-delay='1' className='mt-3 text-5xl font-outfit leading-[1.1] tracking-tight text-black dark:text-gray-200'>A flowchart for your finances.</h2>
+          <div data-reveal='rise' data-delay='2' className='mt-5 flex flex-col gap-3 text-base font-light font-jetbrains-mono leading-relaxed text-gray-500 dark:text-gray-400'>
             <p>
               Most of us know what we earn and spend, but not <Gold>how the two connect</Gold>. Meldia Flow draws that connection: each paycheck, bill and savings goal <Gold>becomes a card</Gold>, and you link them the way your money really moves.
             </p>
@@ -37,7 +37,7 @@ export default function WhatIsSection({ showImage = true, aside }: { showImage?:
               Run the system and it <Gold>follows each dollar</Gold> from your paycheck to where it ends up, showing what’s left each week, month and year. If something doesn’t add up, it tells you <Gold>where the money leaks</Gold>.
             </p>
           </div>
-          <div className='mt-8 flex flex-wrap items-center gap-3'>
+          <div data-reveal='rise' data-delay='3' className='mt-8 flex flex-wrap items-center gap-3'>
             <Link
               href='/app'
               className='flex items-center gap-2 rounded-full border border-black bg-black px-6 py-3 text-base font-outfit text-white transition-all duration-300 hover:border-yellow-400 hover:shadow-[0_0_16px_rgba(250,204,21,0.6),0_0_36px_rgba(250,204,21,0.3)] dark:border-gray-200 dark:bg-gray-200 dark:text-black dark:hover:border-yellow-400 dark:hover:bg-black dark:hover:text-yellow-100'
@@ -55,12 +55,12 @@ export default function WhatIsSection({ showImage = true, aside }: { showImage?:
         </div>
 
         {/* the app */}
-        {showImage && <AppShot />}
+        {showImage && <div data-reveal='rise' data-delay='2' className='min-w-0'><AppShot /></div>}
         {aside && <div className='min-w-0'>{aside}</div>}
       </div>
 
       {/* the line under this section, end to end */}
-      <div className='absolute inset-x-0 bottom-0 h-px bg-gray-200 dark:bg-gray-600' aria-hidden='true' />
+      <div data-reveal='line-x' className='absolute inset-x-0 bottom-0 h-px bg-gray-200 dark:bg-gray-600' aria-hidden='true' />
     </section>
   )
 }

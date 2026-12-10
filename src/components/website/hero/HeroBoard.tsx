@@ -19,11 +19,11 @@ const BLUE = '#3b82f6'
 const RED = '#ef4444'
 
 const LINKS = [
-  { d: 'M 960 70 V 170', color: GOLD }, // system to income
-  { d: 'M 600 340 C 536 340, 536 232, 470 232', color: BLUE },
-  { d: 'M 600 460 C 536 460, 536 672, 470 672', color: BLUE },
-  { d: 'M 1320 340 C 1384 340, 1384 200, 1450 200', color: RED },
-  { d: 'M 1320 460 C 1384 460, 1384 664, 1450 664', color: RED },
+  { d: 'M 960 70 V 170', color: GOLD, delay: 950 }, // system to income
+  { d: 'M 600 340 C 536 340, 536 232, 470 232', color: BLUE, delay: 1450 },
+  { d: 'M 600 460 C 536 460, 536 672, 470 672', color: BLUE, delay: 1450 },
+  { d: 'M 1320 340 C 1384 340, 1384 200, 1450 200', color: RED, delay: 1450 },
+  { d: 'M 1320 460 C 1384 460, 1384 664, 1450 664', color: RED, delay: 1450 },
 ]
 
 const SUBSCRIPTIONS = [
@@ -51,31 +51,31 @@ export default function HeroBoard() {
           {/* the links, under the cards */}
           <svg className='absolute inset-0 h-full w-full overflow-visible' aria-hidden='true'>
             {LINKS.map(link => (
-              <path key={link.d} d={link.d} fill='none' stroke={link.color} strokeWidth={4} strokeLinecap='round' style={{ filter: `drop-shadow(0 0 6px ${link.color}99)` }} />
+              <path key={link.d} d={link.d} pathLength={1} className='load-draw' fill='none' stroke={link.color} strokeWidth={4} strokeLinecap='round' style={{ filter: `drop-shadow(0 0 6px ${link.color}99)`, animationDelay: `${link.delay}ms` }} />
             ))}
           </svg>
 
           {/* the centre: the system over the income (isolate keeps each card's own layers inside it) */}
-          <div className='absolute left-[768px] top-0 isolate'>
+          <div className='load-rise absolute left-[768px] top-0 isolate' style={{ animationDelay: '750ms' }}>
             <JumpstartKey systemName='My money' connectedCount={1} />
           </div>
-          <div className='absolute left-[592px] top-[160px] isolate'>
+          <div className='load-rise absolute left-[592px] top-[160px] isolate' style={{ animationDelay: '1200ms' }}>
             <IncomeFlowCard source='Meldia LLC' payAmount={4800} frequency='monthly' />
           </div>
 
           {/* left: the savings */}
-          <div className='absolute left-0 top-[40px] isolate'>
+          <div className='load-rise absolute left-0 top-[40px] isolate' style={{ animationDelay: '1800ms' }}>
             <SavingsCard name='Emergency fund' amount={400} fundedBy='Meldia LLC' monthlyIncome={4800} />
           </div>
-          <div className='absolute left-0 top-[480px] isolate'>
+          <div className='load-rise absolute left-0 top-[480px] isolate' style={{ animationDelay: '1950ms' }}>
             <SavingsCard name='Vacation' purpose='Goal' amount={150} goal={2000} fundedBy='Meldia LLC' monthlyIncome={4800} />
           </div>
 
           {/* right: an expense, and the subscriptions in one list */}
-          <div className='absolute left-[1440px] top-[40px] isolate'>
+          <div className='load-rise absolute left-[1440px] top-[40px] isolate' style={{ animationDelay: '1800ms' }}>
             <ExpenseCard name='Rent' amount={1450} category='Housing' paidBy='Meldia LLC' monthlyIncome={4800} />
           </div>
-          <div className='absolute left-[1440px] top-[416px] isolate'>
+          <div className='load-rise absolute left-[1440px] top-[416px] isolate' style={{ animationDelay: '1950ms' }}>
             <ExpenseGroupCard name='Subscriptions' items={SUBSCRIPTIONS} paidBy='Meldia LLC' monthlyIncome={4800} />
           </div>
         </div>

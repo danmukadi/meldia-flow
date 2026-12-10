@@ -2,19 +2,21 @@
 
 A first version is designed on **`/test-home`** (dev only: it returns a 404 in production). It still has to move to `src/app/(website)/page.tsx`, which is the old placeholder. The code is in `src/components/website/`.
 
-## The page, top to bottom (as of 2026-12-08)
+## The page, top to bottom (as of 2026-12-10)
 
 Black with a fine grain by default, with a light mode (`HomeTheme.tsx`, the sun / moon button in the navbar). Two vertical lines run down the page at the margins (20rem each side), content sits 3rem inside them, and lines with small squares close off the sections.
 
 1. **Navbar** (`hero/HeroNav.tsx`), plus a copy that hangs on top once you scroll (`StickyNav.tsx`).
 2. **Hero:** "Map your money. See why it runs out." (`hero/HeroText.tsx`), the buttons, then a whole system built from the app's cards (`hero/HeroBoard.tsx`). Faint dots in light mode.
 3. **What is Meldia Flow:** words and the app screenshot (`public/site_img/hero_img.png`).
-4. **Benefits:** five on the left, each selectable; the right side shows its detail. The visual area is still empty.
-5. **How it works:** Add, Connect, Run, in three columns. Their visuals are still to come.
+4. **Benefits:** five on the left, each selectable; the right side shows its detail. It moves to the next one every 7 seconds (the gold bar is the timer; pointing at the list pauses it). Above the detail, one looping recording (`public/site-videos/benefits/`).
+5. **How it works:** Add, Connect, Run, in three columns, each with a screen recording from `public/site-videos/how-it-works/` (`sections/LoopVideo.tsx`: silent loop, plays while on screen).
 6. **Features:** Connect, Results and Fixes, each with a picture made from the app's cards.
 7. **Proof:** a before and after on the same $3,800 paycheck (`sections/ExampleSystem.tsx`). Made-up numbers; consider saying so on the page.
 8. **Subscriptions:** monthly and yearly, prices from `src/lib/pricing.ts`. Both buttons say "Start free" until payments are connected.
 9. **Last call to action**, with Goldie and cards that take turns, then the **footer**.
+
+**Motion:** the hero plays as the page opens, and each section draws its lines and brings in its content as it's scrolled to (`ScrollReveal.tsx`, and "homepage motion" in `globals.css`). All off when Reduce Motion is on.
 
 ## Before it can go live
 

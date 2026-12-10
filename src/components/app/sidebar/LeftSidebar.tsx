@@ -116,7 +116,7 @@ export default function LeftSidebar({ isSidebarExpanded, setIsSidebarExpanded, i
         </div>
 
         {/* Sidebar content: the Results tab, or the home view for every other tab */}
-        <div className={`flex flex-col mt-10 h-full gap-5 overflow-y-auto px-6 ${sidebarTab === 'results' ? 'no-scrollbar pb-10' : 'pb-24'}`}>
+        <div className={`no-scrollbar flex flex-col mt-10 h-full gap-5 overflow-y-auto px-6 ${sidebarTab === 'results' ? 'pb-10' : 'pb-24'}`}>
           {sidebarTab === 'results' ? (!hasRun
             ? <ResultsStart steps={resultsSteps} />
             : openSolution

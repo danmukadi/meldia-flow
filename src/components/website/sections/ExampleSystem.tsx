@@ -56,17 +56,18 @@ const SYSTEMS = {
 
 // where each card goes (isolate keeps its own layers inside it)
 const At = ({ x, y, children }: { x: number; y: number; children: React.ReactNode }) => (
-  <div className='absolute isolate' style={{ left: x, top: y }}>{children}</div>
+  <div data-reveal='rise' className='absolute isolate' style={{ left: x, top: y }}>{children}</div>
 )
 
 export default function ExampleSystem({ when }: { when: keyof typeof SYSTEMS }) {
   const system = SYSTEMS[when]
   return (
+    <div data-reveal='group'>
     <ScaledPicture width={1000} height={2030}>
       {/* the links, under the cards */}
       <svg className='absolute inset-0 h-full w-full overflow-visible' aria-hidden='true'>
         {LINKS.map(link => (
-          <path key={link.d} d={link.d} fill='none' stroke={link.color} strokeWidth={4} strokeLinecap='round' style={{ filter: `drop-shadow(0 0 6px ${link.color}99)` }} />
+          <path key={link.d} d={link.d} pathLength={1} className='reveal-draw' fill='none' stroke={link.color} strokeWidth={4} strokeLinecap='round' style={{ filter: `drop-shadow(0 0 6px ${link.color}99)` }} />
         ))}
       </svg>
 
@@ -81,5 +82,6 @@ export default function ExampleSystem({ when }: { when: keyof typeof SYSTEMS }) 
       <At x={0} y={1520}><ExpenseGroupCard name='Subscriptions' items={system.subscriptions} paidBy='Paycheck' monthlyIncome={INCOME} /></At>
       <At x={520} y={1600}><SavingsCard name='Emergency fund' amount={system.savings} fundedBy='Paycheck' monthlyIncome={INCOME} /></At>
     </ScaledPicture>
+    </div>
   )
 }
