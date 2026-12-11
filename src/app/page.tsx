@@ -1,4 +1,3 @@
-import { notFound } from 'next/navigation'
 import HomeTheme from '@/components/website/HomeTheme'
 import ScrollReveal from '@/components/website/ScrollReveal'
 import StickyNav from '@/components/website/StickyNav'
@@ -14,19 +13,18 @@ import ProofSection from '@/components/website/sections/ProofSection'
 import SubscriptionsSection from '@/components/website/sections/SubscriptionsSection'
 import WhatIsSection from '@/components/website/sections/WhatIsSection'
 
-// A page (outside the website layout, so no header or footer) for trying out designs for the homepage.
-// The bigger page is next door at /test-home2.
+// The homepage. It sits outside the (website) layout because it has its own navbar and footer.
 //
-// Right now: the earlier hero, on black with a fine grain: the navbar, two lines down the page at the 20rem margins, and the hero's words in the centre, with a whole system of the app's cards under the buttons. Under the hero, a line and the "What is Meldia Flow" section, then the "Benefits" section, then "How it works" with its three steps, then "Features", then "Proof", then "Subscriptions" a last call to action and the footer.
+// Top to bottom: the hero (navbar, words, and a system made of the app's cards), "What is Meldia Flow",
+// Benefits, How it works, Features, Proof, Subscriptions, a last call to action and the footer. Two lines run
+// down the page at the margins (--page-margin in globals.css). Notes: docs/homepage.md.
 
 // A fine grain over the page (a small noise picture, tiled).
 const NOISE = `url("data:image/svg+xml,${encodeURIComponent(
   "<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>",
 )}")`
 
-const Page = () => {
-  // design playground: only while developing (npm run dev); a 404 in production
-  if (process.env.NODE_ENV === 'production') notFound()
+export default function HomePage() {
   return (
     <HomeTheme>
       {/* the navbar that hangs at the top once you scroll */}
@@ -52,13 +50,13 @@ const Page = () => {
         <HeroNav />
         {/* the line that closes off the navbar, end to end */}
         <div className='load-line-x absolute inset-x-0 top-[4.5rem] h-px bg-gray-200 dark:bg-gray-600' />
-        {/* the lines down the page at the 20rem margins, end to end */}
-        <div className='load-line-y absolute inset-y-0 left-80 w-px bg-gray-200 dark:bg-gray-600' />
-        <div className='load-line-y absolute inset-y-0 right-80 w-px bg-gray-200 dark:bg-gray-600' />
+        {/* the lines down the page at the page margins, end to end */}
+        <div className='load-line-y absolute inset-y-0 left-(--page-margin) w-px bg-gray-200 dark:bg-gray-600' />
+        <div className='load-line-y absolute inset-y-0 right-(--page-margin) w-px bg-gray-200 dark:bg-gray-600' />
 
         {/* the words, centred under the navbar, with the system of cards under the buttons */}
-        <div className='px-10 pb-16 pt-[9rem]'>
-          <div className='mx-auto w-[44rem] min-w-[26rem] max-w-[calc(100%-22rem)]'>
+        <div className='px-10 pb-16 pt-[9rem] max-[651px]:px-[calc(var(--page-margin)+1.5rem)]'>
+          <div className='mx-auto w-[44rem] min-w-[26rem] max-w-[calc(100%-22rem)] max-[651px]:w-full max-[651px]:min-w-0 max-[651px]:max-w-full'>
             <HeroText center media={<HeroBoard />} />
           </div>
         </div>
@@ -97,5 +95,3 @@ const Page = () => {
     </HomeTheme>
   )
 }
-
-export default Page

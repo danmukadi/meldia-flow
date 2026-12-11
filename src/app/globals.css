@@ -34,6 +34,28 @@
   --color-blue: #0D6EFD;
 }
 
+/* the homepage's side margins (where its lines run down the page): 20rem, 10rem on a laptop, 5rem at 1024px and below */
+:root {
+  --page-margin: 20rem;
+}
+@media (width <= 1440px) {
+  :root {
+    --page-margin: 10rem;
+  }
+}
+/* tablets and small laptops */
+@media (width <= 1024px) {
+  :root {
+    --page-margin: 5rem;
+  }
+}
+/* narrow tablets and phones */
+@media (width <= 768px) {
+  :root {
+    --page-margin: 1rem;
+  }
+}
+
 /* links to a section on the same page glide there instead of jumping (unless motion is turned down). */
 @media (prefers-reduced-motion: no-preference) {
   html {

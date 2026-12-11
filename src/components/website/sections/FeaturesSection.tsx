@@ -4,7 +4,7 @@ import VerdictPreview from './VerdictPreview'
 
 // The "Features" section's title, split left and right (unlike the centred ones above): the small gold
 // square with "FEATURES" and the headline on the left, a short description on the right, between the same
-// 20rem margin lines. Under it, the three core features in cells, closed off by a line. (The squares at its top edge are drawn by the section above.)
+// margin lines. Under it, the three core features in cells, closed off by a line. (The squares at its top edge are drawn by the section above.)
 
 // the three core features: the first is the big cell on the left, the other two are stacked on the right
 const FEATURES = [
@@ -31,12 +31,12 @@ function Cell({ feature, visual, className = '' }: { feature: (typeof FEATURES)[
 export default function FeaturesSection() {
   return (
     <section id='features' className='relative bg-white dark:bg-black'>
-      {/* lines down the page at the 20rem margins */}
-      <div data-reveal='line-y' className='absolute inset-y-0 left-80 w-px bg-gray-200 dark:bg-gray-600' aria-hidden='true' />
-      <div data-reveal='line-y' className='absolute inset-y-0 right-80 w-px bg-gray-200 dark:bg-gray-600' aria-hidden='true' />
+      {/* lines down the page at the page margins */}
+      <div data-reveal='line-y' className='absolute inset-y-0 left-(--page-margin) w-px bg-gray-200 dark:bg-gray-600' aria-hidden='true' />
+      <div data-reveal='line-y' className='absolute inset-y-0 right-(--page-margin) w-px bg-gray-200 dark:bg-gray-600' aria-hidden='true' />
 
-      {/* 20rem margins, plus 3rem of padding between the margin lines and the content; the words sit low in the section */}
-      <div className='flex items-end justify-between gap-16 px-[23rem] pb-10 pt-48'>
+      {/* page margins, plus 3rem of padding between the margin lines and the content; the words sit low in the section. At 768px and below the description goes under the title */}
+      <div className='flex items-end justify-between gap-16 px-[calc(var(--page-margin)+3rem)] pb-10 pt-48 max-[769px]:flex-col max-[769px]:items-start max-[769px]:gap-4 max-[769px]:pt-28'>
         <div className='max-w-xl'>
           <div data-reveal='rise' className='flex items-center gap-2.5'>
             <span className='h-2.5 w-2.5 bg-mygold' aria-hidden='true' />
@@ -49,9 +49,9 @@ export default function FeaturesSection() {
         </p>
       </div>
 
-      {/* between the margin lines, in halves: one tall cell on the left, two stacked on the right */}
-      <div className='mx-80 grid grid-cols-2 divide-x divide-gray-200 border-t border-gray-200 dark:divide-gray-600 dark:border-gray-600'>
-        <Cell feature={FEATURES[0]} visual={<ConnectPreview />} className='min-h-[58rem]' />
+      {/* between the margin lines, in halves: one tall cell on the left, two stacked on the right; at 768px and below all three in one column */}
+      <div className='mx-(--page-margin) grid grid-cols-2 divide-x divide-gray-200 border-t border-gray-200 dark:divide-gray-600 dark:border-gray-600 max-[769px]:grid-cols-1 max-[769px]:divide-x-0 max-[769px]:divide-y'>
+        <Cell feature={FEATURES[0]} visual={<ConnectPreview />} className='min-h-[58rem] max-[769px]:min-h-0' />
         <div className='flex flex-col divide-y divide-gray-200 dark:divide-gray-600'>
           <Cell feature={FEATURES[1]} visual={<VerdictPreview />} className='flex-1' />
           <Cell feature={FEATURES[2]} visual={<FixPreview />} className='flex-1' />
@@ -60,8 +60,8 @@ export default function FeaturesSection() {
 
       {/* the line that closes the section off, end to end, with squares where the margin lines cross it */}
       <div data-reveal='line-x' className='absolute inset-x-0 bottom-0 h-px bg-gray-200 dark:bg-gray-600' aria-hidden='true' />
-      <span data-reveal='pop' className='absolute bottom-0 left-80 z-10 h-2 w-2 -translate-x-1/2 translate-y-1/2 border border-gray-400 bg-white dark:border-gray-500 dark:bg-black' aria-hidden='true' />
-      <span data-reveal='pop' className='absolute bottom-0 right-80 z-10 h-2 w-2 translate-x-1/2 translate-y-1/2 border border-gray-400 bg-white dark:border-gray-500 dark:bg-black' aria-hidden='true' />
+      <span data-reveal='pop' className='absolute bottom-0 left-(--page-margin) z-10 h-2 w-2 -translate-x-1/2 translate-y-1/2 border border-gray-400 bg-white dark:border-gray-500 dark:bg-black' aria-hidden='true' />
+      <span data-reveal='pop' className='absolute bottom-0 right-(--page-margin) z-10 h-2 w-2 translate-x-1/2 translate-y-1/2 border border-gray-400 bg-white dark:border-gray-500 dark:bg-black' aria-hidden='true' />
     </section>
   )
 }

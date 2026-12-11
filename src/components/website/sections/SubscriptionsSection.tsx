@@ -4,7 +4,7 @@ import { PRICING, YEARLY_SAVINGS_PERCENT } from '@/lib/pricing'
 // The "Subscriptions" section: its title, centred, then the two plans (yearly picked out as the better
 // deal), closed off by a line. Prices come from src/lib/pricing.ts. Payments aren't connected yet, so both
 // buttons go to the app, to start free. The title is a small gold square
-// with "SUBSCRIPTIONS" beside it, the headline and a short line under it, between the same 20rem margin
+// with "SUBSCRIPTIONS" beside it, the headline and a short line under it, between the same page margin
 // lines. (The squares at its top edge are drawn by the section above.) The navbar's "Pricing" comes here.
 
 // what a subscription gives, whichever way it's paid
@@ -60,11 +60,11 @@ function Plan({ name, price, per, note, best = false, delay }: { name: string; p
 export default function SubscriptionsSection() {
   return (
     <section id='pricing' className='relative bg-white dark:bg-black'>
-      {/* lines down the page at the 20rem margins */}
-      <div data-reveal='line-y' className='absolute inset-y-0 left-80 w-px bg-gray-200 dark:bg-gray-600' aria-hidden='true' />
-      <div data-reveal='line-y' className='absolute inset-y-0 right-80 w-px bg-gray-200 dark:bg-gray-600' aria-hidden='true' />
+      {/* lines down the page at the page margins */}
+      <div data-reveal='line-y' className='absolute inset-y-0 left-(--page-margin) w-px bg-gray-200 dark:bg-gray-600' aria-hidden='true' />
+      <div data-reveal='line-y' className='absolute inset-y-0 right-(--page-margin) w-px bg-gray-200 dark:bg-gray-600' aria-hidden='true' />
 
-      <div className='flex flex-col items-center px-[23rem] pb-16 pt-28 text-center'>
+      <div className='flex flex-col items-center px-[calc(var(--page-margin)+3rem)] pb-16 pt-28 text-center'>
         <div data-reveal='rise' className='flex items-center gap-2.5'>
           <span className='h-2.5 w-2.5 bg-mygold' aria-hidden='true' />
           <p className='text-sm font-jetbrains-mono uppercase tracking-widest text-gray-500 dark:text-gray-400'>Subscriptions</p>
@@ -76,7 +76,7 @@ export default function SubscriptionsSection() {
       </div>
 
       {/* the two plans, between the margin lines */}
-      <div className='mx-80 flex flex-wrap items-stretch justify-center gap-8 px-8 pb-28'>
+      <div className='mx-(--page-margin) flex flex-wrap items-stretch justify-center gap-8 px-8 pb-28'>
         <Plan delay={1} name='Monthly' price={PRICING.monthly.price} per='month' note='Billed monthly.' />
         <Plan
           delay={2}
@@ -90,8 +90,8 @@ export default function SubscriptionsSection() {
 
       {/* the line that closes the section off, end to end, with squares where the margin lines cross it */}
       <div data-reveal='line-x' className='absolute inset-x-0 bottom-0 h-px bg-gray-200 dark:bg-gray-600' aria-hidden='true' />
-      <span data-reveal='pop' className='absolute bottom-0 left-80 z-10 h-2 w-2 -translate-x-1/2 translate-y-1/2 border border-gray-400 bg-white dark:border-gray-500 dark:bg-black' aria-hidden='true' />
-      <span data-reveal='pop' className='absolute bottom-0 right-80 z-10 h-2 w-2 translate-x-1/2 translate-y-1/2 border border-gray-400 bg-white dark:border-gray-500 dark:bg-black' aria-hidden='true' />
+      <span data-reveal='pop' className='absolute bottom-0 left-(--page-margin) z-10 h-2 w-2 -translate-x-1/2 translate-y-1/2 border border-gray-400 bg-white dark:border-gray-500 dark:bg-black' aria-hidden='true' />
+      <span data-reveal='pop' className='absolute bottom-0 right-(--page-margin) z-10 h-2 w-2 translate-x-1/2 translate-y-1/2 border border-gray-400 bg-white dark:border-gray-500 dark:bg-black' aria-hidden='true' />
     </section>
   )
 }
