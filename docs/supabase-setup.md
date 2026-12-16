@@ -59,13 +59,13 @@ Under **Authentication → Providers**, email is on by default.
 
 Under **Authentication → URL Configuration → Redirect URLs**, add `http://localhost:3000/reset-password`, and the same on the live domain. Without it Supabase sends the link to the Site URL instead, and nothing happens there.
 
-Supabase's own email link only works in the browser it was asked from. To let it open anywhere (a phone, say), change the **Reset Password** email template's link to:
+Change the **Reset Password** email template's link to the one below. Supabase's own link signs the person in as soon as it's opened, and only works in the browser it was asked from. This one signs nobody in until a new password is sent, and opens anywhere (a phone, say):
 
 ```
 {{ .SiteURL }}/reset-password?token_hash={{ .TokenHash }}&type=recovery
 ```
 
-That uses the Site URL, so it points wherever that's set.
+That uses the Site URL, so it points wherever that's set. After the password is changed, the app signs the account out everywhere.
 
 ## How it works in the app
 

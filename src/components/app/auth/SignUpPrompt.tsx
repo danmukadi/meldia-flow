@@ -73,6 +73,8 @@ export function friendlyError(error: AuthError): FormError {
     return { text: 'Too many tries. Wait a minute and try again.' }
   }
   if (code === 'weak_password') return { text: 'That password is too easy to guess. Try a longer one, with numbers or symbols.' }
+  // Supabase answered, but with a server error (a failed email, say): not the person's connection
+  if ((error.status ?? 0) >= 500) return { text: 'Something went wrong on our end. Try again in a bit.' }
   if (error.name === 'AuthRetryableFetchError' || message.includes('failed to fetch') || message.includes('network')) {
     return { text: 'Can’t reach the server. Check your connection and try again.' }
   }

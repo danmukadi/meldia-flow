@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { MIN_PASSWORD } from '../auth/SignUpPrompt'
 import ConfirmDialog from '../auth/ConfirmDialog'
 import { MemberCard } from '../auth/PlanChoice'
+import { STRIPE_PORTAL_URL } from '@/lib/pricing'
 import pkg from '../../../../package.json'
 
 // The Settings page (a full page, not part of the sidebar). It only shows things and
@@ -148,8 +149,15 @@ function PlanSection({ data }: { data: SettingsData }) {
           )}
           {member && (
             <div className='mt-6'>
-              <button type='button' disabled className={`${buttonClass} cursor-not-allowed opacity-60`}>Manage subscription</button>
-              <p className='mt-2 text-xs font-light font-outfit text-gray-400 dark:text-gray-500'>Opens when payments do.</p>
+              <a
+                href={`${STRIPE_PORTAL_URL}?prefilled_email=${encodeURIComponent(data.email)}`}
+                target='_blank'
+                rel='noopener noreferrer'
+                className={`inline-block ${buttonClass}`}
+              >
+                Manage subscription
+              </a>
+              <p className='mt-2 text-xs font-light font-outfit text-gray-400 dark:text-gray-500'>Opens Stripe, which emails you a code to sign in.</p>
             </div>
           )}
         </div>

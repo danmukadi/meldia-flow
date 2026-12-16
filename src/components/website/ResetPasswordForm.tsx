@@ -9,7 +9,9 @@ import { getBrowserSupabase } from '@/lib/supabase/client'
 // (being signed in isn't enough: Settings asks for the current password). Two kinds of link work:
 //   - Supabase's own (`?code=`): it must be opened in the browser it was asked from.
 //   - `?token_hash=`, if the email template is changed to it (docs/supabase-setup.md): opens anywhere.
-//     It's only used up when the new password is sent, so a mail scanner opening it does no harm.
+//     It's only used up when the new password is sent, so a mail scanner opening it does no harm, and
+//     opening it doesn't sign anyone in. This is the one to use.
+// Once the password is changed, every session is signed out: the new password is how you get back in.
 
 type Step = 'checking' | 'ready' | 'bad-link' | 'done'
 
@@ -63,8 +65,10 @@ export default function ResetPasswordForm() {
         tokenHash.current = null // used: a second try goes straight to the change
       }
       const result = await supabase.auth.updateUser({ password })
-      if (!result.error) setStep('done')
-      else setError(result.error.code === 'same_password' ? 'Choose one that’s different from your old password.' : friendlyError(result.error).text)
+      if (!result.error) {
+        await supabase.auth.signOut() // everywhere, so the new password is needed to get back in
+        setStep('done')
+      } else setError(result.error.code === 'same_password' ? 'Choose one that’s different from your old password.' : friendlyError(result.error).text)
     } catch {
       setError('Something went wrong on our side. Try again in a moment.')
     }
@@ -84,7 +88,7 @@ export default function ResetPasswordForm() {
   if (step === 'done') {
     return (
       <div className='flex flex-col items-start'>
-        <p className={NOTE}>Your password is changed, and you’re signed in.</p>
+        <p className={NOTE}>Your password is changed. Sign in with your new one.</p>
         <Link href='/app' className={`mt-8 ${BUTTON}`}>Open the app</Link>
       </div>
     )
