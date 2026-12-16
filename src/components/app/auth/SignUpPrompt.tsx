@@ -26,7 +26,7 @@ const COPY: Record<SignUpReason, { title: string; note: string }> = {
   // a guest used their run and chose a free account
   runs: { title: 'Sign up to run it again', note: 'A free account gets 2 runs and keeps one system, with no limit on what you add to it.' },
   // a guest chose to subscribe: that needs an account first
-  subscribe: { title: 'Create your account first', note: 'A subscription belongs to an account. Sign up, then you can subscribe as soon as payments open.' },
+  subscribe: { title: 'Create your account first', note: 'A subscription belongs to an account. Sign up, then you’ll go on to checkout.' },
   // opened from the log in button: it starts on signing in
   login: { title: 'Create your free account', note: 'Saving keeps your system safe and lets you come back to it anytime.' },
 }

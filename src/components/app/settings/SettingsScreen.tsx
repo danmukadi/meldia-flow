@@ -6,11 +6,13 @@ import { useAuth } from '@/hooks/useAuth'
 import { getBrowserSupabase } from '@/lib/supabase/client'
 import { isSubscribed, systemLimitFor } from '@/lib/flow/plan'
 import { RUN_LIMITS } from '@/lib/flow/constants'
+import { goToCheckout } from '@/lib/checkout'
 import { deleteAllSystems, exportSystems, listSystems } from '@/server/systems'
 import { getRunsUsed } from '@/server/runs'
 import { clearSessionBoard } from '@/hooks/boardStorage'
 import SignUpPrompt, { friendlyError, type SignUpReason } from '../auth/SignUpPrompt'
 import LogOutConfirm from '../auth/LogOutConfirm'
+import MemberWelcome from '../auth/MemberWelcome'
 import SettingsPage, { type SettingsActions, type SettingsData } from './SettingsPage'
 
 // The real Settings page (/app/settings): who's signed in, what they've used and
@@ -36,6 +38,39 @@ export default function SettingsScreen() {
     return () => { cancelled = true }
   }, [userId])
 
+  // Back from Stripe's checkout. The webhook marks the account a moment after they pay, so the
+  // session is refreshed until it shows.
+  const [notice, setNotice] = useState<string>()
+  const [welcome, setWelcome] = useState(false)
+  useEffect(() => {
+    const result = new URLSearchParams(window.location.search).get('checkout')
+    const supabase = getBrowserSupabase()
+    if (!result || !supabase) return
+    let cancelled = false
+    const settle = async () => {
+      for (let tries = 0; result === 'success' && tries < 10; tries++) {
+        const { data } = await supabase.auth.refreshSession()
+        if (cancelled) return
+        if (isSubscribed(data.user)) {
+          setNotice(undefined)
+          setWelcome(true)
+          window.history.replaceState(null, '', '/app/settings')
+          return
+        }
+        setNotice('Confirming your payment…')
+        await new Promise((done) => setTimeout(done, 1500))
+        if (cancelled) return
+      }
+      await Promise.resolve()
+      if (cancelled) return
+      setNotice(result === 'success'
+        ? 'Your payment is still being confirmed. Reload this page in a minute.'
+        : 'Couldn’t open checkout. Try Subscribe again below.')
+    }
+    settle()
+    return () => { cancelled = true }
+  }, [])
+
   if (!isReady) return <div className='min-h-screen bg-gray-50 dark:bg-gray-800/60' />
 
   const supabase = getBrowserSupabase()
@@ -49,6 +84,7 @@ export default function SettingsScreen() {
     systemsUsed,
     systemLimit: systemLimitFor(user),
     contactEmail: CONTACT_EMAIL,
+    notice,
   }
 
   const actions: SettingsActions = {
@@ -104,6 +140,7 @@ export default function SettingsScreen() {
     onLogOut: () => setConfirmingLogout(true),
     onLogIn: () => setSignUp('login'),
     onSignUp: () => setSignUp('save'),
+    subscribe: (plan) => goToCheckout(plan, 'settings'),
   }
 
   return (
@@ -112,6 +149,8 @@ export default function SettingsScreen() {
       <SettingsPage key={userId ?? 'guest'} data={data} actions={actions} />
 
       {signUp && <SignUpPrompt reason={signUp} onClose={() => setSignUp(null)} onSignedIn={() => setSignUp(null)} />}
+
+      {welcome && <MemberWelcome onOpenApp={() => router.push('/app')} onClose={() => setWelcome(false)} />}
 
       {confirmingLogout && (
         <LogOutConfirm

@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { MIN_PASSWORD } from '../auth/SignUpPrompt'
 import ConfirmDialog from '../auth/ConfirmDialog'
 import { MemberCard } from '../auth/PlanChoice'
-import { STRIPE_PORTAL_URL } from '@/lib/pricing'
+import { STRIPE_PORTAL_URL, type BillingPlan } from '@/lib/pricing'
 import pkg from '../../../../package.json'
 
 // The Settings page (a full page, not part of the sidebar). It only shows things and
@@ -23,6 +23,7 @@ export interface SettingsData {
   systemsUsed: number | null
   systemLimit: number
   contactEmail?: string
+  notice?: string // what happened at checkout, on coming back
 }
 
 // The ones that can fail return what to tell the user (or null when it worked).
@@ -34,6 +35,7 @@ export interface SettingsActions {
   onLogOut: () => void
   onLogIn: () => void
   onSignUp: () => void
+  subscribe: (plan: BillingPlan) => Promise<string | null> // to checkout, or why not
 }
 
 const APP_VERSION = pkg.version
@@ -122,11 +124,12 @@ function PasswordField({ id, label, value, onChange, shown, error, onToggle, aut
   )
 }
 
-function PlanSection({ data }: { data: SettingsData }) {
+function PlanSection({ data, actions }: { data: SettingsData; actions: SettingsActions }) {
   const member = data.view === 'member'
   const [notice, setNotice] = useState<string | undefined>(undefined)
   return (
     <Section id='plan' title='Your plan' note={member ? 'Thanks for being a member.' : 'What you have now, and what membership adds.'}>
+      {data.notice && <p role='status' className='border-b border-gray-200 dark:border-gray-800 px-6 py-3 text-sm font-outfit text-black dark:text-gray-200'>{data.notice}</p>}
       <div className={`grid gap-8 p-6 ${member ? '' : 'grid-cols-[1fr_20rem]'}`}>
         <div className='flex flex-col'>
           <div className='flex items-center gap-2'>
@@ -161,7 +164,16 @@ function PlanSection({ data }: { data: SettingsData }) {
             </div>
           )}
         </div>
-        {!member && <MemberCard onSubscribe={() => setNotice('Payments open soon.')} lead notice={notice} />}
+        {!member && (
+          <MemberCard
+            onSubscribe={async (plan) => {
+              setNotice('Opening checkout…')
+              setNotice((await actions.subscribe(plan)) ?? 'Opening checkout…')
+            }}
+            lead
+            notice={notice}
+          />
+        )}
       </div>
     </Section>
   )
@@ -405,7 +417,7 @@ export default function SettingsPage({ data, actions }: { data: SettingsData; ac
           <div className='flex flex-col gap-12'>
             {guest
               ? <><GuestSection actions={actions} /><AboutSection contactEmail={data.contactEmail} /></>
-              : <><PlanSection data={data} /><AccountSection data={data} actions={actions} /><DataSection data={data} actions={actions} /><AboutSection contactEmail={data.contactEmail} /></>}
+              : <><PlanSection data={data} actions={actions} /><AccountSection data={data} actions={actions} /><DataSection data={data} actions={actions} /><AboutSection contactEmail={data.contactEmail} /></>}
           </div>
         </div>
       </div>

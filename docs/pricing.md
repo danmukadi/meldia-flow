@@ -29,5 +29,5 @@ Flow is a planning tool, so people may open it only a few times a year. $9 a mon
 
 ## Not built yet
 
-- Payments and checkout: connected last, before going public. The main Meldia app already uses Stripe. Until then "subscribed" is a flag set by hand (see supabase-setup.md).
+- Live payments: checkout and the webhook are built and run on Stripe's sandbox (see supabase-setup.md, section 6). The live keys go in before going public.
 - Showing prices in the sign-up prompt or a paywall screen.

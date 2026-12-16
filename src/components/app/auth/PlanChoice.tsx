@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { PRICING, YEARLY_SAVINGS_PERCENT } from '@/lib/pricing'
+import { PRICING, YEARLY_SAVINGS_PERCENT, type BillingPlan } from '@/lib/pricing'
 import Goldie from '../Goldie'
 
 // The wall: shown when someone has used their free runs. A guest chooses between
@@ -31,7 +31,7 @@ function Row({ label, value, member }: { label: string; value: string; member?: 
   )
 }
 
-export function MemberCard({ onSubscribe, lead, notice }: { onSubscribe: () => void; lead?: boolean; notice?: string }) {
+export function MemberCard({ onSubscribe, lead, notice }: { onSubscribe: (plan: BillingPlan) => void; lead?: boolean; notice?: string }) {
   const [yearly, setYearly] = useState(false)
   return (
     <div className={`relative flex flex-col rounded-2xl bg-black dark:bg-gray-200 dark:text-black p-6 text-white shadow-xl ${lead ? '' : 'sm:-my-2 sm:py-8'}`}>
@@ -64,7 +64,7 @@ export function MemberCard({ onSubscribe, lead, notice }: { onSubscribe: () => v
       <div className='mt-auto pt-6'>
         <button
           type='button'
-          onClick={onSubscribe}
+          onClick={() => onSubscribe(yearly ? 'yearly' : 'monthly')}
           className='w-full rounded-full bg-mygold py-3 text-sm font-outfit font-medium text-black dark:text-gray-200 transition-colors hover:bg-white dark:hover:bg-gray-900 cursor-pointer'
         >
           Subscribe
@@ -77,9 +77,9 @@ export function MemberCard({ onSubscribe, lead, notice }: { onSubscribe: () => v
 
 export default function PlanChoice({ variant, notice, onSignUp, onSubscribe, onClose }: {
   variant: Variant
-  notice?: string // shown under Subscribe (for now: payments aren't open yet)
+  notice?: string // shown under Subscribe: opening checkout, or why it couldn't
   onSignUp: () => void
-  onSubscribe: () => void
+  onSubscribe: (plan: BillingPlan) => void
   onClose: () => void
 }) {
   const guest = variant === 'guest'

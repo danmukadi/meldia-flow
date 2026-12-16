@@ -13,6 +13,7 @@ const actions: SettingsActions = {
   onLogOut: () => {},
   onLogIn: () => {},
   onSignUp: () => {},
+  subscribe: async () => null,
 }
 
 const dataFor = (view: SettingsView): SettingsData => ({

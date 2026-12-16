@@ -1,5 +1,6 @@
 'use client'
 
+import { MemberWelcomeCard } from './MemberWelcome'
 import PlanChoice from './PlanChoice'
 
 // The design page's content (/app/test-plans). Nothing happens on a click.
@@ -17,6 +18,10 @@ export default function PlanChoiceDesigns() {
         <div>
           <p className='mb-3 text-lg font-outfit text-black dark:text-gray-200'>A free account, after its two runs</p>
           <PlanChoice variant='free' onSignUp={noop} onSubscribe={noop} onClose={noop} />
+        </div>
+        <div>
+          <p className='mb-3 text-lg font-outfit text-black dark:text-gray-200'>Just after paying</p>
+          <MemberWelcomeCard onOpenApp={noop} onClose={noop} />
         </div>
       </div>
     </div>

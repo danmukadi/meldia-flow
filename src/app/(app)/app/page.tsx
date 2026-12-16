@@ -22,6 +22,9 @@ import { countRun } from '@/hooks/feedbackStore';
 import { countGuestRun, guestHasRunsLeft } from '@/hooks/guestRuns';
 import { consumeRun } from '@/server/runs';
 import PlanWall from '@/components/app/auth/PlanWall';
+import { goToCheckout } from '@/lib/checkout';
+import { isSubscribed } from '@/lib/flow/plan';
+import type { BillingPlan } from '@/lib/pricing';
 import { sendPrompt } from '@/components/app/feedback/sendFeedback';
 import SystemDialog, { type SystemDialogState } from '@/components/app/auth/SystemDialog';
 import type { SavedSystem } from '@/components/app/sidebar/SavedSystems';
@@ -702,15 +705,32 @@ export default function Test2Page() {
     closeWall('signup');
     setSignUpReason('runs');
   };
-  const wallSubscribe = () => {
+  // Subscribing: a guest makes an account first, then goes to checkout once their board is in it.
+  const planAfterSignUp = useRef<BillingPlan | null>(null);
+  const openingCheckout = useRef(false);
+  const wallSubscribe = async (plan: BillingPlan) => {
     if (planWall === 'guest') {
+      planAfterSignUp.current = plan;
       closeWall('subscribe');
       setSignUpReason('subscribe'); // a subscription needs an account
-    } else {
-      if (planWall) sendPrompt('wall', { answer: 'subscribe', tags: [planWall] }, analysis);
-      setWallNotice('Payments open soon. Thanks for wanting to subscribe!');
+      return;
     }
+    if (openingCheckout.current) return;
+    openingCheckout.current = true;
+    if (planWall) sendPrompt('wall', { answer: 'subscribe', tags: [planWall] }, analysis);
+    setWallNotice('Opening checkout…');
+    await storage.flush(); // we're about to leave the page
+    const problem = await goToCheckout(plan, 'app');
+    if (problem) setWallNotice(problem);
+    openingCheckout.current = false;
   };
+  useEffect(() => {
+    const plan = planAfterSignUp.current;
+    if (!plan || !storage.accountReady) return;
+    planAfterSignUp.current = null;
+    if (isSubscribed(user)) return; // they signed in to an account that already pays
+    goToCheckout(plan, 'app').then(problem => { if (problem) router.push('/app/settings?checkout=failed'); });
+  }, [storage.accountReady, user, router]);
 
   const runSystem = async () => {
     if (runState !== 'idle' || checkingRun.current) return;
@@ -1026,7 +1046,7 @@ export default function Test2Page() {
       {signUpReason && (
         <SignUpPrompt
           reason={signUpReason}
-          onClose={() => setSignUpReason(null)}
+          onClose={() => { planAfterSignUp.current = null; setSignUpReason(null); }}
           // the board moves into their account on its own (useBoardStorage)
           onSignedIn={() => setSignUpReason(null)}
         />

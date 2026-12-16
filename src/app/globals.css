@@ -169,6 +169,16 @@ body {
   .timer-list:hover .timer-stripe { animation-play-state: paused; }
 }
 
+/* the squares that fall once when someone becomes a member (components/app/auth/MemberWelcome.tsx) */
+@keyframes confetti-fall {
+  from { transform: translateY(-5vh) rotate(0deg); }
+  to { transform: translateY(105vh) rotate(540deg); }
+}
+.confetti { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .confetti { display: block; animation: confetti-fall 3s linear both; }
+}
+
 /* `scripting`: with JavaScript off nothing is hidden, since nothing could bring it back */
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   .reveals [data-reveal='rise'] {

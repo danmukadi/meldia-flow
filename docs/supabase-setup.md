@@ -14,7 +14,7 @@ Create a new project at supabase.com.
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY` is the anon / publishable key. It's safe in the browser, because Row Level Security decides what each user can touch.
 3. Restart the dev server (`npm run dev`) so it picks up the new values.
 
-`.env.local` is already ignored by git. Never put the **service role** key in it.
+`.env.local` is already ignored by git. The **secret** (service role) key is only for payments (section 6), and never gets a `NEXT_PUBLIC_` name.
 
 ## 3. Create the table
 
@@ -24,7 +24,7 @@ Open **SQL Editor** in Supabase, paste in `supabase/migrations/0001_flow_systems
 
 Run `supabase/migrations/0002_system_limit.sql` too. A free account can keep **1** saved system and a subscribed one **20** (`SYSTEM_LIMITS` in `src/lib/flow/constants.ts`; keep the numbers in the SQL in step). The app checks this and explains it, and this trigger is the backstop, since the browser can talk to the table directly.
 
-Payments aren't built, so "subscribed" is a flag, `subscribed: true` in the user's `app_metadata`. Only the server side of Supabase can set it (a user can't give it to themselves). To try the paid plan on an account, run this in the SQL editor, then sign out and back in so the new flag reaches the session:
+"Subscribed" is a flag, `subscribed: true` in the user's `app_metadata`, set by the Stripe webhook (section 6). Only the server side of Supabase can set it (a user can't give it to themselves). To try the paid plan on an account, run this in the SQL editor, then sign out and back in so the new flag reaches the session:
 
 ```sql
 update auth.users
@@ -32,7 +32,7 @@ set raw_app_meta_data = raw_app_meta_data || '{"subscribed": true}'
 where email = 'the-account@example.com';
 ```
 
-When Stripe arrives, its webhook sets the same flag.
+A flag set this way stays until you remove it: Stripe doesn't know about it.
 
 ## 3c. Feedback
 
@@ -94,3 +94,16 @@ That uses the Site URL, so it points wherever that's set. After the password is 
 
 - Payments. Until then the subscription flag above is set by hand.
 - Choosing which system loads on sign-in: it's always the most recently saved.
+
+## 6. Payments (Stripe)
+
+Subscribe opens Stripe's checkout page (`src/server/checkout.ts`). Paying there makes Stripe call `/api/stripe/webhook`, which sets the account's `subscribed` flag from what Stripe says (`src/lib/stripe/membership.ts`). Members stay members while a payment is being retried, and until the end of the paid period after they cancel.
+
+1. In Stripe, make the $9 monthly and $79 yearly prices, and turn on the customer portal.
+2. Fill in the payment values from `.env.local.example`.
+3. Add a webhook in Stripe at `https://www.meldiaflow.com/api/stripe/webhook` (keep the `www`: Stripe doesn't follow redirects), snapshot payloads, with `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `customer.subscription.updated` and `customer.subscription.deleted`. Its signing secret is `STRIPE_WEBHOOK_SECRET`.
+4. On a laptop, `stripe listen --forward-to localhost:3000/api/stripe/webhook` and use the secret it prints instead.
+
+Test card: `4242 4242 4242 4242`, any future date and CVC. Refunds aren't handled: cancel the subscription as well when you refund someone.
+
+**Before real money:** swap every Stripe value for the live one (and `NEXT_PUBLIC_STRIPE_PORTAL_URL`), clear test memberships, and update the privacy and terms pages, which still say the app doesn't take card payments.

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import type { BillingPlan } from '@/lib/pricing'
 import PlanChoice from './PlanChoice'
 
 // The plan choice as a modal over the app. Escape, a click outside, or "Not now"
@@ -10,7 +11,7 @@ export default function PlanWall({ variant, notice, onSignUp, onSubscribe, onClo
   variant: 'guest' | 'free'
   notice?: string
   onSignUp: () => void
-  onSubscribe: () => void
+  onSubscribe: (plan: BillingPlan) => void
   onClose: () => void
 }) {
   useEffect(() => {
