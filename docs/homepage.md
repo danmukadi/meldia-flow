@@ -1,6 +1,6 @@
 # Homepage
 
-The homepage is `src/app/page.tsx` (`/`), outside the `(website)` layout because it has its own navbar and footer. That layout is waiting for other website pages. The parts are in `src/components/website/`.
+The homepage is `src/app/page.tsx` (`/`), outside the `(website)` layout because it has its own navbar and footer. That layout gives the other website pages (`/privacy`, `/terms`, `/reset-password`) the same look. The parts are in `src/components/website/`.
 
 ## The page, top to bottom (as of 2026-12-11)
 
@@ -21,7 +21,7 @@ Black with a fine grain by default, with a light mode (`HomeTheme.tsx`, the sun 
 ## Before it can go live
 
 - Check it on a real phone.
-- Privacy and terms pages, linked from the footer.
+- Privacy and terms are written for Meldia LLC, operating in Connecticut (`/privacy`, `/terms`), and not reviewed by a lawyer. Still needed: set `NEXT_PUBLIC_CONTACT_EMAIL`, and when payments are built, add auto-renewal, cancelling and refunds to the terms.
 - Check speed: many animated cards, and the grain is one blended layer over the whole page.
 - Look at it in light mode.
 

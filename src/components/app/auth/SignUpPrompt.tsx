@@ -10,6 +10,7 @@ import { GUEST_LIMITS } from '@/lib/flow/constants'
 // A small modal over the app: for v1 there's no sign-up page (docs/funnel.md).
 // Fields are checked as they go and again on submit, with a message under each
 // one that needs fixing; the server's own errors are put in plain words.
+// "Forgot password?" emails a link to /reset-password.
 
 export type SignUpReason = 'save' | 'limit' | 'result' | 'login' | 'runs' | 'subscribe'
 
@@ -30,7 +31,7 @@ const COPY: Record<SignUpReason, { title: string; note: string }> = {
   login: { title: 'Create your free account', note: 'Saving keeps your system safe and lets you come back to it anytime.' },
 }
 
-type Mode = 'sign-up' | 'sign-in'
+type Mode = 'sign-up' | 'sign-in' | 'forgot'
 type Fields = { name: string; email: string; password: string; confirm: string }
 type FieldName = keyof Fields
 type Errors = Partial<Record<FieldName, string>>
@@ -45,6 +46,7 @@ function validate(mode: Mode, f: Fields): Errors {
   if (mode === 'sign-up' && !f.name.trim()) errors.name = 'Tell us what to call you.'
   if (!f.email.trim()) errors.email = 'Enter your email.'
   else if (!EMAIL_PATTERN.test(f.email.trim())) errors.email = 'That doesn’t look like an email address.'
+  if (mode === 'forgot') return errors
   if (!f.password) errors.password = mode === 'sign-up' ? 'Choose a password.' : 'Enter your password.'
   else if (mode === 'sign-up' && f.password.length < MIN_PASSWORD) errors.password = `Use at least ${MIN_PASSWORD} characters.`
   if (mode === 'sign-up') {
@@ -159,7 +161,12 @@ export default function SignUpPrompt({ reason, onClose, onSignedIn }: {
     setBusy(true)
     const email = fields.email.trim().toLowerCase()
     try {
-      if (mode === 'sign-up') {
+      if (mode === 'forgot') {
+        // answers the same whether or not the email has an account
+        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` })
+        if (error) setFormError(friendlyError(error))
+        else setSentTo(email)
+      } else if (mode === 'sign-up') {
         // the name is kept with the account (user_metadata) and shown in the sidebar
         const { data, error } = await supabase.auth.signUp({ email, password: fields.password, options: { data: { name: fields.name.trim() } } })
         if (error) setFormError(friendlyError(error))
@@ -203,12 +210,14 @@ export default function SignUpPrompt({ reason, onClose, onSignedIn }: {
         <div className='flex items-start justify-between gap-4'>
           <div>
             <p id='sign-up-title' className='text-lg font-outfit text-black dark:text-gray-200'>
-              {sentTo ? 'Check your email' : mode === 'sign-up' ? COPY[reason].title : 'Welcome back'}
+              {sentTo ? 'Check your email' : mode === 'sign-up' ? COPY[reason].title : mode === 'forgot' ? 'Reset your password' : 'Welcome back'}
             </p>
             <p className='mt-1 text-sm font-light font-outfit leading-relaxed text-gray-500 dark:text-gray-400'>
-              {sentTo
+              {sentTo && mode === 'forgot'
+                ? `If ${sentTo} has an account, a link to set a new password is on its way. Open it in this browser.`
+                : sentTo
                 ? `We sent a link to ${sentTo}. Open it to confirm your account, then come back and sign in here.`
-                : mode === 'sign-up' ? COPY[reason].note : 'Sign in to keep going and save your system.'}
+                : mode === 'sign-up' ? COPY[reason].note : mode === 'forgot' ? 'Enter your email and we’ll send you a link to set a new one.' : 'Sign in to keep going and save your system.'}
             </p>
           </div>
           <button
@@ -230,7 +239,7 @@ export default function SignUpPrompt({ reason, onClose, onSignedIn }: {
             onClick={() => switchMode('sign-in')}
             className='mt-5 w-full rounded-full bg-black dark:bg-gray-200 dark:text-black py-2 text-sm font-outfit text-white transition-colors hover:bg-gray-800 dark:hover:bg-white cursor-pointer'
           >
-            Go to sign in
+            {mode === 'forgot' ? 'Back to sign in' : 'Go to sign in'}
           </button>
         ) : (
           <form onSubmit={submit} noValidate className='mt-5 flex flex-col gap-4'>
@@ -241,14 +250,23 @@ export default function SignUpPrompt({ reason, onClose, onSignedIn }: {
               />
             )}
             <AuthField
-              id='email' type='email' autoFocus={mode === 'sign-in'} autoComplete='email' placeholder='Email'
+              id='email' type='email' autoFocus={mode !== 'sign-up'} autoComplete='email' placeholder='Email'
               value={fields.email} onChange={set('email')} onBlur={leave('email')} error={shown('email')}
             />
-            <AuthField
+            {mode !== 'forgot' && <AuthField
               id='password' type={passwordType} autoComplete={mode === 'sign-up' ? 'new-password' : 'current-password'} placeholder='Password'
               value={fields.password} onChange={set('password')} onBlur={leave('password')} error={shown('password')}
               hint={mode === 'sign-up' ? `At least ${MIN_PASSWORD} characters` : undefined} trailing={eye}
-            />
+            />}
+            {mode === 'sign-in' && (
+              <button
+                type='button'
+                onClick={() => switchMode('forgot')}
+                className='-mt-2 self-end text-xs font-outfit text-gray-500 dark:text-gray-400 transition-colors hover:text-black dark:hover:text-gray-200 cursor-pointer'
+              >
+                Forgot password?
+              </button>
+            )}
             {mode === 'sign-up' && (
               <AuthField
                 id='confirm' type={passwordType} autoComplete='new-password' placeholder='Confirm password'
@@ -276,14 +294,22 @@ export default function SignUpPrompt({ reason, onClose, onSignedIn }: {
               disabled={busy}
               className='rounded-full bg-black dark:bg-gray-200 dark:text-black py-2 text-sm font-outfit text-white transition-colors hover:bg-gray-800 dark:hover:bg-white cursor-pointer disabled:cursor-wait disabled:opacity-60'
             >
-              {busy ? 'One moment...' : mode === 'sign-up' ? 'Sign up' : 'Sign in'}
+              {busy ? 'One moment...' : mode === 'sign-up' ? 'Sign up' : mode === 'forgot' ? 'Send reset link' : 'Sign in'}
             </button>
+            {mode === 'sign-up' && (
+              <p className='-mt-1 text-center text-xs font-light font-outfit leading-relaxed text-gray-500 dark:text-gray-400'>
+                By signing up you agree to the{' '}
+                <a href='/terms' target='_blank' rel='noopener' className='underline underline-offset-2 hover:text-black dark:hover:text-gray-200'>Terms of Service</a>
+                {' '}and{' '}
+                <a href='/privacy' target='_blank' rel='noopener' className='underline underline-offset-2 hover:text-black dark:hover:text-gray-200'>Privacy Policy</a>.
+              </p>
+            )}
             <button
               type='button'
-              onClick={() => switchMode(mode === 'sign-up' ? 'sign-in' : 'sign-up')}
+              onClick={() => switchMode(mode === 'sign-in' ? 'sign-up' : 'sign-in')}
               className='self-center text-xs font-outfit text-gray-500 dark:text-gray-400 transition-colors hover:text-black dark:hover:text-gray-200 cursor-pointer'
             >
-              {mode === 'sign-up' ? 'Already have an account? Sign in' : 'New here? Sign up'}
+              {mode === 'sign-up' ? 'Already have an account? Sign in' : mode === 'forgot' ? 'Back to sign in' : 'New here? Sign up'}
             </button>
           </form>
         )}

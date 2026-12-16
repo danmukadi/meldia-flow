@@ -1,7 +1,7 @@
 import Link from 'next/link'
 
 // The homepage's footer, between the same margin lines: the logo and a line about the app on the
-// left, links on the right, and who it's by along the bottom.
+// left, links on the right, and along the bottom who it's by, with the privacy policy and terms.
 
 const LINKS = [
   { label: 'How it works', href: '#how' },
@@ -10,9 +10,11 @@ const LINKS = [
   { label: 'Open the app', href: '/app' },
 ]
 
+const LEGAL = 'text-xs font-jetbrains-mono text-gray-400 transition-colors hover:text-black dark:text-gray-500 dark:hover:text-white'
 const LINK = 'text-sm font-outfit text-gray-500 transition-colors hover:text-black dark:text-gray-400 dark:hover:text-white'
 
-export default function HomeFooter() {
+// `from` is '/' on other pages, so the section links lead back to the homepage.
+export default function HomeFooter({ from = '' }: { from?: string }) {
   return (
     <footer className='relative bg-white dark:bg-black'>
       {/* lines down the page at the page margins */}
@@ -30,13 +32,17 @@ export default function HomeFooter() {
         </div>
         <nav aria-label='Footer' className='flex flex-col gap-3'>
           {LINKS.map(link => link.href.startsWith('#')
-            ? <a key={link.href} href={link.href} className={LINK}>{link.label}</a>
+            ? <a key={link.href} href={from + link.href} className={LINK}>{link.label}</a>
             : <Link key={link.href} href={link.href} className={LINK}>{link.label}</Link>)}
         </nav>
       </div>
 
-      <div className='border-t border-gray-200 px-[calc(var(--page-margin)+3rem)] py-6 dark:border-gray-600'>
+      <div className='flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-gray-200 px-[calc(var(--page-margin)+3rem)] py-6 dark:border-gray-600'>
         <p className='text-xs font-jetbrains-mono text-gray-400 dark:text-gray-500'>© 2026 Meldia Flow · Powered by Meldia</p>
+        <nav aria-label='Legal' className='flex flex-wrap gap-x-6 gap-y-2'>
+          <Link href='/privacy' className={LEGAL}>Privacy Policy</Link>
+          <Link href='/terms' className={LEGAL}>Terms of Service</Link>
+        </nav>
       </div>
     </footer>
   )

@@ -55,11 +55,23 @@ Under **Authentication → Providers**, email is on by default.
 
 **Confirm email:** with it on, new users must click the link in their email before they can sign in, and the sign-up prompt tells them so. With it off, signing up signs them straight in, and whatever they were doing (like saving) carries on. Turning it off is handy while testing.
 
+## 5. Forgot password
+
+Under **Authentication → URL Configuration → Redirect URLs**, add `http://localhost:3000/reset-password`, and the same on the live domain. Without it Supabase sends the link to the Site URL instead, and nothing happens there.
+
+Supabase's own email link only works in the browser it was asked from. To let it open anywhere (a phone, say), change the **Reset Password** email template's link to:
+
+```
+{{ .SiteURL }}/reset-password?token_hash={{ .TokenHash }}&type=recovery
+```
+
+That uses the Site URL, so it points wherever that's set.
+
 ## How it works in the app
 
 - **Guests** build a capped system (`GUEST_LIMITS`) that lives in the tab only, so a finance board is never left on a shared computer. They can run it for free. Signing up moves the board into the account. See [funnel.md](funnel.md).
 - **No sign-up or login page, on purpose.** For v1 the goal is observations and feedback, so there's the least friction possible: a small sign up / sign in modal over the app, which opens when a guest runs out of free runs or tries to save. A real sign-up page can come later.
-- **The sign-up modal checks as they go:** a name, a valid email, a password of at least 8 characters (the form is stricter than Supabase's own minimum of 6) and a matching confirmation, with a message under each field that needs fixing, and a show / hide eye on the password fields. Supabase's errors are put in plain words (an email that already has an account offers "Sign in instead", wrong credentials, too many tries, no connection). When email confirmation is on, a "Check your email" step follows sign-up. There's no "forgot password" yet: it needs a page to set the new password.
+- **The sign-up modal checks as they go:** a name, a valid email, a password of at least 8 characters (the form is stricter than Supabase's own minimum of 6) and a matching confirmation, with a message under each field that needs fixing, and a show / hide eye on the password fields. Supabase's errors are put in plain words (an email that already has an account offers "Sign in instead", wrong credentials, too many tries, no connection). When email confirmation is on, a "Check your email" step follows sign-up. "Forgot password?" on sign in emails a link to `/reset-password`.
 - **Log in and log out:** a round icon across from the logo at the top of the Home tab. A guest sees "log in" (it opens the modal on signing in) and a signed-in user sees "log out" (the exit icon). Logging out clears the account's saved systems from the sidebar and forgets the open system's saved id, but the board stays in the browser, as a guest's does. It's hidden until we know whether someone is signed in, and when accounts aren't set up.
 - **While testing:** in development only, the guest limit is off and a system can be run without an income or an expense (`RELAXED_RUN_RULES` in `src/lib/flow/constants.ts`). Production always uses the real rules.
 - **Signed-in users' systems save themselves** a moment after each change (`useBoardStorage`), and load when they sign in. The Save System button saves right now.

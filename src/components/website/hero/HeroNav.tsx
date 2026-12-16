@@ -16,7 +16,9 @@ const LINKS = [
   { label: 'Pricing', href: '#pricing' },
 ]
 
-export default function HeroNav() {
+// `from` is '/' on other pages, so the section links lead back to the homepage.
+export default function HeroNav({ from = '' }: { from?: string }) {
+  const links = LINKS.map(link => ({ ...link, href: from + link.href }))
   return (
     <nav className='absolute inset-x-0 top-0 z-20 flex h-[4.5rem] justify-center'>
       {/* The margin plus 3rem in from each side (the page margin plus 3rem of padding) of the window, so the logo lines up with its left edge and the button with its right */}
@@ -28,7 +30,7 @@ export default function HeroNav() {
 
       <div className='flex items-center gap-5 whitespace-nowrap'>
         <div className='flex items-center gap-5 max-[1201px]:hidden'>
-          {LINKS.map(link => (
+          {links.map(link => (
             <a key={link.href} href={link.href} className='text-sm font-outfit text-gray-500 transition-colors hover:text-black dark:text-gray-400 dark:hover:text-white'>
               {link.label}
             </a>
@@ -40,7 +42,7 @@ export default function HeroNav() {
         <Link href='/app' className='max-[426px]:hidden rounded-full bg-black px-5 py-2 text-sm font-outfit text-white transition-colors hover:bg-gray-800 dark:bg-gray-200 dark:text-black dark:hover:bg-white'>
           Open the app
         </Link>
-        <NavMenu links={LINKS} />
+        <NavMenu links={links} />
       </div>
       </div>
     </nav>
