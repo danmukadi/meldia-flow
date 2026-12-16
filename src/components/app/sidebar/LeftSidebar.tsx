@@ -124,20 +124,28 @@ export default function LeftSidebar({ isSidebarExpanded, setIsSidebarExpanded, i
             : <ResultsPanel key={resultsIntroId} analysis={analysis} isGuest={accountsOn && !isSignedIn} feedbackOn={accountsOn} onSignUp={onSignUp} onOpenSolution={onOpenSolution} introPending={introPending} setIntroPending={setIntroPending} />
           ) : <>
           <div>
-             {/* The logo, with log out (or log in, for a guest) across from it */}
+             {/* The logo, with log out (or, for a guest, a "Sign in" button) across from it */}
              <div className='mb-6 flex items-center justify-between'>
                <img src='/logo/meldia-flow-logo.svg' alt='Meldia Flow' className='h-10 w-auto' />
-               {accountsOn && (
+               {accountsOn && (isSignedIn ? (
                  <button
                    type='button'
-                   title={isSignedIn ? 'Log out' : 'Log in'}
-                   aria-label={isSignedIn ? 'Log out' : 'Log in'}
-                   onClick={isSignedIn ? onSignOut : onSignIn}
+                   title='Log out'
+                   aria-label='Log out'
+                   onClick={onSignOut}
                    className='flex h-9 w-9 items-center justify-center rounded-full border border-dashed border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-500 dark:text-gray-400 transition-colors hover:border-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-black dark:hover:text-gray-200 cursor-pointer'
                  >
                    <i className='bx bxs-door-open text-lg'></i>
                  </button>
-               )}
+               ) : (
+                 <button
+                   type='button'
+                   onClick={onSignIn}
+                   className='rounded-full bg-black dark:bg-gray-200 px-4 py-2 text-sm font-outfit text-white dark:text-black transition-colors hover:bg-gray-800 dark:hover:bg-white cursor-pointer'
+                 >
+                   Sign in
+                 </button>
+               ))}
              </div>
              <p className='text-sm font-light font-outfit'>
                {isSignedIn ? (userName ? `Welcome back, ${userName.split(' ')[0]}!` : 'Welcome back!') : 'Welcome!'}
