@@ -12,6 +12,9 @@ const LINK =
 // through to the in-app Feedback link, the same way Settings does.
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
+// Where refund requests go (named in the terms). The general contact address, if there is one, is separate.
+export const REFUND_EMAIL = 'danmukadi@proton.me'
+
 export function contactAddress(): string | null {
   const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() ?? ''
   return EMAIL.test(email) ? email : null

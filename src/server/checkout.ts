@@ -38,11 +38,18 @@ export async function startCheckout(plan: unknown, from: unknown): Promise<Resul
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
       line_items: [{ price, quantity: 1 }],
-      ...(customer ? { customer } : { customer_email: user.email }),
+      // Stripe Tax works out the tax from the address given at checkout. It only collects where a registration
+      // is active in the Stripe Dashboard (Tax -> Locations); with none it adds nothing, and says nothing.
+      automatic_tax: { enabled: true },
+      ...(customer
+        ? { customer, customer_update: { address: 'auto' as const }, billing_address_collection: 'required' as const }
+        : { customer_email: user.email }),
       client_reference_id: user.id,
       subscription_data: { metadata: { user_id: user.id } },
       success_url: `${origin}/app/settings?checkout=success`,
       cancel_url: `${origin}${from === 'settings' ? '/app/settings' : '/app'}`,
+      // said again, beside the Pay button: it renews by itself, how to stop it, and the refund window
+      custom_text: { submit: { message: `Renews automatically every ${plan === 'yearly' ? 'year' : 'month'} until you cancel in Settings. Refund within 7 days of a payment if you ask.` } },
       integration_identifier: 'meldia_flow_checkout_qhzkwmpt',
     })
     return session.url ? { ok: true, url: session.url } : { ok: false, error: 'Couldn’t open checkout. Try again in a moment.' }

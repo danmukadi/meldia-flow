@@ -108,8 +108,9 @@ export default function PrivacyPage() {
           such as your IP address, your browser and the time. These logs are used to keep the service running and secure.
         </p>
         <p>
-          The app does not take card payments today. When checkout is available, Stripe will process the card, and we
-          will not store your full card number. We don’t send the numbers on your board to an AI service. If that ever
+          Stripe takes and processes card payments for memberships. Your card details go to Stripe, not to us, and we
+          never see or store your full card number. We keep Stripe’s customer number for your account, and whether
+          your membership is active. We don’t send the numbers on your board to an AI service. If that ever
           changes, we’ll ask you first and update this page.
         </p>
         <p>

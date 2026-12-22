@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { ContactAsk, contactAddress, LegalArticle, LegalLink, LegalSection } from '@/components/website/LegalCopy'
+import { ContactAsk, contactAddress, LegalArticle, LegalLink, LegalSection, REFUND_EMAIL } from '@/components/website/LegalCopy'
 
 export const metadata: Metadata = {
   title: 'Terms of Service',
@@ -36,7 +36,7 @@ export default function TermsPage() {
         </p>
         <p>
           The app is built for a laptop or desktop: a window at least 1280 pixels wide, with a mouse or trackpad. A
-          phone or a tablet shows a short note instead of the board. The website works on a smaller screen.
+          phone or a tablet shows a short note instead of the board, with a way to email yourself a link to open on a computer. The website works on a smaller screen.
         </p>
       </LegalSection>
 
@@ -66,19 +66,34 @@ export default function TermsPage() {
 
       <LegalSection title='Membership'>
         <p>
-          A membership is $9 a month or $79 a year, in US dollars, which is what the site shows. A member gets unlimited
-          runs and can keep up to 20 saved systems.
+          A membership is $9 a month or $79 a year, in US dollars. The price that applies is shown at checkout before
+          you pay. A member gets unlimited runs and can keep up to 20 saved systems.
         </p>
         <p>
           Visiting the site, using a guest session, and holding a free account are free. We charge only when you start
-          a paid plan. When checkout is available, the card payment is handled by Stripe, and we don’t store your full
-          card number. Until checkout is available, a membership is not something you can buy inside the app. The
-          buttons on the site take you in to try it free.
+          a paid plan.
         </p>
         <p>
-          Prices can change. We’ll show the price that applies before you start a paid plan, and a later change does
-          not rewrite a charge you’ve already paid. Once checkout exists, a failed payment can end the membership.
-          You can stop using Meldia Flow at any time.
+          <strong className='font-normal text-black dark:text-gray-200'>Billing and renewal.</strong> You pay when you
+          subscribe and again at the start of every month or year, by card. Stripe handles the payment, and we don’t
+          store your full card number. A membership renews on its own, at the price that applied when you subscribed,
+          until you cancel. If a tax applies, it is shown at checkout before you pay.
+        </p>
+        <p>
+          <strong className='font-normal text-black dark:text-gray-200'>Cancelling.</strong> You can cancel at any
+          time in Settings, with Manage subscription. Cancelling stops the next charge. You keep your membership until
+          the end of the period you’ve already paid for.
+        </p>
+        <p>
+          <strong className='font-normal text-black dark:text-gray-200'>Refunds.</strong> If you ask within 7 days of
+          a payment, we’ll refund that payment in full, and the membership ends when we do. After 7 days a payment
+          isn’t refunded, and you keep your membership until the end of the period you paid for. To ask, email{' '}
+          <LegalLink href={`mailto:${REFUND_EMAIL}`}>{REFUND_EMAIL}</LegalLink> from the address on your account.
+        </p>
+        <p>
+          <strong className='font-normal text-black dark:text-gray-200'>Prices and failed payments.</strong> Prices can
+          change. A change doesn’t rewrite a charge you’ve already paid, and we’ll show the price that applies before
+          you start a paid plan. If a payment keeps failing, the membership ends. You can stop using Meldia Flow at any time.
         </p>
       </LegalSection>
 
