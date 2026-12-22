@@ -54,7 +54,7 @@ export async function emailMeTheLink(email: unknown, website: unknown): Promise<
   }
 
   const admin = getAdminSupabase()
-  const apiKey = process.env.RESEND_API_KEY
+  const apiKey = process.env.MELDIA_RESEND_KEY
   if (!admin || !apiKey) return { ok: false, error: 'Email isn’t set up yet. Please try again later.' }
   const busy = { ok: false as const, error: 'We’re sending a lot of these right now. Please try again in a little while.' }
 

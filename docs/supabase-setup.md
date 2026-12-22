@@ -113,7 +113,7 @@ Test card: `4242 4242 4242 4242`, any future date and CVC. Refunds aren't handle
 On a phone or tablet the app shows "Open Meldia Flow on a laptop or desktop" with a box for an email address. Entering one sends a fixed email with a link to the app (`src/server/desktopLink.ts`), to open later on a computer.
 
 1. Run `supabase/migrations/0005_link_requests.sql`. It keeps scrambled copies of the address and the visitor, only to apply the limits, and clears them after a day.
-2. In Resend, make an API key with **Sending access** for your sending domain and set `RESEND_API_KEY` (`.env.local` and Vercel, server only).
+2. In Resend, make an API key with **Sending access** for your sending domain and set `MELDIA_RESEND_KEY` (`.env.local` and Vercel, server only).
 3. Limits (top of the file): 2 per address and 6 per visitor an hour, 40 an hour and 150 a day in total. The total protects the Resend allowance that sign-up confirmation and password-reset emails share. If your Resend plan sends fewer than 150 a day, lower `allPerDay`.
 
 Not built: a CAPTCHA. The hidden field and the limits are the only defences. If it's abused, add Cloudflare Turnstile.
