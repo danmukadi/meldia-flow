@@ -106,7 +106,7 @@ Subscribe opens Stripe's checkout page (`src/server/checkout.ts`). Paying there 
 
 Test card: `4242 4242 4242 4242`, any future date and CVC. Refunds aren't handled: cancel the subscription as well when you refund someone.
 
-**Before real money:** swap every Stripe value for the live one (and `NEXT_PUBLIC_STRIPE_PORTAL_URL`), clear test memberships, and update the privacy and terms pages, which still say the app doesn't take card payments.
+**Before real money:** on Vercel's Production add the live values: `STRIPE_LIVE_SECRET` (it wins over `STRIPE_SECRET_KEY` when both exist; keep it out of `.env.local`), the live prices, the live webhook's `STRIPE_WEBHOOK_SECRET` and `NEXT_PUBLIC_STRIPE_PORTAL_URL`, clear test memberships, and update the privacy and terms pages, which still say the app doesn't take card payments.
 
 ## 7. "Email me the link" (phones and tablets)
 
