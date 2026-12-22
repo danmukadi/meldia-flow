@@ -100,7 +100,8 @@ export default function PrivacyPage() {
 
       <LegalSection title='Who else handles data'>
         <p>
-          Supabase hosts accounts, saved systems, run counts, and feedback, and processes that data for us.
+          Supabase hosts accounts, saved systems, run counts, and feedback, and processes that data for us. Resend sends
+          our emails: account confirmations, password resets, and links you ask us to send.
         </p>
         <p>
           Like most websites, the service that hosts Meldia Flow, and Supabase, record technical details of each request,
@@ -118,6 +119,10 @@ export default function PrivacyPage() {
 
       <LegalSection title='How long we keep it'>
         <p>A guest’s board lasts until the tab closes.</p>
+        <p>
+          If you ask us to email you a link to open on a computer, we use the address once, to send it. We keep a
+          scrambled copy of it, and of your connection, for a day to stop misuse, and nothing you could read back.
+        </p>
         <p>
           Saved systems and the account stay until you delete them or ask us to delete the account. In Settings you can
           download every saved system as a plain-text file, and you can delete all of them. Deleting the systems leaves

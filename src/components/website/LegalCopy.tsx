@@ -3,7 +3,7 @@ import { Children, cloneElement, isValidElement } from 'react'
 
 // Shared layout for /privacy and /terms. The date is the day the text was written
 // against the app as it works now.
-export const LEGAL_UPDATED = 'December 11, 2026'
+export const LEGAL_UPDATED = 'December 22, 2026'
 
 const LINK =
   'font-normal text-black underline decoration-gray-300 underline-offset-4 transition-colors hover:decoration-black dark:text-gray-100 dark:decoration-gray-600 dark:hover:decoration-gray-200'

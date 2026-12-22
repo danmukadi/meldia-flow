@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import EmailLinkForm from './EmailLinkForm'
 
 // The app is for laptops and desktops: the grid needs the room, and a mouse or trackpad. Anything narrower than
 // 1280px (the narrowest most laptops are), or touch-only (phones and tablets, a tablet held sideways too), sees a short message instead.
@@ -14,7 +15,8 @@ export default function DesktopOnly({ children }: { children: React.ReactNode })
         <p className='mt-4 max-w-sm text-sm font-light font-jetbrains-mono leading-relaxed text-gray-500 dark:text-gray-400'>
           Your board needs a bigger screen and a mouse or trackpad. On a laptop already? Make the window wider.
         </p>
-        <Link href='/' className='mt-8 rounded-full border border-gray-300 px-6 py-3 text-base font-outfit text-gray-700 dark:border-gray-600 dark:text-gray-300'>
+        <EmailLinkForm />
+        <Link href='/' className='mt-10 rounded-full border border-gray-300 px-6 py-3 text-base font-outfit text-gray-700 dark:border-gray-600 dark:text-gray-300'>
           Back to the homepage
         </Link>
       </div>
