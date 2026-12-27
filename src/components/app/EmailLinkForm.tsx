@@ -1,8 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { HEARD_FROM, HEARD_FROM_QUESTION } from '@/lib/heardFrom'
 import { emailMeTheLink } from '@/server/desktopLink'
+import HeardFrom from './HeardFrom'
 
 // On the phone and tablet screen (DesktopOnly.tsx): type an email and get a link to open on a computer.
 // The hidden "website" field is for bots; people never see it (see src/server/desktopLink.ts).
@@ -43,12 +43,12 @@ export default function EmailLinkForm() {
 
   return (
     <form onSubmit={submit} noValidate className='mt-10 w-full max-w-sm text-left'>
-      <label htmlFor='email-link' className='block'>
+      <label htmlFor='email-link' className='block text-xs font-jetbrains-mono font-extralight text-[#2A2205]/75'>
         Your email
       </label>
       {/* for bots: off-screen, skipped by the keyboard and screen readers */}
       <input type='text' name='website' tabIndex={-1} autoComplete='off' aria-hidden='true' className='absolute -left-[9999px] h-0 w-0 opacity-0' />
-      <div className='mt-2 flex flex-col gap-2'>
+      <div className='mt-1.5 flex flex-col gap-7'>
         <input
           id='email-link'
           type='email'
@@ -62,25 +62,13 @@ export default function EmailLinkForm() {
           onChange={(e) => { setEmail(e.target.value); if (state.error) setState({ step: 'idle' }) }}
           aria-invalid={!!state.error}
           aria-describedby={state.error ? 'email-link-error' : undefined}
-          className='w-full rounded-none border border-[#2A2205]/40 bg-white px-4 py-3.5 text-base outline-none placeholder:text-[#2A2205]/50 focus:border-[#2A2205] focus:ring-1 focus:ring-[#2A2205] aria-invalid:border-[#A32A12]'
+          className='w-full rounded-none border-b border-[#2A2205]/30 bg-transparent pb-2 font-outfit text-lg text-[#2A2205] outline-none transition-colors placeholder:text-[#2A2205]/40 focus:border-[#2A2205] aria-invalid:border-[#A32A12]'
         />
-        <label htmlFor='email-link-heard' className='mt-3'>{HEARD_FROM_QUESTION}</label>
-        <div className='relative'>
-          <select
-            id='email-link-heard'
-            value={heardFrom}
-            onChange={(e) => setHeardFrom(e.target.value)}
-            className='w-full cursor-pointer appearance-none rounded-none border border-[#2A2205]/40 bg-white py-3.5 pl-4 pr-10 text-base text-[#2A2205] outline-none focus:border-[#2A2205] focus:ring-1 focus:ring-[#2A2205]'
-          >
-            <option value=''>Pick one</option>
-            {HEARD_FROM.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
-          </select>
-          <i aria-hidden className='bx bx-chevron-down pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xl'></i>
-        </div>
+        <HeardFrom look='gold' value={heardFrom} onChange={setHeardFrom} />
         <button
           type='submit'
           disabled={state.step === 'sending'}
-          className='mt-3 cursor-pointer border border-[#2A2205] bg-[#2A2205] px-6 py-3.5 text-base text-white transition-[transform,opacity] duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2A2205] disabled:cursor-wait disabled:opacity-60'
+          className='cursor-pointer rounded-full bg-[#2A2205] px-6 py-3 font-outfit text-base text-white transition-[transform,opacity] duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2A2205] disabled:cursor-wait disabled:opacity-60'
         >
           {state.step === 'sending' ? 'Sending…' : 'Email me the link'}
         </button>

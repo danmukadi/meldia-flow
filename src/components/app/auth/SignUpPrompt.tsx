@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import type { AuthError } from '@supabase/supabase-js'
 import { getBrowserSupabase } from '@/lib/supabase/client'
 import { sourceFromCookie } from '@/lib/linkSource'
-import { HEARD_FROM, HEARD_FROM_QUESTION } from '@/lib/heardFrom'
+import HeardFrom from '../HeardFrom'
 import { GUEST_LIMITS } from '@/lib/flow/constants'
 
 // Asks a guest to sign up (or sign in): when they try to save, hit the most a
@@ -286,20 +286,7 @@ export default function SignUpPrompt({ reason, onClose, onSignedIn }: {
               />
             )}
 
-            {mode === 'sign-up' && (
-              <div className='relative'>
-                <select
-                  aria-label={HEARD_FROM_QUESTION}
-                  value={heardFrom}
-                  onChange={(e) => setHeardFrom(e.target.value)}
-                  className={`w-full cursor-pointer appearance-none border-b border-gray-200 bg-transparent pb-1.5 pr-8 text-sm font-outfit outline-none transition-colors focus:border-black dark:border-gray-800 dark:bg-gray-900 dark:focus:border-gray-200 ${heardFrom ? 'text-black dark:text-gray-200' : 'text-gray-400 dark:text-gray-500'}`}
-                >
-                  <option value=''>{HEARD_FROM_QUESTION}</option>
-                  {HEARD_FROM.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
-                </select>
-                <i aria-hidden className='bx bx-chevron-down pointer-events-none absolute right-0.5 top-0.5 text-lg text-gray-400 dark:text-gray-500'></i>
-              </div>
-            )}
+            {mode === 'sign-up' && <HeardFrom look='app' value={heardFrom} onChange={setHeardFrom} />}
 
             {formError && (
               <p role='alert' className='rounded-lg bg-red-50 dark:bg-red-500/20 px-3 py-2 text-xs font-outfit leading-relaxed text-red-600'>

@@ -150,9 +150,9 @@ group by 1;
 
 Programs that make link previews are sent on but not counted, so the numbers are people, roughly. The cookie (`flow_src`, 30 days, just the word "tiktok") also tags sign-ups with where they came from. The privacy page says so.
 
-### "How did you hear about us?"
+### "How did you find us?"
 
-An optional question (`src/lib/heardFrom.ts` has the answers) at sign-up and on the phone screen that emails the link.
+An optional question (answers in `src/lib/heardFrom.ts`, buttons in `src/components/app/HeardFrom.tsx`) at sign-up and on the phone screen that emails the link.
 
 1. Sign-up answers are saved with the account, with nothing to set up.
 2. Phone answers are a daily count. Run `supabase/migrations/0007_heard_from.sql` first; until then the email still goes out, but the answer isn't counted.
