@@ -28,11 +28,11 @@ export default function EmailLinkForm() {
   if (state.step === 'sent') {
     return (
       <div className='mt-10 w-full max-w-sm' role='status'>
-        <p className='text-lg font-outfit text-black dark:text-gray-200'>Link sent.</p>
-        <p className='mt-1 text-sm font-light font-outfit leading-relaxed text-gray-500 dark:text-gray-400'>
-          Check the inbox for {state.to}, and your spam folder. Open it on your laptop or desktop.
+        <p className='font-sans text-xl font-medium'>Link sent.</p>
+        <p className='mt-2 break-words font-sans text-base leading-relaxed text-[#2A2205]/75'>
+          Check the inbox for {state.to}, and your spam folder. Open it on your computer.
         </p>
-        <button type='button' onClick={() => setState({ step: 'idle' })} className='mt-3 text-sm font-light font-outfit text-gray-500 underline underline-offset-4 transition-colors hover:text-black dark:text-gray-400 dark:hover:text-gray-200 cursor-pointer'>
+        <button type='button' onClick={() => setState({ step: 'idle' })} className='mt-3 cursor-pointer py-2 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2A2205]'>
           Use a different email
         </button>
       </div>
@@ -41,12 +41,12 @@ export default function EmailLinkForm() {
 
   return (
     <form onSubmit={submit} noValidate className='mt-10 w-full max-w-sm text-left'>
-      <label htmlFor='email-link' className='block text-center text-sm font-outfit text-gray-700 dark:text-gray-300'>
-        Not at your computer? We’ll email you the link.
+      <label htmlFor='email-link' className='block'>
+        Your email
       </label>
       {/* for bots: off-screen, skipped by the keyboard and screen readers */}
       <input type='text' name='website' tabIndex={-1} autoComplete='off' aria-hidden='true' className='absolute -left-[9999px] h-0 w-0 opacity-0' />
-      <div className='mt-3 flex flex-col gap-3'>
+      <div className='mt-2 flex flex-col gap-2'>
         <input
           id='email-link'
           type='email'
@@ -60,17 +60,17 @@ export default function EmailLinkForm() {
           onChange={(e) => { setEmail(e.target.value); if (state.error) setState({ step: 'idle' }) }}
           aria-invalid={!!state.error}
           aria-describedby={state.error ? 'email-link-error' : undefined}
-          className='w-full rounded-full border border-gray-300 bg-white px-5 py-3 text-base font-outfit text-black outline-none transition-colors placeholder:text-gray-400 focus:border-black dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:placeholder:text-gray-600 dark:focus:border-gray-200'
+          className='w-full rounded-none border border-[#2A2205]/40 bg-white px-4 py-3.5 text-base outline-none placeholder:text-[#2A2205]/50 focus:border-[#2A2205] focus:ring-1 focus:ring-[#2A2205] aria-invalid:border-[#A32A12]'
         />
         <button
           type='submit'
           disabled={state.step === 'sending'}
-          className='rounded-full bg-mygold px-6 py-3 text-base font-outfit font-medium text-black transition-[transform,opacity] duration-150 active:scale-[0.97] disabled:cursor-wait disabled:opacity-60 cursor-pointer'
+          className='cursor-pointer border border-[#2A2205] bg-[#2A2205] px-6 py-3.5 text-base text-white transition-[transform,opacity] duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2A2205] disabled:cursor-wait disabled:opacity-60'
         >
           {state.step === 'sending' ? 'Sending…' : 'Email me the link'}
         </button>
       </div>
-      {state.error && <p id='email-link-error' role='alert' className='mt-3 text-center text-sm font-outfit text-red-500'>{state.error}</p>}
+      {state.error && <p id='email-link-error' role='alert' className='mt-3 font-sans text-sm text-[#A32A12]'>{state.error}</p>}
     </form>
   )
 }
