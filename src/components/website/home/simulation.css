@@ -1,0 +1,4 @@
+/* Money moving along the lines. It moves on by 68, which suits dots 34 or 68 apart: no jump when it loops. */
+.sim-money { animation: sim-money 1.8s linear infinite; }
+@keyframes sim-money { to { stroke-dashoffset: -68; } }
+@media (prefers-reduced-motion: reduce) { .sim-money { animation: none; } }

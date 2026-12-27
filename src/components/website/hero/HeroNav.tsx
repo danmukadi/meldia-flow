@@ -12,7 +12,7 @@ const LINKS = [
   { label: 'Benefits', href: '#benefits' },
   { label: 'How it works', href: '#how' },
   { label: 'Features', href: '#features' },
-  { label: 'Proof', href: '#proof' },
+  { label: 'Examples', href: '#cases' },
   { label: 'Pricing', href: '#pricing' },
 ]
 

@@ -1,97 +1,69 @@
-import HomeTheme from '@/components/website/HomeTheme'
-import ScrollReveal from '@/components/website/ScrollReveal'
-import StickyNav from '@/components/website/StickyNav'
-import HeroBoard from '@/components/website/hero/HeroBoard'
-import HeroNav from '@/components/website/hero/HeroNav'
-import HeroText from '@/components/website/hero/HeroText'
-import CallToActionSection from '@/components/website/sections/CallToActionSection'
-import HomeFooter from '@/components/website/sections/HomeFooter'
-import BenefitsSection from '@/components/website/sections/BenefitsSection'
-import FeaturesSection from '@/components/website/sections/FeaturesSection'
-import HowItWorksSection from '@/components/website/sections/HowItWorksSection'
-import ProofSection from '@/components/website/sections/ProofSection'
-import SubscriptionsSection from '@/components/website/sections/SubscriptionsSection'
-import WhatIsSection from '@/components/website/sections/WhatIsSection'
+import Link from 'next/link'
+import Cases from '@/components/website/home/Cases'
+import Banner from '@/components/website/home/Banner'
+import Benefits from '@/components/website/home/Benefits'
+import DotPlane from '@/components/website/home/DotPlane'
+import Features from '@/components/website/home/Features'
+import Footer from '@/components/website/home/Footer'
+import LastCall from '@/components/website/home/LastCall'
+import Pricing from '@/components/website/home/Pricing'
+import Simulation from '@/components/website/home/Simulation'
+import TopBar from '@/components/website/home/TopBar'
+import WhatIs from '@/components/website/home/WhatIs'
 
-// The homepage. It sits outside the (website) layout because it has its own navbar and footer.
+// The homepage. It sits outside the (website) layout because it has its own navbar and footer. Its parts are in
+// src/components/website/home.
 //
-// Top to bottom: the hero (navbar, words, and a system made of the app's cards), "What is Meldia Flow",
-// Benefits, How it works, Features, Proof, Subscriptions, a last call to action and the footer. Two lines run
-// down the page at the margins (--page-margin in globals.css). Notes: docs/homepage.md.
+// Top to bottom: the banner, the top bar and the hero, what Meldia Flow is, How it works, Benefits, Features, example
+// cases, Pricing, a last call to action and the footer. Square corners everywhere, except on the app's own cards.
 
-// A fine grain over the page (a small noise picture, tiled).
-const NOISE = `url("data:image/svg+xml,${encodeURIComponent(
-  "<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>",
-)}")`
+// the panel's corners are cut off at an angle
+const CUT = '1.5rem'
+const corners = `polygon(${CUT} 0, calc(100% - ${CUT}) 0, 100% ${CUT}, 100% calc(100% - ${CUT}), calc(100% - ${CUT}) 100%, ${CUT} 100%, 0 calc(100% - ${CUT}), 0 ${CUT})`
+
+// The words rise into place one after another as soon as the page is there; the plane arrives in the space between them.
+const ARRIVE = 'transition-[opacity,translate] duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] starting:translate-y-3 starting:opacity-0 motion-reduce:transition-none'
+const BUTTON = 'pointer-events-auto border px-2.5 py-3.5 sm:px-6 sm:py-3.5 transition-[transform,border-color] duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2A2205]'
 
 export default function HomePage() {
   return (
-    <HomeTheme>
-      {/* the navbar that hangs at the top once you scroll */}
-      <StickyNav />
-
-      {/* brings the sections in as they're scrolled to */}
-      <ScrollReveal>
-      {/* one box around the whole page, so the grain covers all of it */}
-      <div className='relative'>
-      {/* overflow-x-clip, not -hidden: hidden would make the hero its own scrolling box */}
-      <div className='relative isolate overflow-x-clip bg-white dark:bg-black'>
-        {/* light mode: faint gray dots from the navbar's line down (none in the navbar), fading out toward the bottom */}
-        <div
-          className='pointer-events-none absolute inset-x-0 bottom-0 top-[4.5rem] -z-10 dark:hidden'
-          style={{
-            backgroundImage: 'radial-gradient(rgba(107, 114, 128, 0.22) 1px, transparent 1.2px)',
-            backgroundSize: '26px 26px',
-            maskImage: 'linear-gradient(to bottom, black 0%, transparent 100%)',
-            WebkitMaskImage: 'linear-gradient(to bottom, black 0%, transparent 100%)',
-          }}
-          aria-hidden='true'
-        />
-        <HeroNav />
-        {/* the line that closes off the navbar, end to end */}
-        <div className='load-line-x absolute inset-x-0 top-[4.5rem] h-px bg-gray-200 dark:bg-gray-600' />
-        {/* the lines down the page at the page margins, end to end */}
-        <div className='load-line-y absolute inset-y-0 left-(--page-margin) w-px bg-gray-200 dark:bg-gray-600' />
-        <div className='load-line-y absolute inset-y-0 right-(--page-margin) w-px bg-gray-200 dark:bg-gray-600' />
-
-        {/* the words, centred under the navbar, with the system of cards under the buttons */}
-        <div className='px-10 pb-16 pt-[9rem] max-[651px]:px-[calc(var(--page-margin)+1.5rem)]'>
-          <div className='mx-auto w-[44rem] min-w-[26rem] max-w-[calc(100%-22rem)] max-[651px]:w-full max-[651px]:min-w-0 max-[651px]:max-w-full'>
-            <HeroText center media={<HeroBoard />} />
+    <>
+    {/* a link to a section stops short of the top, where the bar is (! as globals.css sets its own) */}
+    <main className='min-h-svh bg-white [&_section]:scroll-mt-14!'>
+      {/* the banner, the bar and the panel fill the first screen together */}
+      <div className='flex h-svh min-h-[34rem] flex-col'>
+      <Banner />
+      <section className='flex min-h-0 flex-1 flex-col px-4 pb-4 sm:px-8 sm:pb-8'>
+        <TopBar />
+        <div data-hero className='relative min-h-0 flex-1 bg-[#FDF1C9]' style={{ clipPath: corners }}>
+          <DotPlane className='h-full w-full' />
+          {/* the title above the plane, the rest below it; the pointer passes through to the plane, except on the button */}
+          <div className='pointer-events-none absolute inset-0 flex flex-col items-center px-4 pb-[clamp(1.25rem,4svh,2.5rem)] sm:px-6 pt-[clamp(1.25rem,4svh,2.75rem)] sm:pb-[clamp(4rem,12svh,7rem)] text-center text-[#2A2205]'>
+            <p className={`${ARRIVE} mb-2.5 font-geist-mono text-xs leading-4 text-[#2A2205]/70`}>Powered by Meldia</p>
+            <h1 data-above className={`${ARRIVE} font-sans text-[clamp(1.875rem,4.2vw,3.75rem)] font-medium leading-[1.05] tracking-[-0.03em]`}>
+              <span className='block'>Map your money.</span>{' '}
+              <span className='block'>See why it runs out.</span>
+            </h1>
+            <p data-below className={`${ARRIVE} delay-150 mt-auto max-w-[34rem] text-pretty font-sans text-sm leading-relaxed text-[#2A2205]/75 sm:text-base lg:text-lg`}>Turn “I just put money here” into a clear flowchart of your cash flow, and find the leaks you didn’t know you had.</p>
+            <div className={`${ARRIVE} delay-300 mt-4 flex flex-wrap justify-center gap-2 font-geist-mono text-xs sm:mt-6 sm:gap-3 sm:text-sm`}>
+              <Link href='/app' className={`${BUTTON} border-[#2A2205] bg-[#2A2205] text-white`}>Map your flow, free</Link>
+              <a href='#how' className={`${BUTTON} border-[#2A2205]/40 hover:border-[#2A2205]`}>See how it works</a>
+            </div>
           </div>
         </div>
-
-        {/* the line at the base of the hero, end to end */}
-        <div className='load-line-x absolute inset-x-0 bottom-0 h-px bg-gray-200 dark:bg-gray-600' />
+      </section>
       </div>
 
-      {/* right under the hero: what Meldia Flow is */}
-      <WhatIsSection />
+      <WhatIs />
 
-      {/* and under that: the benefits */}
-      <BenefitsSection />
-
-      {/* then how it works */}
-      <HowItWorksSection />
-
-      {/* then the features */}
-      <FeaturesSection />
-
-      {/* then the proof */}
-      <ProofSection />
-
-      {/* then the subscriptions */}
-      <SubscriptionsSection />
-
-      {/* and one last call to action */}
-      <CallToActionSection />
-
-      <HomeFooter />
-
-      {/* the grain, over the whole page (dark mode) */}
-      <div className='pointer-events-none absolute inset-0 z-[5000] hidden opacity-[0.16] mix-blend-screen dark:block' style={{ backgroundImage: NOISE, backgroundSize: '220px 220px' }} aria-hidden='true' />
-      </div>
-      </ScrollReveal>
-    </HomeTheme>
+      <Simulation />
+      <Benefits />
+      <Features />
+      <Cases />
+      <Pricing />
+      <LastCall />
+    </main>
+    <Footer />
+    </>
   )
 }
