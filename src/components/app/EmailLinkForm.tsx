@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { HEARD_FROM, HEARD_FROM_QUESTION } from '@/lib/heardFrom'
 import { emailMeTheLink } from '@/server/desktopLink'
 
 // On the phone and tablet screen (DesktopOnly.tsx): type an email and get a link to open on a computer.
@@ -10,6 +11,7 @@ type State = { step: 'idle' | 'sending' | 'sent'; error?: string; to?: string }
 
 export default function EmailLinkForm() {
   const [email, setEmail] = useState('')
+  const [heardFrom, setHeardFrom] = useState('')
   const [state, setState] = useState<State>({ step: 'idle' })
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -18,7 +20,7 @@ export default function EmailLinkForm() {
     const trap = String(new FormData(event.currentTarget).get('website') ?? '')
     setState({ step: 'sending' })
     try {
-      const result = await emailMeTheLink(email, trap)
+      const result = await emailMeTheLink(email, trap, heardFrom)
       setState(result.ok ? { step: 'sent', to: email.trim() } : { step: 'idle', error: result.error })
     } catch {
       setState({ step: 'idle', error: 'Couldn’t reach the server. Check your connection and try again.' })
@@ -62,10 +64,23 @@ export default function EmailLinkForm() {
           aria-describedby={state.error ? 'email-link-error' : undefined}
           className='w-full rounded-none border border-[#2A2205]/40 bg-white px-4 py-3.5 text-base outline-none placeholder:text-[#2A2205]/50 focus:border-[#2A2205] focus:ring-1 focus:ring-[#2A2205] aria-invalid:border-[#A32A12]'
         />
+        <label htmlFor='email-link-heard' className='mt-3'>{HEARD_FROM_QUESTION}</label>
+        <div className='relative'>
+          <select
+            id='email-link-heard'
+            value={heardFrom}
+            onChange={(e) => setHeardFrom(e.target.value)}
+            className='w-full cursor-pointer appearance-none rounded-none border border-[#2A2205]/40 bg-white py-3.5 pl-4 pr-10 text-base text-[#2A2205] outline-none focus:border-[#2A2205] focus:ring-1 focus:ring-[#2A2205]'
+          >
+            <option value=''>Pick one</option>
+            {HEARD_FROM.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+          </select>
+          <i aria-hidden className='bx bx-chevron-down pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xl'></i>
+        </div>
         <button
           type='submit'
           disabled={state.step === 'sending'}
-          className='cursor-pointer border border-[#2A2205] bg-[#2A2205] px-6 py-3.5 text-base text-white transition-[transform,opacity] duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2A2205] disabled:cursor-wait disabled:opacity-60'
+          className='mt-3 cursor-pointer border border-[#2A2205] bg-[#2A2205] px-6 py-3.5 text-base text-white transition-[transform,opacity] duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2A2205] disabled:cursor-wait disabled:opacity-60'
         >
           {state.step === 'sending' ? 'Sending…' : 'Email me the link'}
         </button>

@@ -106,6 +106,11 @@ export default function PrivacyPage() {
           for 30 days. If you sign up while it’s there, that source is saved with your account. We use it to see which
           links bring people to Meldia Flow. We don’t use it for ads, and we don’t send it to TikTok or anyone else.
         </p>
+        <p>
+          We also ask how you heard about us. You don’t have to answer. If you answer when you sign up, it’s saved with
+          your account. If you answer when you ask us to email you the link, we only add it to a daily count, without your
+          email or anything else about you.
+        </p>
       </LegalSection>
 
       <LegalSection title='Who else handles data'>

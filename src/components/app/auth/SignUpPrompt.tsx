@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import type { AuthError } from '@supabase/supabase-js'
 import { getBrowserSupabase } from '@/lib/supabase/client'
 import { sourceFromCookie } from '@/lib/linkSource'
+import { HEARD_FROM, HEARD_FROM_QUESTION } from '@/lib/heardFrom'
 import { GUEST_LIMITS } from '@/lib/flow/constants'
 
 // Asks a guest to sign up (or sign in): when they try to save, hit the most a
@@ -118,6 +119,7 @@ export default function SignUpPrompt({ reason, onClose, onSignedIn }: {
 }) {
   const [mode, setMode] = useState<Mode>(reason === 'login' ? 'sign-in' : 'sign-up')
   const [fields, setFields] = useState<Fields>({ name: '', email: '', password: '', confirm: '' })
+  const [heardFrom, setHeardFrom] = useState('') // optional, so it's never checked
   const [touched, setTouched] = useState<Set<FieldName>>(new Set())
   const [submitted, setSubmitted] = useState(false)
   const [showPasswords, setShowPasswords] = useState(false)
@@ -133,13 +135,14 @@ export default function SignUpPrompt({ reason, onClose, onSignedIn }: {
   }, [onClose])
 
   const errors = validate(mode, fields)
-  // a field's message shows once they've left it, or after they've tried to submit
+  // a field's message shows once they've typed in it and left it, or after they've tried to submit
   const shown = (name: FieldName) => (submitted || touched.has(name) ? errors[name] : undefined)
   const set = (name: FieldName) => (e: React.ChangeEvent<HTMLInputElement>) => {
     setFields(f => ({ ...f, [name]: e.target.value }))
     setFormError(null)
   }
-  const leave = (name: FieldName) => () => setTouched(t => new Set(t).add(name))
+  // leaving an empty field isn't a mistake yet (switching between sign in and sign up does it too)
+  const leave = (name: FieldName) => () => { if (fields[name]) setTouched(t => new Set(t).add(name)) }
 
   // Switching keeps the name and email, and starts the rest clean.
   const switchMode = (next: Mode) => {
@@ -171,7 +174,13 @@ export default function SignUpPrompt({ reason, onClose, onSignedIn }: {
         else setSentTo(email)
       } else if (mode === 'sign-up') {
         // the name is kept with the account (user_metadata) and shown in the sidebar
-        const { data, error } = await supabase.auth.signUp({ email, password: fields.password, options: { data: { name: fields.name.trim(), ...(sourceFromCookie() ? { source: sourceFromCookie() } : {}) } } })
+        // with it, if there is one: the link they came through, and how they say they heard about us
+        const source = sourceFromCookie()
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password: fields.password,
+          options: { data: { name: fields.name.trim(), ...(source && { source }), ...(heardFrom && { heard_from: heardFrom }) } },
+        })
         if (error) setFormError(friendlyError(error))
         else if (data.session) onSignedIn()
         // with email confirmation on, an email that's already taken comes back with no identities
@@ -275,6 +284,21 @@ export default function SignUpPrompt({ reason, onClose, onSignedIn }: {
                 id='confirm' type={passwordType} autoComplete='new-password' placeholder='Confirm password'
                 value={fields.confirm} onChange={set('confirm')} onBlur={leave('confirm')} error={shown('confirm')} trailing={eye}
               />
+            )}
+
+            {mode === 'sign-up' && (
+              <div className='relative'>
+                <select
+                  aria-label={HEARD_FROM_QUESTION}
+                  value={heardFrom}
+                  onChange={(e) => setHeardFrom(e.target.value)}
+                  className={`w-full cursor-pointer appearance-none border-b border-gray-200 bg-transparent pb-1.5 pr-8 text-sm font-outfit outline-none transition-colors focus:border-black dark:border-gray-800 dark:bg-gray-900 dark:focus:border-gray-200 ${heardFrom ? 'text-black dark:text-gray-200' : 'text-gray-400 dark:text-gray-500'}`}
+                >
+                  <option value=''>{HEARD_FROM_QUESTION}</option>
+                  {HEARD_FROM.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+                </select>
+                <i aria-hidden className='bx bx-chevron-down pointer-events-none absolute right-0.5 top-0.5 text-lg text-gray-400 dark:text-gray-500'></i>
+              </div>
             )}
 
             {formError && (

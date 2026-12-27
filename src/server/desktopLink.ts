@@ -12,6 +12,8 @@
 
 import { createHmac } from 'node:crypto'
 import { headers } from 'next/headers'
+import { after } from 'next/server'
+import { isHeardFrom } from '@/lib/heardFrom'
 import { getAdminSupabase } from '@/lib/supabase/admin'
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.meldiaflow.com'
@@ -44,7 +46,7 @@ const HTML = `<div style="background:#f6f6f7;padding:32px 16px;font-family:-appl
 
 const scramble = (value: string) => createHmac('sha256', process.env.SUPABASE_SECRET_KEY ?? '').update(value).digest('hex')
 
-export async function emailMeTheLink(email: unknown, website: unknown): Promise<Result> {
+export async function emailMeTheLink(email: unknown, website: unknown, heardFrom?: unknown): Promise<Result> {
   // the hidden field: a person never fills it in. Say "sent" and do nothing.
   if (typeof website === 'string' && website !== '') return { ok: true }
 
@@ -94,6 +96,14 @@ export async function emailMeTheLink(email: unknown, website: unknown): Promise<
       await admin.from('link_requests').delete().eq('id', row.id)
       console.error('Email link: Resend answered', sent.status)
       return { ok: false, error: 'We couldn’t send that just now. Please try again in a moment.' }
+    }
+    // how they heard about us, if they said: added to a daily count, apart from the address (migration 0007).
+    // Only after an email has gone out, so the limits above cover it too, and never in the email's way.
+    if (isHeardFrom(heardFrom)) {
+      after(async () => {
+        const { error } = await admin.rpc('count_heard_from', { p_answer: heardFrom })
+        if (error) console.error('Heard-from count failed:', error.message)
+      })
     }
     return { ok: true }
   } catch (error) {
