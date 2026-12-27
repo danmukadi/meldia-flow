@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     default: "Meldia Flow",
     template: "%s · Meldia Flow",
   },
-  description: "Map how your money moves, find the leaks, and get light suggestions to improve your cash flow. Powered by Meldia.",
+  description: "Map your income, bills and savings on one board. See where each paycheck goes, find what doesn’t add up, and try a fix first. Free to start.",
   // how a shared link looks; the picture is opengraph-image.png, next to this file
   openGraph: { siteName: "Meldia Flow", type: "website", locale: "en_US" },
   twitter: { card: "summary_large_image" },
