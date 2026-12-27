@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import type { AuthError } from '@supabase/supabase-js'
 import { getBrowserSupabase } from '@/lib/supabase/client'
+import { sourceFromCookie } from '@/lib/linkSource'
 import { GUEST_LIMITS } from '@/lib/flow/constants'
 
 // Asks a guest to sign up (or sign in): when they try to save, hit the most a
@@ -170,7 +171,7 @@ export default function SignUpPrompt({ reason, onClose, onSignedIn }: {
         else setSentTo(email)
       } else if (mode === 'sign-up') {
         // the name is kept with the account (user_metadata) and shown in the sidebar
-        const { data, error } = await supabase.auth.signUp({ email, password: fields.password, options: { data: { name: fields.name.trim() } } })
+        const { data, error } = await supabase.auth.signUp({ email, password: fields.password, options: { data: { name: fields.name.trim(), ...(sourceFromCookie() ? { source: sourceFromCookie() } : {}) } } })
         if (error) setFormError(friendlyError(error))
         else if (data.session) onSignedIn()
         // with email confirmation on, an email that's already taken comes back with no identities

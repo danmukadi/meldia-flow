@@ -98,6 +98,15 @@ export default function PrivacyPage() {
         />
       </LegalSection>
 
+      <LegalSection title='Where you came from'>
+        <p>
+          If you reach Meldia Flow through a link we share, such as one on TikTok, we count the visit as a number for
+          that link. We also put a small cookie in your browser that holds only where you came from, such as “tiktok”,
+          for 30 days. If you sign up while it’s there, that source is saved with your account. We use it to see which
+          links bring people to Meldia Flow. We don’t use it for ads, and we don’t send it to TikTok or anyone else.
+        </p>
+      </LegalSection>
+
       <LegalSection title='Who else handles data'>
         <p>
           Supabase hosts accounts, saved systems, run counts, and feedback, and processes that data for us. Resend sends

@@ -127,3 +127,25 @@ On a phone or tablet the app shows "Open Meldia Flow on a laptop or desktop" wit
 3. Limits (top of the file): 2 per address and 6 per visitor an hour, 40 an hour and 150 a day in total. The total protects the Resend allowance that sign-up confirmation and password-reset emails share. If your Resend plan sends fewer than 150 a day, lower `allPerDay`.
 
 Not built: a CAPTCHA. The hidden field and the limits are the only defences. If it's abused, add Cloudflare Turnstile.
+
+## 8. Counting visits from shared links (`/tt`)
+
+`www.meldiaflow.com/tt` is the link to put in TikTok. It counts the visit and sends the person to the homepage (`src/app/tt/route.ts`). To add another, such as `/ig`, copy that folder and change `SOURCE`.
+
+1. Run `supabase/migrations/0006_link_clicks.sql`. It needs `SUPABASE_SECRET_KEY` on the server, like payments.
+2. Read the numbers in Supabase (Table Editor → `link_clicks`, or the SQL editor):
+
+```sql
+-- visits per day: clicks is every visit, visitors is first visits from a browser not counted before
+select day, source, clicks, visitors from public.link_clicks order by day desc;
+
+-- how many of each source's sign-ups became members
+select raw_user_meta_data->>'source' as source,
+       count(*) as signups,
+       count(*) filter (where raw_app_meta_data->>'subscribed' = 'true') as members
+from auth.users
+where raw_user_meta_data ? 'source'
+group by 1;
+```
+
+Programs that make link previews are sent on but not counted, so the numbers are people, roughly. The cookie (`flow_src`, 30 days, just the word "tiktok") also tags sign-ups with where they came from. The privacy page says so.
