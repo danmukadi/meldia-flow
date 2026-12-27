@@ -16,7 +16,7 @@ The rules for systems, components, connections and stats that we've settled on s
 
 - **A system is required before anything else.** Until one exists, the Command Center's **+** list offers only **System**. Income, Expense and Saving unlock once there is one.
 - **v1 has one system.** "Having a system" means its **Jumpstart Key** (the system card) is on the grid.
-- **Once a system exists, the add list is the Command Center's default view** (the "Creation" tab). Goldie sits at the bottom with a hint for the next step.
+- **Once a system exists, the add list is the Command Center's default view** (the "Creation" tab). Sterling sits at the bottom with a hint for the next step.
 
 ## Creating a system
 
@@ -169,7 +169,7 @@ Deleting should never be easy to do by accident.
     2. At least one income.
     3. At least one expense.
     4. Every component is linked.
-- **Goldie's next step,** first that applies:
+- **Sterling's next step,** first that applies:
   1. No income → add an income.
   2. No expense → add an expense.
   3. Loose components → connect them.

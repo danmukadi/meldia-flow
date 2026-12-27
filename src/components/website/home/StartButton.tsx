@@ -2,18 +2,18 @@
 
 import { useRef } from 'react'
 import Link from 'next/link'
-import Goldie, { type GoldieHandle } from '@/components/app/Goldie'
+import Sterling, { type SterlingHandle } from '@/components/app/Sterling'
 import OnScreen from './OnScreen'
 
-// The last call's button, with Goldie sitting on it: her eyes follow a mouse that comes close, and she hops when it
+// The last call's button, with Sterling sitting on it: his eyes follow a mouse that comes close, and he hops when it
 // (or the keyboard) reaches the button.
 export default function StartButton() {
-  const goldie = useRef<GoldieHandle>(null)
-  const hop = () => goldie.current?.play('hop')
+  const sterling = useRef<SterlingHandle>(null)
+  const hop = () => sterling.current?.play('hop')
   return (
     <div className='relative shrink-0'>
       <div aria-hidden className='absolute bottom-full left-1/2 -translate-x-1/2'>
-        <OnScreen className='h-20 w-20'><Goldie ref={goldie} size={80} watchful /></OnScreen>
+        <OnScreen className='h-20 w-20'><Sterling ref={sterling} size={80} watchful /></OnScreen>
       </div>
       <Link
         href='/app'

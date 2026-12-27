@@ -1,6 +1,6 @@
-/* The preloader's loop (Preloader.tsx), 3 seconds a turn. Goldie hops as each turn starts and lands 0.43s in (about 14%),
+/* The preloader's loop (Preloader.tsx), 3 seconds a turn. Sterling hops as each turn starts and lands 0.43s in (about 14%),
    which sends "flow" out: the line makes room while the word rides in, all in one piece. It holds, then tucks back in.
-   The first turn waits 0.45s, for her first hop. */
+   The first turn waits 0.45s, for his first hop. */
 .preloader-in { animation: preloader-in 350ms cubic-bezier(0.23, 1, 0.32, 1) both; }
 /* --flow = how wide " flow" is, so the line is centred both without it and with it */
 .preloader-line { --flow: 2.697em; animation: preloader-make-room 3s 0.45s infinite both; }

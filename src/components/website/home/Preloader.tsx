@@ -1,10 +1,10 @@
 import { useEffect, useRef, type Ref } from 'react'
-import Goldie, { type GoldieHandle } from '@/components/app/Goldie'
+import Sterling, { type SterlingHandle } from '@/components/app/Sterling'
 import { LOGO_F, LOW, WORD_WIDTH } from './flowLetters'
 import './preloader.css'
 
-// The website's preloader: Goldie and "Meldia" on one small line in the middle of a white page, with "flow" coming out
-// after it, in the logo's lettering, each time she hops, over and over until
+// The website's preloader: Sterling and "Meldia" on one small line in the middle of a white page, with "flow" coming out
+// after it, in the logo's lettering, each time he hops, over and over until
 // `leaving`. Then the white lifts away. The timing is in preloader.css. Design page: /test-preloader.
 // `opening`: it's covering the real homepage (Opening.tsx), not being shown on its design page.
 interface PreloaderProps {
@@ -15,14 +15,14 @@ interface PreloaderProps {
 }
 
 export default function Preloader({ leaving, onGone, opening, ref }: PreloaderProps) {
-  const goldie = useRef<GoldieHandle>(null)
+  const sterling = useRef<SterlingHandle>(null)
   const line = useRef<HTMLDivElement>(null)
 
-  // Her first hop, in step with the loop, which may have been going for a while before this code arrived
+  // His first hop, in step with the loop, which may have been going for a while before this code arrived
   useEffect(() => {
     const played = Number(line.current?.getAnimations()[0]?.currentTime ?? Infinity)
-    if (played > 550) return // too late for this turn: she joins in on the next
-    const timer = setTimeout(() => goldie.current?.play('hop'), Math.max(0, 450 - played))
+    if (played > 550) return // too late for this turn: he joins in on the next
+    const timer = setTimeout(() => sterling.current?.play('hop'), Math.max(0, 450 - played))
     return () => clearTimeout(timer)
   }, [])
 
@@ -40,9 +40,9 @@ export default function Preloader({ leaving, onGone, opening, ref }: PreloaderPr
         <div
           ref={line}
           className='preloader-line flex items-center gap-3 text-[1.75rem]'
-          onAnimationIteration={e => { if (e.target === e.currentTarget) goldie.current?.play('hop') }}
+          onAnimationIteration={e => { if (e.target === e.currentTarget) sterling.current?.play('hop') }}
         >
-          <Goldie ref={goldie} size={40} />
+          <Sterling ref={sterling} size={40} />
           <p className='relative whitespace-pre font-sans font-medium leading-none tracking-[-0.03em]'>
             Meldia
             <span data-flow className='absolute left-full top-0'>

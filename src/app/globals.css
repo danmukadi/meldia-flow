@@ -74,13 +74,14 @@ body {
   font-family: var(--font-sans);
 }
 
-/* Goldie the mascot (components/app/Goldie.tsx). Her one-time moves are in goldieMoves.ts. */
+/* The mascots: Flow's (components/app/Sterling.tsx) and Goldie, kept for Meldia Afford (Goldie.tsx). Their one-time moves are in
+   sterlingMoves.ts and goldieMoves.ts. */
 @keyframes mascot-breathe {
   0%, 100% { transform: scale(1, 1); }
   50%      { transform: scale(0.985, 1.025); }
 }
 
-/* Thinking: her edge turns like a loading wheel. One step is one bump (she has 11), so it loops unseen. */
+/* Goldie thinking: her edge turns like a loading wheel. One step is one bump (she has 11), so it loops unseen. */
 .mascot-wheel {
   animation: mascot-wheel 700ms linear infinite;
 }
@@ -88,7 +89,17 @@ body {
   to { transform: rotate(32.727deg); }
 }
 
-/* Sleeping: z's drift up off her top-right, one after another. */
+/* Sterling thinking: three dots off his top corner, one after another. */
+.mascot-dot {
+  opacity: 0;
+  animation: mascot-dot 1.2s ease-in-out infinite;
+}
+@keyframes mascot-dot {
+  0%, 100% { opacity: 0; transform: scale(0.8); }
+  40%, 70% { opacity: 1; transform: scale(1); }
+}
+
+/* Sleeping: z's drift up off the top-right, one after another. */
 .mascot-z {
   opacity: 0;
   animation: mascot-z 3.6s linear infinite;
@@ -102,10 +113,11 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .mascot-wheel { animation: none; }
+  .mascot-dot { animation: none; opacity: 1; }
   .mascot-z { animation: none; opacity: 1; }
 }
 
-/* Mascot grain - fractal-noise paper texture */
+/* Sterling grain - fractal-noise paper texture */
 .mascot-noise {
   position: absolute;
   inset: 0;

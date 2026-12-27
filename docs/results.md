@@ -21,7 +21,7 @@ What the Results tab shows after a run. It's worked out from the board by `analy
 
 ## Before the first run
 
-The Results tab starts as a default screen: Goldie in the middle, and a checklist of what it takes to get results (`ResultsStart.tsx`). The steps tick themselves off as the board gets ready:
+The Results tab starts as a default screen: Sterling in the middle, and a checklist of what it takes to get results (`ResultsStart.tsx`). The steps tick themselves off as the board gets ready:
 
 1. Create your system
 2. Add an income
@@ -71,7 +71,7 @@ The situations only decide *which* fix to suggest and how to explain it:
 
 - **The app always does the math.** The shortfall, the shares of income and every before/after come from the cards. An AI is never trusted with numbers.
 - **v1: a small rule set picks the fix** (the problems below, and the fix rules once we settle them). Nothing rare gets special code.
-- **Later: an AI covers the long tail.** It looks at the whole system and proposes fixes the rules wouldn't think of ("your two streaming services overlap"), and writes the explanation in Goldie's voice.
+- **Later: an AI covers the long tail.** It looks at the whole system and proposes fixes the rules wouldn't think of ("your two streaming services overlap"), and writes the explanation in Sterling's voice.
 - **A solution is data:** the card to change, the new values and the trade-offs. The ghost preview and the sidebar page only read that, so a rule or an AI can produce one with no change to the design. The app re-runs the numbers on whatever an AI proposes, so a wrong figure never reaches the screen.
 - **For the AI later:** the user's finances go to an AI service, so it needs their clear consent, and names should be left out where possible. It costs money per run, so it fits behind the paid plan better than the free first run. It takes seconds, so the Run animation would cover for it.
 
@@ -109,9 +109,9 @@ Settled. We'll patch them later from what we learn once real people use it.
 
 **With no shortfall,** the fixes are small suggestions: build an emergency saving, raise a low savings rate, or connect loose cards.
 
-## Goldie presents the solutions
+## Sterling presents the solutions
 
-A mascot can say these things in a friendlier tone than a table can, so Goldie is the one who introduces the results and each solution, in her own voice (the numbers still come from the app). Her face follows the news: worried when the user is overspending, calm when only the plan doesn't fit, happy when things are fine. Not designed yet.
+A mascot can say these things in a friendlier tone than a table can, so Sterling is the one who introduces the results and each solution, in his own voice (the numbers still come from the app). His face follows the news: worried when the user is overspending, calm when only the plan doesn't fit, happy when things are fine. Not designed yet.
 
 ## What a system is judged by (v1)
 
@@ -141,7 +141,7 @@ What follows for v1:
 It's about whether the system works, not whether it's the best plan: that depends on goals, which v1 doesn't judge.
 
 - **Health is not the same as working.** The sidebar's Health score only measures 1 and 2 (complete and connected). A system can be 100% healthy and still not add up. Health says the map is well drawn, and the Results say whether the plan works.
-- **The Results needs a version for this case,** not only for problems. When nothing is wrong, the top issue becomes "All clear / Your system works.", Goldie is happy, and the cards show what's working (the same card layout, with a green "Good" dot). A small next step, such as putting the leftover to use, could follow. It now shows whenever a board adds up.
+- **The Results needs a version for this case,** not only for problems. When nothing is wrong, the top issue becomes "All clear / Your system works.", Sterling is happy, and the cards show what's working (the same card layout, with a green "Good" dot). A small next step, such as putting the leftover to use, could follow. It now shows whenever a board adds up.
 - **Seeing it:** build a board that adds up (income above the bills and savings together). There's no preview button anymore.
 
 ## Where v1 sits, and how it grows
@@ -152,7 +152,7 @@ v1 is the **base level: help the user build a working system.** The rules judge 
 - **The ladder:**
   1. **Base (v1):** the rules judge levels 1 and 2 (see above) and offer up to three light fixes.
   2. **Goals:** ask what the system is for, and judge level 3: does it get the user where they want to go?
-  3. **AI personalization:** finds fixes the rules wouldn't think of and explains them in Goldie's voice. The app still checks every number.
+  3. **AI personalization:** finds fixes the rules wouldn't think of and explains them in Sterling's voice. The app still checks every number.
 - **What validation should answer:**
   - Do people finish building a system, and how far do they get?
   - Do they run it, and do they come back to it? Do they return on their own, and what do they come back to do? (See "Replay value" in [ideas.md](ideas.md).)
@@ -166,6 +166,6 @@ v1 is the **base level: help the user build a working system.** The rules judge 
 
 - **Does "short" count savings?** Yes, and the wording splits by cause: overspending versus a plan that doesn't fit (see above). All three wordings are written (overspending, a plan that doesn't fit, and it works).
 - **Starting list of problems for v1:** Shortfall, Category too big, One expense dominates, Not saving and Loose ends. Subscription sprawl and Thin margin can follow.
-- **Goldie's wording and expressions** for each result and solution.
+- **Sterling's wording and expressions** for each result and solution.
 - **Monthly only for now.** The cards switch between month and year, so a toggle is possible later.
 - **Unlinked components count in the totals** and are flagged as loose ends.

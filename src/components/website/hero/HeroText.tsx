@@ -1,7 +1,7 @@
 import Link from 'next/link'
-import Goldie from '@/components/app/Goldie'
+import Sterling from '@/components/app/Sterling'
 
-// The hero's words, for a white page, or for a black one with `dark` (aligned left, or centred with `center`): the title (with Goldie at the end),
+// The hero's words, for a white page, or for a black one with `dark` (aligned left, or centred with `center`): the title (with Sterling at the end),
 // the subtext, the buttons and the check items in a row (they wrap on a narrow screen;
 // at 650px and below the buttons and the check items each stack).
 
@@ -15,9 +15,9 @@ export default function HeroText({ className = '', center = false, media }: { cl
         Map your money. See{' '}
         <span className='underline decoration-mygold decoration-4 underline-offset-8'>why</span>
         {' '}it runs out.
-        {/* Goldie, at the end of the title */}
+        {/* Sterling, at the end of the title */}
         <span className='ml-4 inline-block align-middle max-[651px]:ml-2 max-[651px]:scale-75'>
-          <Goldie size={44} />
+          <Sterling size={44} />
         </span>
       </h1>
 

@@ -1,23 +1,23 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import Goldie from '../Goldie'
+import Sterling from '../Sterling'
 
-// Goldie talking, at the top of the results and of each suggestion: her voice is two lines weaving, like her ribbon.
-// Every syllable starts at her and travels to the other end of the sidebar, fading as it goes, and she bobs with it.
-// Between phrases the lines settle into one. While she's `thinking` she's quiet. With reduced motion it's a still picture.
+// Sterling talking, at the top of the results and of each suggestion: his voice is two lines weaving, in his two colors.
+// Every syllable starts at him and travels to the other end of the sidebar, fading as it goes, and he bobs with it.
+// Between phrases the lines settle into one. While he's `thinking` he's quiet. With reduced motion it's a still picture.
 
-const WIDTH = 263 // fills the sidebar's width beside her
+const WIDTH = 263 // fills the sidebar's width beside him
 const HEIGHT = 28
 const MIDDLE = HEIGHT / 2
-const TRAVEL = 0.9 // seconds for a sound to cross from her to the far end
+const TRAVEL = 0.9 // seconds for a sound to cross from him to the far end
 const FLAT = `M2 ${MIDDLE}H${WIDTH - 2}`
 const LINES = [
   { color: '#0D6EFD', shift: Math.PI * 0.8 },
   { color: '#FFC700', shift: 0 },
 ]
 
-// How loud she is (0 to 1), in seconds since she started: syllables, in phrases with short pauses between them.
+// How loud he is (0 to 1), in seconds since he started: syllables, in phrases with short pauses between them.
 const loudness = (t: number) => {
   if (t <= 0) return 0
   const syllables = 0.6 * Math.sin(t * 7.5) ** 2 + 0.4 * Math.sin(t * 4.3 + 1) ** 2
@@ -30,17 +30,17 @@ const line = (t: number, shift: number) =>
   'M' +
   Array.from({ length: 89 }, (_, i) => {
     const along = i / 88
-    const height = 11 * loudness(t - along * TRAVEL) * (1 - along) ** 0.8 * Math.min(1, along * 8) // flat where it leaves her
+    const height = 11 * loudness(t - along * TRAVEL) * (1 - along) ** 0.8 * Math.min(1, along * 8) // flat where it leaves him
     return `${(2 + along * (WIDTH - 4)).toFixed(1)} ${(MIDDLE + height * Math.sin(along * 34 - t * 11 + shift)).toFixed(1)}`
   }).join('L')
 
-export default function GoldieTalking({ thinking = false }: { thinking?: boolean }) {
-  const goldie = useRef<HTMLDivElement>(null)
+export default function SterlingTalking({ thinking = false }: { thinking?: boolean }) {
+  const sterling = useRef<HTMLDivElement>(null)
   const voice = useRef<SVGSVGElement>(null)
 
   useEffect(() => {
     if (thinking) return
-    const body = goldie.current
+    const body = sterling.current
     const lines = [...(voice.current?.children ?? [])]
     const draw = (t: number) => lines.forEach((path, i) => path.setAttribute('d', line(t, LINES[i].shift)))
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return draw(1.4)
@@ -64,8 +64,8 @@ export default function GoldieTalking({ thinking = false }: { thinking?: boolean
 
   return (
     <div className='flex items-center gap-3'>
-      <div ref={goldie} className='origin-bottom'>
-        <Goldie size={28} thinking={thinking} />
+      <div ref={sterling} className='origin-bottom'>
+        <Sterling size={28} thinking={thinking} />
       </div>
       <div className='min-w-0 flex-1 overflow-hidden' aria-hidden='true'>
         <svg ref={voice} width={WIDTH} height={HEIGHT} className='mx-auto block'>

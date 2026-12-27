@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { MIN_PASSWORD } from '../auth/SignUpPrompt'
-import Goldie from '../Goldie'
+import Sterling from '../Sterling'
 import ConfirmDialog from '../auth/ConfirmDialog'
 import { PRICING, STRIPE_PORTAL_URL, YEARLY_SAVINGS_PERCENT, type BillingPlan } from '@/lib/pricing'
 import pkg from '../../../../package.json'
@@ -446,8 +446,8 @@ export default function SettingsPage({ data, actions }: { data: SettingsData; ac
                 </li>
               ))}
             </ul>
-            {/* she keeps you company as you scroll, and flips in for members */}
-            <div className='mt-12'><Goldie size={88} watchful arrive={data.view === 'member' ? 'flip' : 'hop'} /></div>
+            {/* he keeps you company as you scroll, and flips in for members */}
+            <div className='mt-12'><Sterling size={88} watchful arrive={data.view === 'member' ? 'flip' : 'hop'} /></div>
           </nav>
 
           <div className='flex flex-col gap-16'>

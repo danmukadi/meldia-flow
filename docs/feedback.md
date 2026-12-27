@@ -4,7 +4,7 @@ The point of v1 is observations and feedback, so we ask at the moments people ha
 
 ## The four prompts
 
-1. **After the first run: "Did we get your month right?"** Bottom of Results, in Goldie's voice, once her intro is done. Spot on / Close / Not really. "Close" and "Not really" open "What's off?" with chips (left things out, numbers are rough, the advice doesn't fit me, confusing) and an optional line. Asked once.
+1. **After the first run: "Did we get your month right?"** Bottom of Results, in Sterling's voice, once his intro is done. Spot on / Close / Not really. "Close" and "Not really" open "What's off?" with chips (left things out, numbers are rough, the advice doesn't fit me, confusing) and an optional line. Asked once.
 2. **On a fix: "Would you actually do this?"** Yes / Maybe / No at the bottom of a fix's page. "No" asks why (can't give that up, not enough, not for me). Once per fix. This tests whether the advice fits real lives.
 3. **After the second run: "What would make this more useful?"** One open box. Someone who ran it twice cares, and may have ideas for what the app should do.
 4. **Always there: "Feedback"** in the sidebar footer, "The more you tell us, the better this gets." Opens a small box (something broke / an idea / something else).

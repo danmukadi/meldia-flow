@@ -7,7 +7,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { formatDollars } from '@/lib/flow/money'
 import type { Analysis, Finding, Solution, Tone } from '@/lib/flow/results'
-import GoldieTalking from './GoldieTalking'
+import SterlingTalking from './SterlingTalking'
 import ResultsMonth from './ResultsMonth'
 import { FeedbackLink, VerdictPrompt, WishPrompt } from '../feedback/FeedbackPrompts'
 import { sendPrompt } from '../feedback/sendFeedback'
@@ -198,13 +198,13 @@ function words(a: Analysis, isGuest: boolean) {
   }
 }
 
-// When a run opens this tab, it plays an intro: a blank page, then Goldie and
-// her voice, then the top issue, and then the top springs up the page while the
+// When a run opens this tab, it plays an intro: a blank page, then Sterling and
+// his voice, then the top issue, and then the top springs up the page while the
 // rest fades in. Each step starts this many ms after the tab opens (the sidebar
 // slides in during the first one).
-const INTRO_AT = { goldie: 700, issue: 2300, done: 4300 }
+const INTRO_AT = { sterling: 700, issue: 2300, done: 4300 }
 const SPRING = 'cubic-bezier(0.34, 1.56, 0.64, 1)' // overshoots a little, then settles
-type IntroPhase = 'blank' | 'goldie' | 'issue' | 'done'
+type IntroPhase = 'blank' | 'sterling' | 'issue' | 'done'
 
 // `introPending` is true from a run until the tab opens for it. The intro plays
 // then, and only then: the panel tells the page (`setIntroPending(false)`), so
@@ -235,7 +235,7 @@ export default function ResultsPanel({ analysis, isGuest, feedbackOn, onSignUp, 
   useEffect(() => {
     if (!playIntro) return
     const timers = [
-      setTimeout(() => setPhase('goldie'), INTRO_AT.goldie),
+      setTimeout(() => setPhase('sterling'), INTRO_AT.sterling),
       setTimeout(() => setPhase('issue'), INTRO_AT.issue),
       setTimeout(() => setPhase('done'), INTRO_AT.done),
     ]
@@ -249,17 +249,17 @@ export default function ResultsPanel({ analysis, isGuest, feedbackOn, onSignUp, 
   return (
     // bottom padding: the sidebar's scroll area runs 40px past the screen's edge and the fade covers the last 64px
     <div className='relative mt-10 pb-32 text-black dark:text-gray-200'>
-      {/* Goldie and the top issue. In the intro they sit lower on the page, then spring up into place. */}
+      {/* Sterling and the top issue. In the intro they sit lower on the page, then spring up into place. */}
       <div
         className={`transition-transform duration-[1000ms] ${settled ? 'translate-y-0' : 'translate-y-[28vh]'}`}
         style={{ transitionTimingFunction: SPRING }}
       >
-        {/* Goldie thinks, then tells you what she found */}
+        {/* Sterling thinks, then tells you what he found */}
         <div className={`transition-opacity duration-700 ${phase === 'blank' ? 'opacity-0' : 'opacity-100'}`}>
-          <GoldieTalking thinking={phase === 'blank' || phase === 'goldie'} />
+          <SterlingTalking thinking={phase === 'blank' || phase === 'sterling'} />
         </div>
 
-        <div className={`transition-opacity duration-700 ${phase === 'blank' || phase === 'goldie' ? 'opacity-0' : 'opacity-100'}`}>
+        <div className={`transition-opacity duration-700 ${phase === 'blank' || phase === 'sterling' ? 'opacity-0' : 'opacity-100'}`}>
           <p className={`mt-6 text-sm font-light font-outfit ${quiet}`}>{text.label}</p>
           <h2 className='mt-1 text-balance text-3xl font-outfit leading-tight'>{text.headline}</h2>
         </div>

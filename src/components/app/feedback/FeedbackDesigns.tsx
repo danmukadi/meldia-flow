@@ -11,7 +11,7 @@ export default function FeedbackDesigns() {
     <div className='min-h-screen bg-gray-100 dark:bg-gray-800 px-10 py-12'>
       <p className='mb-10 text-3xl font-outfit text-black dark:text-gray-200'>Feedback designs</p>
       <div className='flex flex-wrap items-start gap-x-14 gap-y-14'>
-        <SidebarFrame title='1. After the first run' note='Bottom of Results, once Goldie has finished.'>
+        <SidebarFrame title='1. After the first run' note='Bottom of Results, once Sterling has finished.'>
           <VerdictPrompt onSend={send} />
         </SidebarFrame>
         <SidebarFrame title='2. On a fix' note='Bottom of a fix’s page.'>

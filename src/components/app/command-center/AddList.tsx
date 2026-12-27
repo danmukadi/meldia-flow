@@ -1,8 +1,8 @@
 'use client'
 
-import Goldie from '@/components/app/Goldie'
+import Sterling from '@/components/app/Sterling'
 
-// Command Center: the list of things to add (+ search), Goldie's tip and the
+// Command Center: the list of things to add (+ search), Sterling's tip and the
 // Run system button. The default view once a system exists.
 
 // Things the + button can add, each shown as a solid dot + name.
@@ -94,11 +94,11 @@ export default function AddList({ addInputRef, hasSystem, addQuery, setAddQuery,
         )}
       </ul>
 
-      {/* With a system: Goldie at the bottom with a nudge toward the next step */}
+      {/* With a system: Sterling at the bottom with a nudge toward the next step */}
       {hasSystem && (
         <div className="mt-auto border-t border-gray-100 dark:border-gray-800 px-5 py-4">
           <div className="flex items-center gap-3">
-            <Goldie size={24} />
+            <Sterling size={24} />
             <p className="text-xs font-jetbrains-mono font-extralight text-gray-500 dark:text-gray-400 leading-relaxed">{nextStepMessage}</p>
           </div>
           {/* Once there's a system, an income and an expense, the system

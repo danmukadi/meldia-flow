@@ -3,11 +3,11 @@
 import type { ReactNode } from 'react'
 import type { SystemStats } from '@/lib/flow/stats'
 import { formatDollars } from '@/lib/flow/money'
-import Goldie from '../Goldie'
+import Sterling from '../Sterling'
 import SavedSystems, { type SavedSystem } from './SavedSystems'
 
 // The sidebar's Home tab: the open system, its health and the one thing to do next, a month of its money, and the saved
-// systems. Before there's a system: the welcome, and Goldie asleep.
+// systems. Before there's a system: the welcome, and Sterling asleep.
 
 const label = 'font-jetbrains-mono text-xs font-extralight text-gray-500 dark:text-gray-400'
 
@@ -188,8 +188,8 @@ export default function SidebarHome({ hasSystem, systemName, isNamingSystem, cre
           {/* not while their account loads: a system may be about to open */}
           {!isLoadingSaved && (
             <div className='flex flex-col items-center py-16'>
-              <Goldie size={88} arrive='sleep' />
-              <p className='mt-6 font-outfit text-sm text-gray-500 dark:text-gray-400'>Create a system to wake Goldie up.</p>
+              <Sterling size={88} arrive='sleep' />
+              <p className='mt-6 font-outfit text-sm text-gray-500 dark:text-gray-400'>Create a system to wake Sterling up.</p>
             </div>
           )}
         </>

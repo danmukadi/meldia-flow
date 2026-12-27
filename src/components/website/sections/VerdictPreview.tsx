@@ -1,8 +1,8 @@
 import { FindingCard } from '@/components/app/sidebar/ResultsPanel'
-import GoldieTalking from '@/components/app/sidebar/GoldieTalking'
+import SterlingTalking from '@/components/app/sidebar/SterlingTalking'
 import type { Finding } from '@/lib/flow/results'
 
-// A sample of the app's results: Goldie speaking, the top issue, and one concern (the same card as the
+// A sample of the app's results: Sterling speaking, the top issue, and one concern (the same card as the
 // Results tab, without its guide). Dummy numbers.
 
 const CONCERN: Finding = {
@@ -14,7 +14,7 @@ const CONCERN: Finding = {
 export default function VerdictPreview() {
   return (
     <div className='pointer-events-none w-full max-w-sm select-none'>
-      <GoldieTalking />
+      <SterlingTalking />
       <p className='mt-5 text-sm font-light font-outfit text-gray-400'>Top issue</p>
       <p className='mt-1 text-2xl font-outfit leading-tight text-black dark:text-gray-200'>You’re spending $320 more than you earn.</p>
       <div className='mt-4'>

@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from 'react'
 import { FIX_TAGS, GENERAL_TAGS, VERDICT_TAGS } from '@/lib/flow/feedback'
-import Goldie from '../Goldie'
+import Sterling from '../Sterling'
 import type { PromptData } from './sendFeedback'
 
 // The prompts that ask for feedback (docs/feedback.md has the plan). They only
@@ -117,7 +117,7 @@ export function VerdictPrompt({ onSend }: { onSend: OnSend }) {
   return (
     <div>
       <div className='flex items-center gap-2.5'>
-        <Goldie size={28} />
+        <Sterling size={28} />
         <p className='text-xl font-outfit leading-tight text-black dark:text-gray-200'>Did we get your month right?</p>
       </div>
 

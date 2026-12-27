@@ -1,9 +1,9 @@
 import Link from 'next/link'
-import Goldie from '@/components/app/Goldie'
+import Sterling from '@/components/app/Sterling'
 import RotatingCard from './RotatingCard'
 
 // The last call to action, in two halves: on the left a small label, one line and the way into the app, on the
-// right Goldie next to the app's cards, one at a time. Between the same margin lines, closed off by a line. (The squares at its top edge are drawn by the section above.)
+// right Sterling next to the app's cards, one at a time. Between the same margin lines, closed off by a line. (The squares at its top edge are drawn by the section above.)
 
 export default function CallToActionSection() {
   return (
@@ -36,9 +36,9 @@ export default function CallToActionSection() {
         </div>
       </div>
 
-      {/* Goldie next to the app's cards, which take turns */}
+      {/* Sterling next to the app's cards, which take turns */}
       <div data-reveal='rise' data-delay='2' className='flex min-w-0 items-center justify-center gap-6 px-12 py-10 max-[769px]:hidden'>
-        <Goldie size={36} />
+        <Sterling size={36} />
         <div className='w-full max-w-xs'>
           <RotatingCard />
         </div>

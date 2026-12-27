@@ -19,7 +19,7 @@ src/
     constants.ts            card sizes, link colors, zoom levels, timings
     money.ts                monthly conversions for every kind, totals, formatCurrency
     graph.ts                what belongs to the system (reachable from the key), unlinked, linking rules
-    stats.ts                sidebar stats, health, Goldie's next step, canRunSystem
+    stats.ts                sidebar stats, health, Sterling's next step, canRunSystem
     placement.ts            findFreeSpot
   server/                   server-only
     results.ts              running the system: monthly net, savings rate, spend by category,
@@ -43,7 +43,7 @@ src/
       CommandCenter.tsx     the draggable panel: strip, button column, content
       StatusStrip.tsx       loader, Ready/Thinking/Analyzing, reset position
       ButtonColumn.tsx      Add, Cut, Undo, Save System
-      AddList.tsx           search list + Goldie tip + Run system
+      AddList.tsx           search list + Sterling tip + Run system
       ExpenseKindPicker.tsx
       forms/                SystemNamingForm, IncomeForm, ExpenseForm, ExpenseGroupForm, SavingsForm
   hooks/

@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import Link from 'next/link'
-import Goldie from '@/components/app/Goldie'
+import Sterling from '@/components/app/Sterling'
 import IncomeFlowCard from '@/components/app/income-card/IncomeFlowCard'
 import HeroNav from './HeroNav'
 import HeroFlow from './HeroFlow'
@@ -63,9 +63,9 @@ export default function Hero() {
           Find out{' '}
           <span className='underline decoration-mygold decoration-4 underline-offset-8'>why</span>
           {' '}you can’t get ahead.
-          {/* Goldie, at the end of the title */}
+          {/* Sterling, at the end of the title */}
           <span className='ml-3 inline-block align-middle'>
-            <Goldie size={40} />
+            <Sterling size={40} />
           </span>
         </h1>
 

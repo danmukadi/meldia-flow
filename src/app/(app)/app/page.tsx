@@ -768,7 +768,7 @@ export default function Test2Page() {
     }, RUN_ANALYZE_MS);
   };
 
-  // Goldie's nudge in the Command Center: the one thing the system needs next.
+  // Sterling's nudge in the Command Center: the one thing the system needs next.
   const nextStepMessage = nextStepFor(board);
   const createdLabel = systemCreatedAt
     ? (() => {

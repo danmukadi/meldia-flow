@@ -1,4 +1,4 @@
-// Sidebar stats, health, Goldie's next step and whether the system can run.
+// Sidebar stats, health, Sterling's next step and whether the system can run.
 
 import { monthlyExpense, monthlyIncomeOf, monthlySaving } from './money'
 import { componentIds, unlinkedCount } from './graph'
@@ -79,7 +79,7 @@ export function systemHealth(board: Board): number {
   ].filter(Boolean).length
 }
 
-// Goldie's nudge: the one thing the system needs next.
+// Sterling's nudge: the one thing the system needs next.
 export function nextStepMessage(board: Board): string {
   const unlinked = unlinkedCount(board)
   if (board.incomeFlows.length === 0) return 'Add an income first. It’s where every flow starts.'

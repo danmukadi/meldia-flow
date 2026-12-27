@@ -14,7 +14,7 @@ Black with a fine grain by default, with a light mode (`HomeTheme.tsx`, the sun 
 6. **Features:** Connect, Results and Fixes, each with a picture made from the app's cards. At 768px and below, one column.
 7. **Proof:** a before and after on the same $3,800 paycheck (`sections/ExampleSystem.tsx`). Made-up numbers; consider saying so on the page. At 768px and below, one side at a time: a Before / After switch or a swipe (`sections/BeforeAfter.tsx`).
 8. **Subscriptions:** monthly and yearly, prices from `src/lib/pricing.ts`. Both buttons say "Start free" until payments are connected.
-9. **Last call to action**, with Goldie and cards that take turns (hidden at 768px and below), then the **footer**.
+9. **Last call to action**, with Sterling and cards that take turns (hidden at 768px and below), then the **footer**.
 
 **Motion:** the hero plays as the page opens, and each section draws its lines and brings in its content as it's scrolled to (`ScrollReveal.tsx`, and "homepage motion" in `globals.css`). All off when Reduce Motion is on.
 

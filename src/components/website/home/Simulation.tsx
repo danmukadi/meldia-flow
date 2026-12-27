@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import SuggestedEdit from '@/components/app/board/SuggestedEdit'
 import CheckerLoader from '@/components/app/CheckerLoader'
-import Goldie, { type GoldieHandle } from '@/components/app/Goldie'
+import Sterling, { type SterlingHandle } from '@/components/app/Sterling'
 import ExpenseCard from '@/components/app/expense-card/ExpenseCard'
 import ExpenseGroupCard from '@/components/app/expense-card/ExpenseGroupCard'
 import IncomeFlowCard from '@/components/app/income-card/IncomeFlowCard'
@@ -74,7 +74,7 @@ const Piece = ({ x, y, children }: { x: number; y: number; children: ReactNode }
   <div className='absolute transition-[opacity,scale] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] starting:scale-95 starting:opacity-0 motion-reduce:transition-none' style={{ left: x, top: y }}>{children}</div>
 )
 
-// Goldie is on the dark card, following along: she watches the board, hops as each card arrives, thinks through the
+// Sterling is on the dark card, following along: he watches the board, hops as each card arrives, thinks through the
 // run, and has something to say about how it ends.
 export default function Simulation() {
   const section = useRef<HTMLElement>(null)
@@ -97,16 +97,16 @@ export default function Simulation() {
     return () => clearTimeout(t)
   }, [step, ran])
 
-  const goldie = useRef<GoldieHandle>(null)
-  const told = useRef('0') // the last moment she reacted to
+  const sterling = useRef<SterlingHandle>(null)
+  const told = useRef('0') // the last moment he reacted to
   useEffect(() => {
     const moment = step === RUNS ? (ran ? 'result' : 'run') : `${step}`
     if (told.current === moment) return
     told.current = moment
-    if (moment === 'result') goldie.current?.play('surprise')
-    else if (step === LAST) goldie.current?.play('dance') // not the flip: it goes higher than the card
-    else if (step > 0 && step < RUNS) goldie.current?.play('hop')
-    else goldie.current?.rest() // starting over, or about to think
+    if (moment === 'result') sterling.current?.play('surprise')
+    else if (step === LAST) sterling.current?.play('dance') // not the flip: it goes higher than the card
+    else if (step > 0 && step < RUNS) sterling.current?.play('hop')
+    else sterling.current?.rest() // starting over, or about to think
   }, [step, ran])
 
   const go = (to: number) => { setRan(false); setStep(to) }
@@ -174,7 +174,7 @@ export default function Simulation() {
           <p className='font-geist-mono text-xs text-[#FFD65A]'>{step + 1} / {STEPS.length}</p>
           {/* in the card's empty half on a big screen; small, beside the count, on the others */}
           <div aria-hidden className='shrink-0 max-sm:absolute max-sm:right-5 max-sm:top-4 min-[64.0625rem]:mx-auto min-[64.0625rem]:mt-auto' style={{ width: wide ? 104 : 44, height: wide ? 104 : 44 }}>
-            {on && <Goldie ref={goldie} size={wide ? 104 : 44} gaze={wide ? 'left' : undefined} thinking={running} />}
+            {on && <Sterling ref={sterling} size={wide ? 104 : 44} gaze={wide ? 'left' : undefined} thinking={running} />}
           </div>
           <div key={words.title} aria-live='polite' className='mt-3 transition-[opacity,translate] duration-400 max-sm:pb-4 sm:max-[64.0625rem]:mt-0 sm:max-[64.0625rem]:flex-1 ease-out starting:translate-y-2 starting:opacity-0 motion-reduce:transition-none min-[64.0625rem]:mt-auto'>
             <h3 className='text-balance font-sans text-2xl font-medium leading-[1.08] tracking-[-0.03em] xl:text-[2rem]'>{words.title}</h3>

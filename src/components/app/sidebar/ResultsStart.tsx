@@ -1,8 +1,8 @@
 'use client'
 
-import Goldie from '../Goldie'
+import Sterling from '../Sterling'
 
-// The Results tab before a run: Goldie in the middle, and a checklist of what
+// The Results tab before a run: Sterling in the middle, and a checklist of what
 // it takes to get results. The steps tick themselves off as the board gets
 // ready (the sidebar works out which are done).
 
@@ -12,7 +12,7 @@ export default function ResultsStart({ steps }: { steps: { label: string; done: 
 
   return (
     <div className='flex flex-1 flex-col items-center justify-center pb-24 text-center'>
-      <Goldie size={40} />
+      <Sterling size={40} />
       <p className='mt-5 text-xl font-outfit text-black dark:text-gray-200'>Let’s get your results going.</p>
       <p className='mt-1 text-sm font-light font-outfit text-gray-400 dark:text-gray-500'>Tick these off, then run your system.</p>
 

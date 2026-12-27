@@ -1,8 +1,8 @@
 'use client'
 
-import Goldie from '@/components/app/Goldie'
+import Sterling from '@/components/app/Sterling'
 
-// Command Center before there's anything to do: Goldie and a starting message.
+// Command Center before there's anything to do: Sterling and a starting message.
 
 interface CommandCenterIdleProps {
   hasSystem: boolean
@@ -10,12 +10,12 @@ interface CommandCenterIdleProps {
 
 export default function CommandCenterIdle({ hasSystem }: CommandCenterIdleProps) {
   return (
-    // Command Center - default (empty) look: Goldie small in the center
-    // with a starting message under her
+    // Command Center - default (empty) look: Sterling small in the center
+    // with a starting message under him
     <div className="relative flex h-[420px] flex-col items-center justify-center gap-4 bg-white dark:bg-gray-900 rounded-lg shadow-md px-8 text-center">
       <div data-no-drag>
         {/* asleep until there's a system, as in the sidebar */}
-        <Goldie key={hasSystem ? 'awake' : 'asleep'} size={28} arrive={hasSystem ? undefined : 'sleep'} />
+        <Sterling key={hasSystem ? 'awake' : 'asleep'} size={28} arrive={hasSystem ? undefined : 'sleep'} />
       </div>
       <div>
         <p className="text-sm font-outfit text-black dark:text-gray-200">Let&apos;s get your system started</p>

@@ -6,7 +6,7 @@ import StartButton from './StartButton'
 import './simulation.css'
 
 // The last call to action, on the dotted board of "How it works" (Simulation.tsx): the earlier homepage's closing words,
-// and under them a paycheck whose money runs through the button, with Goldie on it, and on into savings. The cards are the app's own, as
+// and under them a paycheck whose money runs through the button, with Sterling on it, and on into savings. The cards are the app's own, as
 // pictures; on a smaller screen it's the words and the button.
 
 const Line = () => (

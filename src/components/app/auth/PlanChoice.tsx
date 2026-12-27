@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { PRICING, YEARLY_SAVINGS_PERCENT, type BillingPlan } from '@/lib/pricing'
-import Goldie from '../Goldie'
+import Sterling from '../Sterling'
 
 // The wall: shown when someone has used their free runs. A guest chooses between
 // a free account and being a member, side by side, with membership the one we
@@ -86,7 +86,7 @@ export default function PlanChoice({ variant, notice, onSignUp, onSubscribe, onC
   return (
     <div className={`rounded-2xl bg-white dark:bg-gray-900 p-8 shadow-xl ${guest ? 'w-[640px]' : 'w-[400px]'}`}>
       <div className='flex items-center gap-3'>
-        <Goldie size={28} />
+        <Sterling size={28} />
         <p className='text-2xl font-outfit leading-tight text-black dark:text-gray-200'>{guest ? 'That was your free run.' : 'You’ve used your 2 free runs.'}</p>
       </div>
       <p className='mt-2 text-sm font-light font-outfit leading-relaxed text-gray-500 dark:text-gray-400'>
