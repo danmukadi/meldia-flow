@@ -2,7 +2,7 @@ import { HEARD_FROM, HEARD_FROM_QUESTION } from '@/lib/heardFrom'
 
 // "How did you find us?" with every answer in view: one tap picks it, another takes it back. It's the app's own way of
 // asking (the pills in command-center/forms, like "Paid by (optional)"). Used at sign-up (SignUpPrompt.tsx) and, bigger
-// for thumbs and in ink on gold, on the phone screen (EmailLinkForm.tsx).
+// for thumbs and in navy on pale blue, on the phone screen (EmailLinkForm.tsx).
 
 const LOOK = {
   app: {
@@ -12,12 +12,12 @@ const LOOK = {
     off: 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700',
     on: 'bg-black text-white dark:bg-gray-200 dark:text-black',
   },
-  gold: {
-    question: 'text-[#2A2205]/75',
+  blue: {
+    question: 'text-[#08213D]/75',
     optional: '',
-    pill: 'px-3.5 py-2.5 text-[13px] leading-4 focus-visible:outline-[#2A2205]',
-    off: 'bg-[#2A2205]/[0.08] text-[#2A2205]/85',
-    on: 'bg-[#2A2205] text-white',
+    pill: 'px-3.5 py-2.5 text-[13px] leading-4 focus-visible:outline-[#08213D]',
+    off: 'bg-[#08213D]/[0.08] text-[#08213D]/85',
+    on: 'bg-[#08213D] text-white',
   },
 }
 

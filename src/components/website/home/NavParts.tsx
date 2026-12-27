@@ -9,7 +9,7 @@ export const LINKS = [
   { label: 'Examples', href: '#cases' },
   { label: 'Pricing', href: '#pricing' },
 ]
-const focus = 'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2A2205]'
+const focus = 'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#08213D]'
 
 // The logo and name on the left, the links and the button together on the right; the links step aside on small screens.
 export default function NavParts() {
@@ -24,7 +24,7 @@ export default function NavParts() {
         <nav aria-label='Sections' className='flex items-center gap-7 max-lg:hidden'>
           {LINKS.map(l => <a key={l.href} href={l.href} className={`whitespace-nowrap transition-opacity duration-150 hover:opacity-60 ${focus}`}>{l.label}</a>)}
         </nav>
-        <Link href='/app' className='shrink-0 whitespace-nowrap bg-[#2A2205] px-4 py-2.5 text-white transition-transform duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2A2205]'>Open the app</Link>
+        <Link href='/app' className='shrink-0 whitespace-nowrap bg-[#08213D] px-4 py-2.5 text-white transition-transform duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#08213D]'>Open the app</Link>
       </div>
     </>
   )

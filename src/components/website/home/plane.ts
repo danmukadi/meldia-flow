@@ -146,10 +146,10 @@ export function see(cols: number, rows: number, o: Pose, out: Float32Array, dept
   }
 }
 
-// pale green in the light, deep green in the shade
+// pale blue in the light, deep blue in the shade
 export function dot(shade: number, cell: number): { r: number; color: string } {
   const mix = (a: number, b: number) => Math.round(a + (b - a) * Math.min(1, shade * 1.15))
-  return { r: cell * (0.2 + 0.28 * shade), color: `rgb(${mix(112, 6)},${mix(172, 62)},${mix(140, 46)})` }
+  return { r: cell * (0.2 + 0.28 * shade), color: `rgb(${mix(104, 5)},${mix(172, 60)},${mix(228, 112)})` }
 }
 
 // The empty space it has: the panel's width, and from the bottom of the title to the top of the text (Room, in px).

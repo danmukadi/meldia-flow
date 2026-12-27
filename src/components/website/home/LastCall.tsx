@@ -20,9 +20,9 @@ const Line = () => (
 
 export default function LastCall() {
   return (
-    <section id='start' aria-labelledby='start-title' className='bg-[#EFF6F1] bg-[radial-gradient(rgba(11,107,79,0.28)_1px,transparent_1.2px)] bg-center bg-size-[24px_24px] px-6 pb-30 pt-16 text-center text-[#2A2205] sm:px-8 lg:pb-40 lg:pt-32'>
+    <section id='start' aria-labelledby='start-title' className='bg-[#E6F5FB] bg-[radial-gradient(rgba(8,115,160,0.28)_1px,transparent_1.2px)] bg-center bg-size-[24px_24px] px-6 pb-30 pt-16 text-center text-[#08213D] sm:px-8 lg:pb-40 lg:pt-32'>
       <h2 id='start-title' className='mx-auto max-w-[44rem] text-balance font-outfit text-[clamp(2.25rem,5vw,4rem)] font-medium leading-none tracking-[-0.05em]'>See where your next paycheck is going</h2>
-      <p className='mx-auto mt-5 max-w-[30rem] text-pretty font-jetbrains-mono text-sm leading-relaxed text-[#2A2205]/80'>Map it before it lands. It takes a few minutes, and there’s no card to enter.</p>
+      <p className='mx-auto mt-5 max-w-[30rem] text-pretty font-jetbrains-mono text-sm leading-relaxed text-[#08213D]/80'>Map it before it lands. It takes a few minutes, and there’s no card to enter.</p>
 
       <div className='mx-auto mt-36 flex max-w-[76rem] items-center justify-center xl:mt-12'>
         <div inert className='w-[20rem] shrink-0 text-left text-black max-xl:hidden'>

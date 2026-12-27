@@ -31,10 +31,10 @@ export default function EmailLinkForm() {
     return (
       <div className='mt-10 w-full max-w-sm' role='status'>
         <p className='font-sans text-xl font-medium'>Link sent.</p>
-        <p className='mt-2 break-words font-sans text-base leading-relaxed text-[#2A2205]/75'>
+        <p className='mt-2 break-words font-sans text-base leading-relaxed text-[#08213D]/75'>
           Check the inbox for {state.to}, and your spam folder. Open it on your computer.
         </p>
-        <button type='button' onClick={() => setState({ step: 'idle' })} className='mt-3 cursor-pointer py-2 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2A2205]'>
+        <button type='button' onClick={() => setState({ step: 'idle' })} className='mt-3 cursor-pointer py-2 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#08213D]'>
           Use a different email
         </button>
       </div>
@@ -43,7 +43,7 @@ export default function EmailLinkForm() {
 
   return (
     <form onSubmit={submit} noValidate className='mt-10 w-full max-w-sm text-left'>
-      <label htmlFor='email-link' className='block text-xs font-jetbrains-mono font-extralight text-[#2A2205]/75'>
+      <label htmlFor='email-link' className='block text-xs font-jetbrains-mono font-extralight text-[#08213D]/75'>
         Your email
       </label>
       {/* for bots: off-screen, skipped by the keyboard and screen readers */}
@@ -62,13 +62,13 @@ export default function EmailLinkForm() {
           onChange={(e) => { setEmail(e.target.value); if (state.error) setState({ step: 'idle' }) }}
           aria-invalid={!!state.error}
           aria-describedby={state.error ? 'email-link-error' : undefined}
-          className='w-full rounded-none border-b border-[#2A2205]/30 bg-transparent pb-2 font-outfit text-lg text-[#2A2205] outline-none transition-colors placeholder:text-[#2A2205]/40 focus:border-[#2A2205] aria-invalid:border-[#A32A12]'
+          className='w-full rounded-none border-b border-[#08213D]/30 bg-transparent pb-2 font-outfit text-lg text-[#08213D] outline-none transition-colors placeholder:text-[#08213D]/40 focus:border-[#08213D] aria-invalid:border-[#A32A12]'
         />
-        <HeardFrom look='gold' value={heardFrom} onChange={setHeardFrom} />
+        <HeardFrom look='blue' value={heardFrom} onChange={setHeardFrom} />
         <button
           type='submit'
           disabled={state.step === 'sending'}
-          className='cursor-pointer rounded-full bg-[#2A2205] px-6 py-3 font-outfit text-base text-white transition-[transform,opacity] duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2A2205] disabled:cursor-wait disabled:opacity-60'
+          className='cursor-pointer rounded-full bg-[#08213D] px-6 py-3 font-outfit text-base text-white transition-[transform,opacity] duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#08213D] disabled:cursor-wait disabled:opacity-60'
         >
           {state.step === 'sending' ? 'Sending…' : 'Email me the link'}
         </button>

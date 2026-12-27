@@ -38,7 +38,7 @@ const HTML = `<div style="background:#f6f6f7;padding:32px 16px;font-family:-appl
     <img src="${SITE_URL}/logo/meldia-flow-logo.png" alt="Meldia Flow" height="36" style="display:block;height:36px;width:auto">
     <h1 style="margin:28px 0 12px;font-size:24px;line-height:1.25;color:#000000">Here’s your link to Meldia Flow</h1>
     <p style="margin:0 0 24px;font-size:16px;line-height:1.6;color:#52525b">Meldia Flow works best on a laptop or desktop, with a mouse or trackpad. Open it when you’re at yours.</p>
-    <a href="${SITE_URL}/app" style="display:inline-block;background:#ffc700;color:#000000;text-decoration:none;font-weight:600;font-size:16px;padding:12px 24px;border-radius:999px">Open Meldia Flow</a>
+    <a href="${SITE_URL}/app" style="display:inline-block;background:#0d6efd;color:#ffffff;text-decoration:none;font-weight:600;font-size:16px;padding:12px 24px;border-radius:999px">Open Meldia Flow</a>
     <p style="margin:28px 0 0;font-size:14px;line-height:1.5;color:#71717a">Or paste this into your browser:<br>${SITE_URL}/app</p>
     <p style="margin:28px 0 0;font-size:12px;line-height:1.5;color:#a1a1aa">You’re getting this because someone asked us to email this link to this address. If that wasn’t you, ignore this email. We won’t send anything else.</p>
   </div>

@@ -35,7 +35,7 @@ export function MemberCard({ onSubscribe, lead, notice }: { onSubscribe: (plan: 
   const [yearly, setYearly] = useState(false)
   return (
     <div className={`relative flex flex-col rounded-2xl bg-black dark:bg-gray-950 dark:ring-1 dark:ring-gray-700 p-6 text-white shadow-xl ${lead ? '' : 'sm:-my-2 sm:py-8'}`}>
-      <span className='absolute -top-3 left-6 rounded-full bg-mygold px-3 py-1 text-xs font-outfit text-black'>Best value</span>
+      <span className='absolute -top-3 left-6 rounded-full bg-blue px-3 py-1 text-xs font-outfit text-white'>Best value</span>
       <p className='text-sm font-outfit text-gray-400'>Member</p>
       <p className='mt-1 flex items-baseline gap-1.5'>
         <span className='font-sans-flex text-4xl font-medium tabular-nums tracking-tight'>${yearly ? PRICING.yearly.price : PRICING.monthly.price}</span>
@@ -65,7 +65,7 @@ export function MemberCard({ onSubscribe, lead, notice }: { onSubscribe: (plan: 
         <button
           type='button'
           onClick={() => onSubscribe(yearly ? 'yearly' : 'monthly')}
-          className='w-full rounded-full bg-mygold py-3 text-sm font-outfit font-medium text-black transition-colors hover:bg-white cursor-pointer'
+          className='w-full rounded-full bg-blue py-3 text-sm font-outfit font-medium text-white transition-colors hover:bg-white hover:text-black cursor-pointer'
         >
           Subscribe
         </button>

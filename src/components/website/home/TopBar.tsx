@@ -6,7 +6,7 @@ import ScrollBar from './ScrollBar'
 export default function TopBar() {
   return (
     <>
-      <header className='mx-auto flex h-16 w-full max-w-[60rem] shrink-0 items-center justify-between font-geist-mono text-sm text-[#2A2205] lg:px-4'>
+      <header className='mx-auto flex h-16 w-full max-w-[60rem] shrink-0 items-center justify-between font-geist-mono text-sm text-[#08213D] lg:px-4'>
         <NavParts />
       </header>
       <ScrollBar />

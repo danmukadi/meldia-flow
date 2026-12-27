@@ -9,7 +9,7 @@ export const COIN = { x: 0.77, y: 0.63, r: 0.155 } // its middle, across and dow
 export const LEVELS = 8 // shades of each
 const mix = (a: number[], b: number[], k: number) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(',')})`
 const steps = Array.from({ length: LEVELS }, (_, i) => i / (LEVELS - 1))
-export const COLORS = [...steps.map(k => mix([52, 146, 110], [226, 246, 233], k)), ...steps.map(k => mix([168, 128, 30], [255, 226, 128], k))] // the plane's, then the coin's
+export const COLORS = [...steps.map(k => mix([86, 156, 214], [226, 242, 255], k)), ...steps.map(k => mix([214, 158, 24], [255, 218, 74], k))] // the plane's, then the coin's
 
 export type Dots = { x: number; y: number; r: number }[][] // by colour
 export type Picture = { cols: number; rows: number; cell: number; plane: Float32Array; coin: Float32Array; depth: Float32Array; n: number }

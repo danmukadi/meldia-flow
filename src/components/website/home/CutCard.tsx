@@ -6,8 +6,8 @@ export const cut = (c: string) => `polygon(${c} 0, calc(100% - ${c}) 0, 100% ${c
 
 export default function CutCard({ className = '', children }: { className?: string; children?: ReactNode }) {
   return (
-    <div className={`grid bg-[#7A6E45] p-px ${className}`} style={{ clipPath: cut('1rem') }}>
-      <div className='grid bg-[#2A2205] text-white' style={{ clipPath: cut('calc(1rem - 0.4px)') }}>{children}</div>
+    <div className={`grid bg-[#47698F] p-px ${className}`} style={{ clipPath: cut('1rem') }}>
+      <div className='grid bg-[#08213D] text-white' style={{ clipPath: cut('calc(1rem - 0.4px)') }}>{children}</div>
     </div>
   )
 }

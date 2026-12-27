@@ -21,7 +21,7 @@ export default function ScrollBar() {
       <div ref={line} aria-hidden className='-mt-px h-px shrink-0' />
       <div
         inert={!shown}
-        className={`fixed inset-x-0 top-0 z-50 flex h-14 items-center justify-between border-b border-[#2A2205]/15 bg-white px-4 font-geist-mono text-sm text-[#2A2205] transition-[translate,visibility] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none sm:px-8 ${shown ? '' : 'invisible -translate-y-full'}`}
+        className={`fixed inset-x-0 top-0 z-50 flex h-14 items-center justify-between border-b border-[#08213D]/15 bg-white px-4 font-geist-mono text-sm text-[#08213D] transition-[translate,visibility] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none sm:px-8 ${shown ? '' : 'invisible -translate-y-full'}`}
       >
         <NavParts />
       </div>

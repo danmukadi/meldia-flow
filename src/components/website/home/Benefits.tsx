@@ -50,7 +50,7 @@ export default function Benefits() {
   const scale = phone ? Math.min(0.4, down / (part === 'incomes' ? 1060 : 520)) : Math.min(0.42, (w - 2 * beside) / WIDTH, down / HEIGHT)
 
   return (
-    <section ref={section} id='benefits' aria-labelledby='benefits-title' className='relative h-[76svh] min-h-[37rem] sm:max-[64.0625rem]:min-h-[44rem] overflow-hidden bg-[#FDF8E8] bg-[radial-gradient(rgba(150,110,0,0.28)_1px,transparent_1.2px)] bg-center bg-size-[24px_24px]'>
+    <section ref={section} id='benefits' aria-labelledby='benefits-title' className='relative h-[76svh] min-h-[37rem] sm:max-[64.0625rem]:min-h-[44rem] overflow-hidden bg-[#FFF5D6] bg-[radial-gradient(rgba(150,110,0,0.28)_1px,transparent_1.2px)] bg-center bg-size-[24px_24px]'>
       <div className='absolute right-6 top-6 flex flex-col items-end text-right sm:right-8 sm:top-8'>
         <div className='flex items-center gap-2 font-jetbrains-mono text-xs'>
           <span aria-hidden className='h-[15px] w-[15px]'>{on && <CheckerLoader />}</span>
@@ -61,7 +61,7 @@ export default function Benefits() {
           </span>
           <p className='text-black'>Benefits</p>
         </div>
-        <h2 id='benefits-title' className='mt-3 font-outfit text-3xl font-medium leading-none tracking-[-0.05em] text-[#2A2205] lg:text-[2.75rem]'>See your money clearly</h2>
+        <h2 id='benefits-title' className='mt-3 font-outfit text-3xl font-medium leading-none tracking-[-0.05em] text-[#08213D] lg:text-[2.75rem]'>See your money clearly</h2>
       </div>
 
       {/* on a phone the board is seen close up, so it fades out before it reaches the title, and behind the dark card */}
@@ -79,16 +79,16 @@ export default function Benefits() {
       {/* the card, bottom left (all along the bottom on a small screen) */}
       <CutCard className='absolute inset-x-4 bottom-4 min-h-[12.5rem] sm:inset-x-8 sm:bottom-8 sm:min-h-0 min-[64.0625rem]:left-8 min-[64.0625rem]:right-auto min-[64.0625rem]:min-h-[max(66%,26rem)] min-[64.0625rem]:w-[20vw] min-[64.0625rem]:max-w-[20rem]'>
         <div className='flex flex-col p-5 sm:max-[64.0625rem]:flex-row sm:max-[64.0625rem]:items-center sm:max-[64.0625rem]:gap-6 xl:p-6'>
-          <p className='font-geist-mono text-xs text-[#FFD65A]'>{at + 1} / {BENEFITS.length}</p>
+          <p className='font-geist-mono text-xs text-[#9CC5FF]'>{at + 1} / {BENEFITS.length}</p>
           <div key={title} aria-live='polite' className='mt-3 transition-[opacity,translate] duration-400 max-sm:pb-4 sm:max-[64.0625rem]:mt-0 sm:max-[64.0625rem]:flex-1 ease-out starting:translate-y-2 starting:opacity-0 motion-reduce:transition-none min-[64.0625rem]:mt-auto'>
             <h3 className='text-balance font-sans text-2xl font-medium leading-[1.08] tracking-[-0.03em] xl:text-[2rem]'>{title}</h3>
             <p className='mt-2 text-pretty font-geist-mono text-[13px] leading-relaxed min-[64.0625rem]:mt-3 min-[64.0625rem]:text-xs text-white/75 xl:text-[13px]'>{text}</p>
           </div>
-          <button type='button' onClick={() => setAt((at + 1) % BENEFITS.length)} className='w-full shrink-0 cursor-pointer bg-white py-3 max-sm:mt-auto sm:max-[64.0625rem]:w-44 font-geist-mono text-sm text-[#2A2205] transition-[transform,background-color] duration-150 hover:bg-[#FFD65A] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white min-[64.0625rem]:mt-8'>Next benefit</button>
+          <button type='button' onClick={() => setAt((at + 1) % BENEFITS.length)} className='w-full shrink-0 cursor-pointer bg-white py-3 max-sm:mt-auto sm:max-[64.0625rem]:w-44 font-geist-mono text-sm text-[#08213D] transition-[transform,background-color] duration-150 hover:bg-[#9CC5FF] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white min-[64.0625rem]:mt-8'>Next benefit</button>
         </div>
       </CutCard>
 
-      <p className='absolute bottom-8 right-8 max-w-[13rem] text-right font-jetbrains-mono text-[13px] leading-relaxed text-[#2A2205]/75 max-[64.0625rem]:hidden'>What changes once your income, bills and savings sit on one board.</p>
+      <p className='absolute bottom-8 right-8 max-w-[13rem] text-right font-jetbrains-mono text-[13px] leading-relaxed text-[#08213D]/75 max-[64.0625rem]:hidden'>What changes once your income, bills and savings sit on one board.</p>
     </section>
   )
 }

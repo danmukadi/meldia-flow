@@ -2,7 +2,7 @@ import Link from 'next/link'
 import FooterMoney from './FooterMoney'
 import { LINKS } from './NavParts'
 
-// The foot of the page, in the banner's deep green so the page ends the way it starts. Its top corners are cut off at an
+// The foot of the page, in the banner's deep blue so the page ends the way it starts. Its top corners are cut off at an
 // angle, and it sits up over the last section so the dotted board shows behind the cuts. The name, what the app is and
 // the links on the left, a paper plane and a coin made of dots on the right, and along the bottom who it's by with the
 // privacy policy and terms. The links are the navbar's (NavParts.tsx).
@@ -12,7 +12,7 @@ const LINK = 'py-2 underline-offset-4 hover:underline focus-visible:outline-2 fo
 export default function Footer() {
   return (
     <footer
-      className='relative -mt-14 flex flex-col bg-[#0B6B4F] px-6 pt-16 font-geist-mono text-sm text-white sm:px-12 lg:min-h-[42rem] lg:px-16 lg:pt-24'
+      className='relative -mt-14 flex flex-col bg-[#064F8C] px-6 pt-16 font-geist-mono text-sm text-white sm:px-12 lg:min-h-[42rem] lg:px-16 lg:pt-24'
       style={{ clipPath: `polygon(${CUT} 0, calc(100% - ${CUT}) 0, 100% ${CUT}, 100% 100%, 0 100%, 0 ${CUT})` }}
     >
       <div className='mx-auto grid w-full max-w-[80rem] flex-1 items-center gap-10 pb-16 lg:grid-cols-2 lg:gap-12 lg:pb-20 xl:grid-cols-[1fr_minmax(0,40rem)]'>

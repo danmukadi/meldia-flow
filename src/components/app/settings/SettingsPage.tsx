@@ -131,7 +131,7 @@ function Upgrade({ subscribe }: { subscribe: SettingsActions['subscribe'] }) {
               setStatus('Opening checkout…')
               setStatus((await subscribe(plan)) ?? 'Opening checkout…')
             }}
-            className={`${pill} bg-mygold px-6 py-3 font-medium text-black hover:bg-black hover:text-white dark:hover:bg-gray-200 dark:hover:text-black`}
+            className={`${pill} bg-blue px-6 py-3 font-medium text-white hover:bg-black hover:text-white dark:hover:bg-gray-200 dark:hover:text-black`}
           >
             Subscribe
           </button>

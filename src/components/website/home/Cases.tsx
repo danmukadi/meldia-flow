@@ -75,10 +75,10 @@ export default function Cases() {
   }, [at, on, held, picked])
 
   const go = (to: number) => { setPicked(true); setAt((to + CASES.length) % CASES.length) }
-  const step = 'flex h-11 w-11 cursor-pointer items-center justify-center border border-[#2A2205]/30 text-xl transition-[transform,border-color] duration-150 hover:border-[#2A2205] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2A2205]'
+  const step = 'flex h-11 w-11 cursor-pointer items-center justify-center border border-[#08213D]/30 text-xl transition-[transform,border-color] duration-150 hover:border-[#08213D] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#08213D]'
 
   return (
-    <section ref={section} id='cases' aria-labelledby='cases-title' className='bg-white px-4 pb-16 pt-4 text-[#2A2205] sm:px-8 lg:pb-32 lg:pt-8'>
+    <section ref={section} id='cases' aria-labelledby='cases-title' className='bg-white px-4 pb-16 pt-4 text-[#08213D] sm:px-8 lg:pb-32 lg:pt-8'>
       <div className='mx-auto max-w-[84rem]' onPointerEnter={e => { if (e.pointerType === 'mouse') setHeld(true) }} onPointerLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}>
         <div className='flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between'>
           <div>
@@ -94,7 +94,7 @@ export default function Cases() {
             </div>
             <h2 id='cases-title' className='mt-3 font-outfit text-3xl font-medium leading-none tracking-[-0.05em] lg:text-[2.75rem]'>Build your strongest system</h2>
           </div>
-          <p className='max-w-[24rem] text-pretty font-jetbrains-mono text-[13px] leading-relaxed text-[#2A2205]/75 lg:text-right'>The same income, before and after it’s mapped out and put to work.</p>
+          <p className='max-w-[24rem] text-pretty font-jetbrains-mono text-[13px] leading-relaxed text-[#08213D]/75 lg:text-right'>The same income, before and after it’s mapped out and put to work.</p>
         </div>
 
         <div className='mt-8 grid gap-4 lg:grid-cols-2 lg:mt-10 lg:gap-6'>
@@ -105,7 +105,7 @@ export default function Cases() {
           {CASES.map((c, i) => (
             <div key={c.who} aria-hidden={i !== at} className={words(i === at)}>
               <h3 className='font-outfit text-2xl font-medium leading-tight tracking-[-0.03em] lg:text-3xl'>{c.who}</h3>
-              <p className='mt-2 text-pretty font-jetbrains-mono text-sm leading-relaxed text-[#2A2205]/80'>{c.story}</p>
+              <p className='mt-2 text-pretty font-jetbrains-mono text-sm leading-relaxed text-[#08213D]/80'>{c.story}</p>
             </div>
           ))}
         </div>
@@ -115,8 +115,8 @@ export default function Cases() {
           <button type='button' aria-label='Next case' onClick={() => go(at + 1)} className={step}><i aria-hidden className='bx bx-right-arrow-alt' /></button>
           <div className='ml-2 flex'>
             {CASES.map((c, i) => (
-              <button key={c.who} type='button' aria-label={c.who} aria-pressed={i === at} onClick={() => go(i)} className='flex h-11 w-9 cursor-pointer items-center justify-center focus-visible:outline-2 focus-visible:outline-[#2A2205]'>
-                <span className={`h-2.5 w-2.5 transition-colors duration-200 ${i === at ? 'bg-[#0B6B4F]' : 'bg-[#2A2205]/25'}`} />
+              <button key={c.who} type='button' aria-label={c.who} aria-pressed={i === at} onClick={() => go(i)} className='flex h-11 w-9 cursor-pointer items-center justify-center focus-visible:outline-2 focus-visible:outline-[#08213D]'>
+                <span className={`h-2.5 w-2.5 transition-colors duration-200 ${i === at ? 'bg-blue' : 'bg-[#08213D]/25'}`} />
               </button>
             ))}
           </div>

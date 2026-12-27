@@ -15,7 +15,7 @@ import CutCard from './CutCard'
 import { useOnScreen } from './OnScreen'
 import './simulation.css'
 
-// How it works, as a simulation of a flow: about three quarters of a screen, edge to edge, in a very pale tint of the banner and plane's green, dotted
+// How it works, as a simulation of a flow: about three quarters of a screen, edge to edge, in a very pale sky blue, dotted
 // like a drawing board. The app's own cards arrive one step at a time and connect, while the dark card, bottom right,
 // says what's happening. Above the title, top left, a row is set like the app's Command Center (command-center/StatusStrip.tsx).
 //
@@ -128,7 +128,7 @@ export default function Simulation() {
   const y = (wide ? (h + 60) / 2 : (head + h - foot) / 2) - my * scale
 
   return (
-    <section ref={section} id='how' aria-labelledby='simulation' className='relative h-[76svh] min-h-[37rem] sm:max-[64.0625rem]:min-h-[44rem] overflow-hidden bg-[#EFF6F1] bg-[radial-gradient(rgba(11,107,79,0.28)_1px,transparent_1.2px)] bg-center bg-size-[24px_24px]'>
+    <section ref={section} id='how' aria-labelledby='simulation' className='relative h-[76svh] min-h-[37rem] sm:max-[64.0625rem]:min-h-[44rem] overflow-hidden bg-[#E6F5FB] bg-[radial-gradient(rgba(8,115,160,0.28)_1px,transparent_1.2px)] bg-center bg-size-[24px_24px]'>
       {/* on a phone the board is seen close up, so it fades out before it reaches the title, and behind the dark card */}
       <div className='absolute inset-0 max-sm:[mask-image:linear-gradient(transparent_100px,black_132px,black_calc(100%-80px),transparent_calc(100%-40px))]'>
       <div inert className='absolute left-0 top-0 origin-top-left text-black transition-transform duration-700 ease-[cubic-bezier(0.77,0,0.175,1)] motion-reduce:transition-none' style={{ width: WIDTH, height: HEIGHT, transform: `translate(${x}px, ${y}px) scale(${scale})` }}>
@@ -165,13 +165,13 @@ export default function Simulation() {
         </span>
         <p className='text-black'>Flow Simulation</p>
       </div>
-      <h2 id='simulation' className='mt-3 font-outfit text-3xl font-medium leading-none tracking-[-0.05em] text-[#2A2205] lg:text-[2.75rem]'>How it works</h2>
+      <h2 id='simulation' className='mt-3 font-outfit text-3xl font-medium leading-none tracking-[-0.05em] text-[#08213D] lg:text-[2.75rem]'>How it works</h2>
       </div>
 
       {/* the card, bottom right (all along the bottom on a small screen) */}
       <CutCard className='absolute inset-x-4 bottom-4 min-h-[12.5rem] sm:inset-x-8 sm:bottom-8 sm:min-h-0 min-[64.0625rem]:left-auto min-[64.0625rem]:right-8 min-[64.0625rem]:min-h-[max(66%,26rem)] min-[64.0625rem]:w-[20vw] min-[64.0625rem]:max-w-[20rem]'>
         <div className='flex flex-col p-5 sm:max-[64.0625rem]:flex-row sm:max-[64.0625rem]:items-center sm:max-[64.0625rem]:gap-6 xl:p-6'>
-          <p className='font-geist-mono text-xs text-[#FFD65A]'>{step + 1} / {STEPS.length}</p>
+          <p className='font-geist-mono text-xs text-[#9CC5FF]'>{step + 1} / {STEPS.length}</p>
           {/* in the card's empty half on a big screen; small, beside the count, on the others */}
           <div aria-hidden className='shrink-0 max-sm:absolute max-sm:right-5 max-sm:top-4 min-[64.0625rem]:mx-auto min-[64.0625rem]:mt-auto' style={{ width: wide ? 104 : 44, height: wide ? 104 : 44 }}>
             {on && <Sterling ref={sterling} size={wide ? 104 : 44} gaze={wide ? 'left' : undefined} thinking={running} />}
@@ -180,11 +180,11 @@ export default function Simulation() {
             <h3 className='text-balance font-sans text-2xl font-medium leading-[1.08] tracking-[-0.03em] xl:text-[2rem]'>{words.title}</h3>
             <p className='mt-2 text-pretty font-geist-mono text-[13px] leading-relaxed min-[64.0625rem]:mt-3 min-[64.0625rem]:text-xs text-white/75 xl:text-[13px]'>{words.text}</p>
           </div>
-          <button type='button' onClick={() => go((step + 1) % STEPS.length)} className='w-full shrink-0 cursor-pointer bg-white py-3 max-sm:mt-auto sm:max-[64.0625rem]:w-44 font-geist-mono text-sm text-[#2A2205] transition-[transform,background-color] duration-150 hover:bg-[#FFD65A] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white min-[64.0625rem]:mt-8'>{step < LAST ? 'Next step' : 'Start over'}</button>
+          <button type='button' onClick={() => go((step + 1) % STEPS.length)} className='w-full shrink-0 cursor-pointer bg-white py-3 max-sm:mt-auto sm:max-[64.0625rem]:w-44 font-geist-mono text-sm text-[#08213D] transition-[transform,background-color] duration-150 hover:bg-[#9CC5FF] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white min-[64.0625rem]:mt-8'>{step < LAST ? 'Next step' : 'Start over'}</button>
         </div>
       </CutCard>
 
-      <p className='absolute bottom-8 left-8 max-w-[13rem] font-jetbrains-mono text-[13px] leading-relaxed text-[#2A2205]/75 max-[64.0625rem]:hidden'>Add what comes in and goes out, connect it, and run your system.</p>
+      <p className='absolute bottom-8 left-8 max-w-[13rem] font-jetbrains-mono text-[13px] leading-relaxed text-[#08213D]/75 max-[64.0625rem]:hidden'>Add what comes in and goes out, connect it, and run your system.</p>
     </section>
   )
 }

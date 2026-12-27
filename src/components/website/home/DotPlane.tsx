@@ -9,8 +9,8 @@ import { dot, ease, fitted, flight, GAP, LONG, middles, nose, PIECES, see, TILT,
 // It keeps to the empty space between the title and the text, measured on the page (data-above and data-below there).
 // Rests while it's off screen; with "reduce motion" the plane is already there, with its trail.
 
-const FAINT = 'rgba(120, 90, 0, 0.17)'
-const TRAIL = '#0B6B4F'
+const FAINT = 'rgba(6, 90, 160, 0.2)'
+const TRAIL = '#064F8C'
 const FOLD_AT = 1.5, OFF_AT = 4.1, FLIGHT = 2.9 // seconds: the whole arrival takes 7
 const OPENING = 2.4
 const part = (q: number, from: number, to: number) => ease((q - from) / (to - from))
@@ -89,7 +89,7 @@ export default function DotPlane({ className }: { className?: string }) {
       }
 
       if (named > 0) {
-        ctx.fillStyle = '#2A2205'
+        ctx.fillStyle = '#08213D'
         ctx.font = `${w < 640 ? 10 : 13}px ${mono}`
         ctx.textAlign = 'center'
         PIECES.forEach((p, i) => {
@@ -192,7 +192,7 @@ export default function DotPlane({ className }: { className?: string }) {
         type='button'
         aria-label={open ? 'Fold it back into a plane' : 'Unfold the plane'}
         onClick={() => setOpen(o => !o)}
-        className={`absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#2A2205] ${open ? 'left-1/2 top-(--middle) h-(--oh) w-(--ow)' : 'left-(--x) top-(--y) h-(--h) w-(--w)'}`}
+        className={`absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#08213D] ${open ? 'left-1/2 top-(--middle) h-(--oh) w-(--ow)' : 'left-(--x) top-(--y) h-(--h) w-(--w)'}`}
       />
     </div>
   )

@@ -10,7 +10,7 @@ import { dot, ease, LONG, nose, see, TILT, YAW } from './plane'
 
 const CELL = 320 / 88 // the hero's grid, which the panel's faint dots sit on too (Pricing.tsx)
 const FLIGHT = 3.6 // seconds
-const TRAIL = '#0B6B4F'
+const TRAIL = '#064F8C'
 
 export default function PricingPlane() {
   const canvas = useRef<HTMLCanvasElement>(null)

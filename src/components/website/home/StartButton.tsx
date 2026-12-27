@@ -19,7 +19,7 @@ export default function StartButton() {
         href='/app'
         onPointerEnter={e => { if (e.pointerType === 'mouse') hop() }}
         onFocus={e => { if (e.currentTarget.matches(':focus-visible')) hop() }}
-        className='block bg-[#2A2205] px-8 py-4 font-geist-mono text-base text-white transition-[transform,background-color] duration-150 hover:bg-[#0B6B4F] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2A2205]'
+        className='block bg-[#08213D] px-8 py-4 font-geist-mono text-base text-white transition-[transform,background-color] duration-150 hover:bg-[#0D6EFD] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#08213D]'
       >
         Map your flow, free
       </Link>

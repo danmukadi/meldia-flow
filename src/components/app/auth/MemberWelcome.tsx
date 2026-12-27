@@ -33,7 +33,7 @@ export function MemberWelcomeCard({ onOpenApp, onClose }: { onOpenApp: () => voi
           </li>
         ))}
       </ul>
-      <button type='button' onClick={onOpenApp} className='mt-6 w-full rounded-full bg-mygold py-3 text-sm font-outfit font-medium text-black transition-colors hover:bg-black hover:text-white dark:hover:bg-gray-200 dark:hover:text-black cursor-pointer'>
+      <button type='button' onClick={onOpenApp} className='mt-6 w-full rounded-full bg-blue py-3 text-sm font-outfit font-medium text-white transition-colors hover:bg-black hover:text-white dark:hover:bg-gray-200 dark:hover:text-black cursor-pointer'>
         Back to my system
       </button>
       <button type='button' onClick={onClose} className='mt-3 text-sm font-light font-outfit text-gray-400 dark:text-gray-500 transition-colors hover:text-black dark:hover:text-gray-200 cursor-pointer'>
