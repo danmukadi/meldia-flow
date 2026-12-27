@@ -4,6 +4,7 @@ import { ContactAsk, contactAddress, LegalArticle, LegalLink, LegalList, LegalSe
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description: 'What Meldia Flow keeps about you, why, and how to download or delete it.',
+  alternates: { canonical: '/privacy' },
 }
 
 export default function PrivacyPage() {

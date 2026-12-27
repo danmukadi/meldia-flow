@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "boxicons/css/boxicons.min.css"; // icon font for the `bx bx-*` classes
 import "./globals.css";
+import { SITE } from "@/lib/site";
 
 // Fonts are bundled from src/fonts (no Google Fonts request). All are variable
 // fonts, so one file covers every weight. The CSS variable names are prefixed
@@ -43,11 +44,15 @@ const outfit = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
   title: {
     default: "Meldia Flow",
     template: "%s · Meldia Flow",
   },
   description: "Map how your money moves, find the leaks, and get light suggestions to improve your cash flow. Powered by Meldia.",
+  // how a shared link looks; the picture is opengraph-image.png, next to this file
+  openGraph: { siteName: "Meldia Flow", type: "website", locale: "en_US" },
+  twitter: { card: "summary_large_image" },
 };
 
 // Shared by both sides of the project: the marketing website in (website)

@@ -4,6 +4,7 @@ import { ContactAsk, contactAddress, LegalArticle, LegalLink, LegalSection, REFU
 export const metadata: Metadata = {
   title: 'Terms of Service',
   description: 'The agreement for using Meldia Flow: what the app is, accounts, membership, and the limits of a result.',
+  alternates: { canonical: '/terms' },
 }
 
 export default function TermsPage() {

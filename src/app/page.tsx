@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import Cases from '@/components/website/home/Cases'
 import Banner from '@/components/website/home/Banner'
@@ -10,12 +11,33 @@ import Pricing from '@/components/website/home/Pricing'
 import Simulation from '@/components/website/home/Simulation'
 import TopBar from '@/components/website/home/TopBar'
 import WhatIs from '@/components/website/home/WhatIs'
+import { PRICING } from '@/lib/pricing'
+import { SITE } from '@/lib/site'
 
 // The homepage. It sits outside the (website) layout because it has its own navbar and footer. Its parts are in
 // src/components/website/home.
 //
 // Top to bottom: the banner, the top bar and the hero, what Meldia Flow is, How it works, Benefits, Features, example
 // cases, Pricing, a last call to action and the footer. Square corners everywhere, except on the app's own cards.
+
+export const metadata: Metadata = {
+  title: { absolute: 'Cash Flow Flowchart for Your Personal Finances | Meldia Flow' },
+  alternates: { canonical: '/' },
+}
+
+// What the page is about, spelled out for search engines (schema.org). Only what's true and on the page: no ratings.
+const offer = (name: string, price: number) => ({ '@type': 'Offer', name, price, priceCurrency: PRICING.currency })
+const ABOUT = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Meldia Flow',
+  url: `${SITE}/`,
+  description: 'A flowchart for your finances: map your income, bills and savings on one board and see where your money goes.',
+  applicationCategory: 'FinanceApplication',
+  operatingSystem: 'Any, in a web browser on a laptop or desktop',
+  offers: [offer('Free', 0), offer('Monthly', PRICING.monthly.price), offer('Yearly', PRICING.yearly.price)],
+  publisher: { '@type': 'Organization', name: 'Meldia LLC', url: 'https://www.meldia.app' },
+}
 
 // the panel's corners are cut off at an angle
 const CUT = '1.5rem'
@@ -28,6 +50,7 @@ const BUTTON = 'pointer-events-auto border px-2.5 py-3.5 sm:px-6 sm:py-3.5 trans
 export default function HomePage() {
   return (
     <>
+    <script type='application/ld+json' dangerouslySetInnerHTML={{ __html: JSON.stringify(ABOUT).replace(/</g, '\\u003c') }} />
     {/* a link to a section stops short of the top, where the bar is (! as globals.css sets its own) */}
     <main className='min-h-svh bg-white [&_section]:scroll-mt-14!'>
       {/* the banner, the bar and the panel fill the first screen together */}
