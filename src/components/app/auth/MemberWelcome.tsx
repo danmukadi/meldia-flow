@@ -21,7 +21,7 @@ export function MemberWelcomeCard({ onOpenApp, onClose }: { onOpenApp: () => voi
   return (
     <div className='w-[420px] rounded-2xl bg-white dark:bg-gray-900 p-8 text-center shadow-xl'>
       <div className='flex justify-center pt-3'>
-        <Goldie size={72} />
+        <Goldie size={72} arrive='flip' />
       </div>
       <p className='mt-6 text-3xl font-outfit text-black dark:text-gray-200'>You’re a member!</p>
       <p className='mt-2 text-sm font-light font-outfit leading-relaxed text-gray-500 dark:text-gray-400'>Thank you for backing Meldia Flow. Here’s what just opened up.</p>

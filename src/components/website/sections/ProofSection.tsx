@@ -1,5 +1,4 @@
-import Goldie from '@/components/app/Goldie'
-import VoiceBars from '@/components/app/sidebar/VoiceBars'
+import GoldieTalking from '@/components/app/sidebar/GoldieTalking'
 import BeforeAfter from './BeforeAfter'
 import ExampleSystem from './ExampleSystem'
 
@@ -30,10 +29,7 @@ export default function ProofSection() {
           <p data-reveal='rise' className='mb-8 max-[769px]:hidden text-center text-sm font-jetbrains-mono uppercase tracking-widest text-red-500'>Before</p>
           {/* what the results would say, in Goldie's voice */}
           <div data-reveal='rise' data-delay='1' className='mx-auto mb-12 w-full max-w-sm'>
-            <div className='flex items-center gap-3'>
-              <Goldie size={28} />
-              <VoiceBars />
-            </div>
+            <GoldieTalking />
             <p className='mt-5 text-sm font-light font-outfit text-gray-400'>Top issue</p>
             <p className='mt-1 text-2xl font-outfit leading-tight text-black dark:text-gray-200'>You’ll be <span className='text-red-500'>$750</span> short before your next paycheck.</p>
           </div>
@@ -42,10 +38,7 @@ export default function ProofSection() {
         after={<>
           <p data-reveal='rise' className='mb-8 max-[769px]:hidden text-center text-sm font-jetbrains-mono uppercase tracking-widest text-green-500'>After</p>
           <div data-reveal='rise' data-delay='1' className='mx-auto mb-12 w-full max-w-sm'>
-            <div className='flex items-center gap-3'>
-              <Goldie size={28} />
-              <VoiceBars />
-            </div>
+            <GoldieTalking />
             <p className='mt-5 text-sm font-light font-outfit text-gray-400'>All clear</p>
             <p className='mt-1 text-2xl font-outfit leading-tight text-black dark:text-gray-200'>Bills paid, $200 saved, and <span className='text-green-500'>$170</span> still yours this month.</p>
           </div>

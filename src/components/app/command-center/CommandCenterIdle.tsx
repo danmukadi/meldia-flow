@@ -14,7 +14,8 @@ export default function CommandCenterIdle({ hasSystem }: CommandCenterIdleProps)
     // with a starting message under her
     <div className="relative flex h-[420px] flex-col items-center justify-center gap-4 bg-white dark:bg-gray-900 rounded-lg shadow-md px-8 text-center">
       <div data-no-drag>
-        <Goldie size={28} />
+        {/* asleep until there's a system, as in the sidebar */}
+        <Goldie key={hasSystem ? 'awake' : 'asleep'} size={28} arrive={hasSystem ? undefined : 'sleep'} />
       </div>
       <div>
         <p className="text-sm font-outfit text-black dark:text-gray-200">Let&apos;s get your system started</p>

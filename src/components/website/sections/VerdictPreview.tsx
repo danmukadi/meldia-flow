@@ -1,6 +1,5 @@
-import Goldie from '@/components/app/Goldie'
 import { FindingCard } from '@/components/app/sidebar/ResultsPanel'
-import VoiceBars from '@/components/app/sidebar/VoiceBars'
+import GoldieTalking from '@/components/app/sidebar/GoldieTalking'
 import type { Finding } from '@/lib/flow/results'
 
 // A sample of the app's results: Goldie speaking, the top issue, and one concern (the same card as the
@@ -15,10 +14,7 @@ const CONCERN: Finding = {
 export default function VerdictPreview() {
   return (
     <div className='pointer-events-none w-full max-w-sm select-none'>
-      <div className='flex items-center gap-3'>
-        <Goldie size={28} />
-        <VoiceBars />
-      </div>
+      <GoldieTalking />
       <p className='mt-5 text-sm font-light font-outfit text-gray-400'>Top issue</p>
       <p className='mt-1 text-2xl font-outfit leading-tight text-black dark:text-gray-200'>You’re spending $320 more than you earn.</p>
       <div className='mt-4'>

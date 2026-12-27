@@ -7,6 +7,7 @@ import DotPlane from '@/components/website/home/DotPlane'
 import Features from '@/components/website/home/Features'
 import Footer from '@/components/website/home/Footer'
 import LastCall from '@/components/website/home/LastCall'
+import Opening from '@/components/website/home/Opening'
 import Pricing from '@/components/website/home/Pricing'
 import Simulation from '@/components/website/home/Simulation'
 import TopBar from '@/components/website/home/TopBar'
@@ -50,6 +51,7 @@ const BUTTON = 'pointer-events-auto border px-2.5 py-3.5 sm:px-6 sm:py-3.5 trans
 export default function HomePage() {
   return (
     <>
+    <Opening />
     <script type='application/ld+json' dangerouslySetInnerHTML={{ __html: JSON.stringify(ABOUT).replace(/</g, '\\u003c') }} />
     {/* a link to a section stops short of the top, where the bar is (! as globals.css sets its own) */}
     <main className='min-h-svh bg-white [&_section]:scroll-mt-14!'>

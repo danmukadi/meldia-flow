@@ -24,7 +24,7 @@ function Row({ label, value, member }: { label: string; value: string; member?: 
     <div className='flex items-start gap-2.5 py-2.5'>
       <i className={`bx bx-check mt-0.5 text-lg ${member ? 'text-mygold' : 'text-gray-400 dark:text-gray-500'}`}></i>
       <div>
-        <p className='text-xs font-light font-outfit text-gray-400 dark:text-gray-500'>{label}</p>
+        <p className={`text-xs font-light font-outfit ${member ? 'text-gray-400' : 'text-gray-400 dark:text-gray-500'}`}>{label}</p>
         <p className={`text-base font-outfit ${member ? 'text-white' : 'text-black dark:text-gray-200'}`}>{value}</p>
       </div>
     </div>
@@ -34,12 +34,12 @@ function Row({ label, value, member }: { label: string; value: string; member?: 
 export function MemberCard({ onSubscribe, lead, notice }: { onSubscribe: (plan: BillingPlan) => void; lead?: boolean; notice?: string }) {
   const [yearly, setYearly] = useState(false)
   return (
-    <div className={`relative flex flex-col rounded-2xl bg-black dark:bg-gray-200 dark:text-black p-6 text-white shadow-xl ${lead ? '' : 'sm:-my-2 sm:py-8'}`}>
-      <span className='absolute -top-3 left-6 rounded-full bg-mygold px-3 py-1 text-xs font-outfit text-black dark:text-gray-200'>Best value</span>
-      <p className='text-sm font-outfit text-gray-400 dark:text-gray-500'>Member</p>
+    <div className={`relative flex flex-col rounded-2xl bg-black dark:bg-gray-950 dark:ring-1 dark:ring-gray-700 p-6 text-white shadow-xl ${lead ? '' : 'sm:-my-2 sm:py-8'}`}>
+      <span className='absolute -top-3 left-6 rounded-full bg-mygold px-3 py-1 text-xs font-outfit text-black'>Best value</span>
+      <p className='text-sm font-outfit text-gray-400'>Member</p>
       <p className='mt-1 flex items-baseline gap-1.5'>
         <span className='font-sans-flex text-4xl font-medium tabular-nums tracking-tight'>${yearly ? PRICING.yearly.price : PRICING.monthly.price}</span>
-        <span className='text-sm font-light font-outfit text-gray-400 dark:text-gray-500'>{yearly ? 'a year' : 'a month'}</span>
+        <span className='text-sm font-light font-outfit text-gray-400'>{yearly ? 'a year' : 'a month'}</span>
       </p>
 
       {/* monthly or yearly */}
@@ -49,7 +49,7 @@ export function MemberCard({ onSubscribe, lead, notice }: { onSubscribe: (plan: 
             key={label}
             type='button'
             onClick={() => setYearly(isYearly)}
-            className={`rounded-full px-3 py-1 transition-colors cursor-pointer ${yearly === isYearly ? 'bg-white dark:bg-gray-900 text-black dark:text-gray-200' : 'text-gray-300 dark:text-gray-600 hover:text-white'}`}
+            className={`rounded-full px-3 py-1 transition-colors cursor-pointer ${yearly === isYearly ? 'bg-white text-black' : 'text-gray-300 hover:text-white'}`}
           >
             {label}
           </button>
@@ -65,7 +65,7 @@ export function MemberCard({ onSubscribe, lead, notice }: { onSubscribe: (plan: 
         <button
           type='button'
           onClick={() => onSubscribe(yearly ? 'yearly' : 'monthly')}
-          className='w-full rounded-full bg-mygold py-3 text-sm font-outfit font-medium text-black dark:text-gray-200 transition-colors hover:bg-white dark:hover:bg-gray-900 cursor-pointer'
+          className='w-full rounded-full bg-mygold py-3 text-sm font-outfit font-medium text-black transition-colors hover:bg-white cursor-pointer'
         >
           Subscribe
         </button>

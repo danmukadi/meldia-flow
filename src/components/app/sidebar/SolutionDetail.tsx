@@ -3,8 +3,7 @@
 import { useEffect, useState } from 'react'
 import { formatDollars } from '@/lib/flow/money'
 import type { Analysis, Solution } from '@/lib/flow/results'
-import Goldie from '../Goldie'
-import VoiceBars from './VoiceBars'
+import GoldieTalking from './GoldieTalking'
 import { FixPrompt } from '../feedback/FeedbackPrompts'
 import { sendPrompt } from '../feedback/sendFeedback'
 import { getFeedbackState, markDone } from '@/hooks/feedbackStore'
@@ -42,10 +41,7 @@ export default function SolutionDetail({ solution, analysis, feedbackOn, onBack 
     // bottom padding, as on the results: the scroll area runs past the screen's edge and the fade covers the last 64px
     <div className='mt-10 pb-32'>
       {/* Goldie and her voice on top (the same spot as on the results), introducing the suggestion */}
-      <div className='flex items-center gap-3'>
-        <Goldie size={28} />
-        <VoiceBars />
-      </div>
+      <GoldieTalking />
       <p className='mt-3 text-sm font-light font-outfit italic text-gray-500 dark:text-gray-400'>“Psst… here’s a suggestion that might help.”</p>
       <div className='mt-5 border-t border-dashed border-gray-300 dark:border-gray-700' />
 

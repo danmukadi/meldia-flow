@@ -11,8 +11,7 @@ import { dot, ease, fitted, flight, GAP, LONG, middles, nose, PIECES, see, TILT,
 
 const FAINT = 'rgba(120, 90, 0, 0.17)'
 const TRAIL = '#0B6B4F'
-const FOLD_AT = 1.5, OFF_AT = 4.1, FLIGHT = 2.9 // seconds
-const PACE = 2 // the whole arrival plays this much faster than those seconds: about 3.5 in all
+const FOLD_AT = 1.5, OFF_AT = 4.1, FLIGHT = 2.9 // seconds: the whole arrival takes 7
 const OPENING = 2.4
 const part = (q: number, from: number, to: number) => ease((q - from) / (to - from))
 
@@ -133,11 +132,15 @@ export default function DotPlane({ className }: { className?: string }) {
       }
       draw()
     }
+    // The preloader may still be covering the page (Opening.tsx). Drawing is a lot of work, and would make it stutter, so
+    // nothing is drawn or started until it's all the way gone.
+    let covered = true
     const tick = (ms: number) => {
+      covered = covered && document.querySelector('.preloader[data-opening]:not([hidden])') !== null
+      if (covered) { raf = requestAnimationFrame(tick); return }
       const dt = last ? Math.min(0.25, (ms - last) / 1000) : 0
       last = ms
-      // on a small screen it flies further (off the edge and back), so it takes a little longer over it
-      t += dt * (t < OFF_AT ? PACE : t < OFF_AT + FLIGHT ? (fitted(room).small ? 1.2 : PACE) : 1)
+      t += dt
       const k = 1 - Math.exp(-dt * 4)
       q = Math.min(1, Math.max(0, q + ((wanted.current ? 1 : -1) * dt) / OPENING))
       named = q === 1 && wanted.current ? named + dt : Math.max(0, Math.min(named, 0.9) - dt * 5) // and leave first

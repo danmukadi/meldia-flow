@@ -74,47 +74,35 @@ body {
   font-family: var(--font-sans);
 }
 
-/* Goldie the mascot (components/app/Goldie.tsx). Copied from the main Meldia
-   project's globals.css. */
+/* Goldie the mascot (components/app/Goldie.tsx). Her one-time moves are in goldieMoves.ts. */
 @keyframes mascot-breathe {
   0%, 100% { transform: scale(1, 1); }
   50%      { transform: scale(0.985, 1.025); }
 }
 
-@keyframes mascot-hop {
-  0%   { transform: translateY(0) scale(1, 1); }
-  15%  { transform: translateY(0) scale(1.08, 0.9); }      /* crouch */
-  40%  { transform: translateY(-36px) scale(0.94, 1.06); } /* airborne, stretched */
-  62%  { transform: translateY(0) scale(1, 1); }
-  74%  { transform: translateY(0) scale(1.1, 0.88); }      /* landing squash */
-  88%  { transform: translateY(0) scale(0.97, 1.03); }
-  100% { transform: translateY(0) scale(1, 1); }
+/* Thinking: her edge turns like a loading wheel. One step is one bump (she has 11), so it loops unseen. */
+.mascot-wheel {
+  animation: mascot-wheel 700ms linear infinite;
+}
+@keyframes mascot-wheel {
+  to { transform: rotate(32.727deg); }
 }
 
-@keyframes mascot-shake {
-  0%   { transform: rotate(0deg); }
-  15%  { transform: rotate(-8deg); }
-  30%  { transform: rotate(7deg); }
-  45%  { transform: rotate(-5deg); }
-  60%  { transform: rotate(4deg); }
-  75%  { transform: rotate(-2deg); }
-  100% { transform: rotate(0deg); }
+/* Sleeping: z's drift up off her top-right, one after another. */
+.mascot-z {
+  opacity: 0;
+  animation: mascot-z 3.6s linear infinite;
+}
+@keyframes mascot-z {
+  0%   { opacity: 0; transform: translate(0, 0) scale(0.6); }
+  20%  { opacity: 1; }
+  60%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(26px, -52px) scale(1.2); }
 }
 
-/* "Thinking" flash - snaps (no fading) through brand colors. */
-@keyframes mascot-flash {
-  0%   { background-color: #0D6EFD; }
-  20%  { background-color: #FFC700; }
-  40%  { background-color: #6ED47C; }
-  60%  { background-color: #FF743C; }
-  80%  { background-color: #009BFF; }
-  100% { background-color: #0D6EFD; }
-}
-
-/* Thought dots */
-@keyframes dot-appear {
-  0%, 100% { opacity: 0; }
-  50% { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .mascot-wheel { animation: none; }
+  .mascot-z { animation: none; opacity: 1; }
 }
 
 /* Mascot grain - fractal-noise paper texture */
