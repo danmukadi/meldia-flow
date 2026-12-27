@@ -24,9 +24,22 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "animejs": "^5.1.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "gifenc": "^1.0.3",
+    "konva": "^10.14.0",
+    "ldrs": "^1.1.9",
+    "loaders.css": "^0.1.2",
+    "lottie-web": "^5.13.0",
+    "motion": "^15.0.3",
+    "ola": "^1.2.2",
+    "react-loading-skeleton": "^3.5.0",
+    "react-spinners": "^0.18.0",
+    "shifty": "^3.0.9",
+    "spinkit": "^2.0.1",
     "tailwindcss": "4.3.3",
+    "two.js": "^0.8.26",
     "typescript": "^5"
   }
 }
