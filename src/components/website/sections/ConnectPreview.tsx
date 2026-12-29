@@ -22,6 +22,8 @@ const LINKS = [
   { d: 'M 500 630 V 1150', color: RED }, // down the gap to the third
 ]
 
+const LEFT = (4800 - 1450 - 420 - 331) / 4800
+
 export default function ConnectPreview() {
   const box = useRef<HTMLDivElement>(null)
   const [scale, setScale] = useState(0.4)
@@ -48,7 +50,8 @@ export default function ConnectPreview() {
             <JumpstartKey systemName='My money' connectedCount={1} />
           </div>
           <div className='absolute left-[132px] top-[160px] isolate'>
-            <IncomeFlowCard source='Meldia LLC' payAmount={4800} frequency='monthly' />
+            {/* what's left once the three bills below it are paid */}
+            <IncomeFlowCard source='Meldia LLC' payAmount={4800} frequency='monthly' shares={[1, 1, LEFT, LEFT]} />
           </div>
           <div className='absolute left-0 top-[760px] isolate'>
             <ExpenseCard name='Rent' amount={1450} category='Housing' paidBy='Meldia LLC' monthlyIncome={4800} />

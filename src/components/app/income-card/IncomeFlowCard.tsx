@@ -54,10 +54,6 @@ const FUNNEL_MAX_HEIGHT = 0.65
 //   shaped:   false = the funnel is a flat rectangle, because where the money goes
 //             (take-home, bills, left over) isn't known yet. It takes its funnel
 //             shape once those come from connected components.
-//   runId:    goes up with every run of the system (0 = never run). From a run on
-//             the breakdown row opens by default; the + button still closes it.
-//   forceBreakdown: open the breakdown row whatever the + button says (a suggestion
-//             on the grid is showing what it would improve)
 //   compareShares: the shares as they are now, when `shares` shows what a
 //             suggestion would change: Left over then turns green and shows its
 //             gain under it (arrow and amount, like the old "vs last period" metric)
@@ -68,8 +64,6 @@ const FUNNEL_MAX_HEIGHT = 0.65
 interface IncomeFlowCardProps {
   shaped?: boolean
   shares?: number[]
-  runId?: number
-  forceBreakdown?: boolean
   compareShares?: number[]
   source?: string
   payAmount?: number
@@ -96,8 +90,6 @@ export default function IncomeFlowCard({
   onConnectEnd,
   shaped = true,
   shares,
-  runId = 0,
-  forceBreakdown = false,
   compareShares,
 }: IncomeFlowCardProps = {}) {
   const incomeFor = (per: Period) => incomeForPeriod(payAmount, frequency, per)
@@ -109,16 +101,6 @@ export default function IncomeFlowCard({
     return () => clearTimeout(timer)
   }, [deleteArmed])
   const [periodIndex, setPeriodIndex] = useState(1) // starts on Month
-  // The Income / Take-home / After bills / Left over breakdown is extra info,
-  // hidden until expanded with the + button. Once the system has been run it
-  // starts open, and opens again with each new run.
-  const [showBreakdown, setShowBreakdown] = useState(runId > 0)
-  const [seenRun, setSeenRun] = useState(runId)
-  if (runId !== seenRun) {
-    setSeenRun(runId)
-    setShowBreakdown(true)
-  }
-  const breakdownOpen = showBreakdown || forceBreakdown
   const period = PERIODS[periodIndex]
   // Funnel block heights, animated from the old period's shape to the new one.
   // Not shaped yet: every block is full height, so the funnel is a rectangle.
@@ -188,11 +170,8 @@ export default function IncomeFlowCard({
                 </div>
 
                 {/* Metrics row: one per funnel block in columns 1-4.
-                    -mx-5 + px-5 lines each metric up with its column.
-                    Collapsed by default; slides open (grid-rows 0fr -> 1fr) with the + button. */}
-                <div className={`relative z-10 grid transition-[grid-template-rows,opacity] duration-300 ease-out ${breakdownOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
-                <div className='overflow-hidden'>
-                <div className='-mx-5 mt-6 grid grid-cols-5'>
+                    -mx-5 + px-5 lines each metric up with its column. */}
+                <div className='relative z-10 -mx-5 mt-6 grid grid-cols-5'>
                     {STAGES.map((stage, i) => (
                         <div key={stage} className='px-5'>
                             <p className='font-outfit text-[11px] uppercase tracking-wider text-gray-500 dark:text-gray-400'>{stage}</p>
@@ -231,8 +210,6 @@ export default function IncomeFlowCard({
                     ))}
 
                     {/* Column 5: "Vs last period" change is hidden for v1 (not enough data yet). */}
-                </div>
-                </div>
                 </div>
 
                 {/* Funnel area: fills the rest, edge to edge and down to the card's bottom */}
@@ -278,23 +255,11 @@ export default function IncomeFlowCard({
                 </div>
             </div>
 
-            {/* Bottom right, top to bottom: edit, expand/collapse, delete, connector orb.
+            {/* Bottom right, top to bottom: edit, delete, connector orb.
                 Each sits in a dashed circle and reacts on hover. */}
             <div className={`absolute bottom-5 right-5 z-10 flex flex-col gap-2 transition-opacity ${editing ? 'opacity-40' : ''}`}>
                 <button type='button' aria-label='Edit' title='Edit' disabled={editing} onClick={() => onEdit?.()} className={CIRCLE_BUTTON}>
                     <i className={`bx bx-edit-alt ${CIRCLE_ICON}`}></i>
-                </button>
-
-                {/* Expand / collapse the breakdown */}
-                <button
-                    type='button'
-                    aria-label={breakdownOpen ? 'Collapse' : 'Expand'}
-                    title={breakdownOpen ? 'Collapse' : 'Expand'}
-                    onClick={() => setShowBreakdown(!showBreakdown)}
-                    disabled={editing}
-                    className={CIRCLE_BUTTON}
-                >
-                    <i className={`bx ${breakdownOpen ? 'bx-minus' : 'bx-plus'} ${CIRCLE_ICON}`}></i>
                 </button>
 
                 <button

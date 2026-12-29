@@ -392,6 +392,14 @@ export default function Test2Page() {
     setExpenseAmountText('');
     focusOn(position, EXPENSE_SIZE, EXPENSE_FOCUS_ZOOM);
   };
+  // The Compact / Expand button of an expense, a group or a saving. Its size is saved with the board.
+  const setCompact = (id: string, compact: boolean) =>
+    updateBoard(b => ({
+      ...b,
+      expenseFlows: b.expenseFlows.map(c => (c.id === id ? { ...c, compact } : c)),
+      expenseGroups: b.expenseGroups.map(c => (c.id === id ? { ...c, compact } : c)),
+      savingFlows: b.savingFlows.map(c => (c.id === id ? { ...c, compact } : c)),
+    }));
   const deleteExpenseFlow = (id: string) => {
     removeCards(id);
     if (editingExpenseId === id) expenseEditor.clear();
@@ -883,8 +891,6 @@ export default function Test2Page() {
               shaped={incomeShares(projectedBoard ?? board, income.id) !== null}
               shares={incomeShares(projectedBoard ?? board, income.id) ?? undefined}
               compareShares={projectedBoard ? incomeShares(board, income.id) ?? undefined : undefined}
-              forceBreakdown={!!projectedBoard}
-              runId={runCount}
             />
           </div>
         ))}
@@ -906,6 +912,8 @@ export default function Test2Page() {
               paidBy={incomeName(expense.paidBy)}
               monthlyIncome={monthlyIncomeTotal}
               editing={editingExpenseId === expense.id}
+              compact={expense.compact}
+              onCompact={compact => { pushHistory(); setCompact(expense.id, compact); }}
               onEdit={() => editExpense(expense.id)}
               onDelete={() => { pushHistory(); deleteExpenseFlow(expense.id); }}
               onConnectEnd={at => linkFromOrb(expense.id, at)}
@@ -931,6 +939,8 @@ export default function Test2Page() {
               fundedBy={incomeName(saving.fundedBy)}
               monthlyIncome={monthlyIncomeTotal}
               editing={editingSavingId === saving.id}
+              compact={saving.compact}
+              onCompact={compact => { pushHistory(); setCompact(saving.id, compact); }}
               onEdit={() => editSaving(saving.id)}
               onDelete={() => { pushHistory(); deleteSavingFlow(saving.id); }}
               onConnectEnd={at => linkFromOrb(saving.id, at)}
@@ -953,6 +963,8 @@ export default function Test2Page() {
               paidBy={incomeName(group.paidBy)}
               monthlyIncome={monthlyIncomeTotal}
               editing={editingGroupId === group.id}
+              compact={group.compact}
+              onCompact={compact => { pushHistory(); setCompact(group.id, compact); }}
               onEdit={() => editExpenseGroup(group.id)}
               onDelete={() => { pushHistory(); deleteExpenseGroup(group.id); }}
               onConnectEnd={at => linkFromOrb(group.id, at)}

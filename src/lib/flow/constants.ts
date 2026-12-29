@@ -7,7 +7,8 @@ export const JUMPSTART_KEY_ID = 'jumpstart-key'
 export const JUMPSTART_KEY_SIZE = { width: 384, height: 80 } // w-[24rem] h-[5rem]
 export const INCOME_FLOW_SIZE = { width: 736, height: 480 } // w-[46rem] h-[30rem]
 export const EXPENSE_SIZE = { width: 480, height: 320 } // w-[30rem] h-[20rem]
-export const EXPENSE_GROUP_SIZE = { width: 480, height: 496 } // w-[30rem] h-[31rem]
+export const EXPENSE_COMPACT_SIZE = { width: 352, height: 160 } // w-[22rem] h-[10rem]
+export const EXPENSE_GROUP_SIZE = { width: 480, height: 496 } // w-[30rem] h-[31rem], with 5 items or more; shorter with fewer (groupSize in geometry.ts)
 export const SAVING_SIZE = { width: 480, height: 384 } // w-[30rem] h-[24rem]
 
 // Zoom the view flies to when a new component is created.

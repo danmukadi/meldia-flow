@@ -10,6 +10,7 @@ import IncomeFlowCard from '@/components/app/income-card/IncomeFlowCard'
 import JumpstartKey from '@/components/app/JumpstartKey'
 import SavingsCard from '@/components/app/savings-card/SavingsCard'
 import { analyze } from '@/lib/flow/results'
+import { incomeShares } from '@/lib/flow/stats'
 import type { Board } from '@/lib/flow/types'
 import CutCard from './CutCard'
 import { useOnScreen } from './OnScreen'
@@ -45,6 +46,8 @@ const board: Board = {
 const [pay] = board.incomeFlows, [rent] = board.expenseFlows, [rest] = board.expenseGroups, [fund] = board.savingFlows
 const found = analyze(board)
 const fix = found.solutions[0]
+// what's left of the pay with only the cards that have arrived by each step (none yet: null)
+const sharesAt = (step: number) => incomeShares({ ...board, expenseFlows: step >= 2 ? [rent] : [], expenseGroups: step >= 3 ? [rest] : [], savingFlows: step >= 4 ? [fund] : [] }, PAY)
 
 // Said in as few words as possible; the numbers are on the cards.
 const STEPS = [
@@ -142,7 +145,7 @@ export default function Simulation() {
           ))}
         </svg>
         <div className={`absolute left-[176px] top-[204px] origin-bottom scale-[1.35] transition-opacity duration-300 ${phone && step > 0 && step < RUNS ? 'opacity-0' : ''}`}><JumpstartKey systemName='My money' connectedCount={step > 0 ? 1 : 0} /></div>
-        {step >= 1 && <Piece {...pay.position}><IncomeFlowCard source={pay.source} payAmount={pay.payAmount} frequency={pay.frequency} /></Piece>}
+        {step >= 1 && <Piece {...pay.position}><IncomeFlowCard source={pay.source} payAmount={pay.payAmount} frequency={pay.frequency} shaped={step >= 2} shares={sharesAt(step) ?? undefined} /></Piece>}
         {step >= 2 && <Piece {...rent.position}><ExpenseCard name={rent.name} amount={rent.amount} category='Housing' paidBy={pay.source} monthlyIncome={found.income} /></Piece>}
         {step >= 3 && <Piece {...rest.position}><ExpenseGroupCard name={rest.name} category={rest.category} items={rest.items} paidBy={pay.source} monthlyIncome={found.income} /></Piece>}
         {step >= 4 && <Piece {...fund.position}><SavingsCard name={fund.name} amount={fund.amount} fundedBy={pay.source} monthlyIncome={found.income} goal={fund.goal} /></Piece>}

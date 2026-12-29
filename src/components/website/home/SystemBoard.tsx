@@ -3,6 +3,7 @@ import ExpenseGroupCard from '@/components/app/expense-card/ExpenseGroupCard'
 import IncomeFlowCard from '@/components/app/income-card/IncomeFlowCard'
 import JumpstartKey from '@/components/app/JumpstartKey'
 import SavingsCard from '@/components/app/savings-card/SavingsCard'
+import { incomeShares } from '@/lib/flow/stats'
 import type { System } from './systems'
 import './simulation.css'
 
@@ -33,7 +34,7 @@ export default function SystemBoard({ system: { board, links, found }, part = 'a
       </svg>
       {/* left out on a phone, which looks at the cards close up */}
       {key && <div className='absolute origin-top max-sm:hidden' style={{ left: key.x, top: key.y, scale: '1.35' }}><JumpstartKey systemName={board.systemName} connectedCount={board.connections.length} /></div>}
-      {board.incomeFlows.map((c, i) => <div key={c.id} {...spot(c.id, c.position, 100 + i * 80)}><IncomeFlowCard source={c.source} payAmount={c.payAmount} frequency={c.frequency} /></div>)}
+      {board.incomeFlows.map((c, i) => <div key={c.id} {...spot(c.id, c.position, 100 + i * 80)}><IncomeFlowCard source={c.source} payAmount={c.payAmount} frequency={c.frequency} shares={incomeShares(board, c.id) ?? undefined} /></div>)}
       {board.expenseFlows.map((c, i) => <div key={c.id} {...spot(c.id, c.position, 300 + i * 90)}><ExpenseCard name={c.name} amount={c.amount} category={c.category} paidBy={by(c.paidBy)} monthlyIncome={found.income} /></div>)}
       {board.expenseGroups.map((c, i) => <div key={c.id} {...spot(c.id, c.position, 380 + i * 90)}><ExpenseGroupCard name={c.name} category={c.category} items={c.items} paidBy={by(c.paidBy)} monthlyIncome={found.income} /></div>)}
       {board.savingFlows.map((c, i) => <div key={c.id} {...spot(c.id, c.position, 340 + i * 90)}><SavingsCard name={c.name} purpose={c.purpose} amount={c.amount} goal={c.goal} fundedBy={by(c.fundedBy)} monthlyIncome={found.income} /></div>)}

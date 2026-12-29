@@ -1,15 +1,25 @@
 // Where components are on the grid, and the shape of the lines between them.
 
-import { EXPENSE_GROUP_SIZE, EXPENSE_SIZE, INCOME_FLOW_SIZE, JUMPSTART_KEY_ID, JUMPSTART_KEY_SIZE, SAVING_SIZE } from './constants'
-import type { Board, BoardCard, Connection, Point } from './types'
+import { EXPENSE_COMPACT_SIZE, EXPENSE_GROUP_SIZE, EXPENSE_SIZE, INCOME_FLOW_SIZE, JUMPSTART_KEY_ID, JUMPSTART_KEY_SIZE, SAVING_SIZE } from './constants'
+import type { Board, BoardCard, Connection, ExpenseFlow, ExpenseGroupFlow, Point, SavingFlow } from './types'
+
+// An expense card's size: the full card, or the compact one.
+export const expenseSize = (c: Pick<ExpenseFlow, 'compact'>) => (c.compact ? EXPENSE_COMPACT_SIZE : EXPENSE_SIZE)
+
+// A group's size: as tall as its list, which shows from 1 to 5 rows (29px each), or the compact card.
+export const groupSize = (g: Pick<ExpenseGroupFlow, 'items' | 'compact'>) =>
+  g.compact ? EXPENSE_COMPACT_SIZE : { width: EXPENSE_GROUP_SIZE.width, height: EXPENSE_GROUP_SIZE.height - (5 - Math.min(5, Math.max(1, g.items.length))) * 29 }
+
+// A savings card's size: the full card, or the compact one, which is the same size as an expense's.
+export const savingSize = (c: Pick<SavingFlow, 'compact'>) => (c.compact ? EXPENSE_COMPACT_SIZE : SAVING_SIZE)
 
 // Every card on the board with its footprint, in grid coordinates.
 export function boardCards(board: Board): BoardCard[] {
   return [
     ...board.incomeFlows.map((c) => ({ id: c.id, ...c.position, w: INCOME_FLOW_SIZE.width, h: INCOME_FLOW_SIZE.height })),
-    ...board.expenseFlows.map((c) => ({ id: c.id, ...c.position, w: EXPENSE_SIZE.width, h: EXPENSE_SIZE.height })),
-    ...board.savingFlows.map((c) => ({ id: c.id, ...c.position, w: SAVING_SIZE.width, h: SAVING_SIZE.height })),
-    ...board.expenseGroups.map((c) => ({ id: c.id, ...c.position, w: EXPENSE_GROUP_SIZE.width, h: EXPENSE_GROUP_SIZE.height })),
+    ...board.expenseFlows.map((c) => ({ id: c.id, ...c.position, w: expenseSize(c).width, h: expenseSize(c).height })),
+    ...board.savingFlows.map((c) => ({ id: c.id, ...c.position, w: savingSize(c).width, h: savingSize(c).height })),
+    ...board.expenseGroups.map((c) => ({ id: c.id, ...c.position, w: groupSize(c).width, h: groupSize(c).height })),
     ...(board.jumpstartPos
       ? [{ id: JUMPSTART_KEY_ID, ...board.jumpstartPos, w: JUMPSTART_KEY_SIZE.width, h: JUMPSTART_KEY_SIZE.height }]
       : []),

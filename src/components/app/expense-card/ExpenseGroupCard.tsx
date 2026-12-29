@@ -3,7 +3,9 @@
 import { useState } from 'react'
 import { formatCurrency, monthlyExpense } from '@/lib/flow/money'
 import { groupMonthlyTotal } from '@/lib/flow/stats'
+import { groupSize } from '@/lib/flow/geometry'
 import type { ExpenseCategory, ExpenseGroupItem } from '@/lib/flow/types'
+import { CardTitle, CompactExpense, ShareNumber, SizeButton, takenOf } from './ExpenseParts'
 import HeartbeatGrid from './HeartbeatGrid'
 import AnimatedNumber from '../income-card/AnimatedNumber'
 import CardButtons from './CardButtons'
@@ -25,13 +27,6 @@ const DEMO_ITEMS = [
   { name: 'Amazon Prime', amount: 139, frequency: 'yearly' as const }, // paid yearly, shown per month too
 ]
 
-// Text cursor blink (hard on/off), shown after the name while editing.
-const CARET_CSS = `
-@keyframes group-caret { 50% { opacity: 0; } }
-.group-caret { animation: group-caret 1s steps(1, end) infinite; }
-`
-
-
 export default function ExpenseGroupCard({
   name = 'Subscriptions',
   category = 'Subscriptions',
@@ -39,6 +34,8 @@ export default function ExpenseGroupCard({
   paidBy = 'Northwind Heating and Coolant Co.',
   monthlyIncome = 2286.17, // the demo income card: $1,066.88 every 2 weeks, per 30 days
   editing = false,
+  compact = false,
+  onCompact,
   onEdit,
   onDelete,
   onConnectEnd,
@@ -50,6 +47,9 @@ export default function ExpenseGroupCard({
   // total monthly income for "% of income"; leave it out (no income) for "—"
   monthlyIncome?: number
   editing?: boolean // being filled in from the Command Center: buttons disabled
+  // the small version (ExpenseParts.tsx). A card being filled in is always full size.
+  compact?: boolean
+  onCompact?: (compact: boolean) => void
   onEdit?: () => void
   onDelete?: () => void // after the second click (the first arms it)
   onConnectEnd?: (at: { x: number; y: number }) => void // connector orb released here
@@ -65,77 +65,71 @@ export default function ExpenseGroupCard({
   const monthlyOf = (item: ExpenseGroupItem) => monthlyExpense(item.amount, item.frequency ?? 'monthly')
   const total = groupMonthlyTotal({ items })
   const share = monthlyIncome ? (total / monthlyIncome) * 100 : null
+  // bigger total = stronger pulse, as on a single expense
+  const pulse = Math.min(1, Math.max(0.1, share !== null ? share / 60 : total / 2000))
+
+  if (compact && !editing) return (
+    <CompactExpense category={category} label={`${items.length} ${items.length === 1 ? 'expense' : 'expenses'}`} name={name || 'Expenses'} cost={perView(total)} view={view} share={share} intensity={pulse} beats={3} onExpand={onCompact && (() => onCompact(false))} onConnectEnd={onConnectEnd} />
+  )
 
   return (
-    <div className='card-grain relative flex flex-col bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 border-[0.5px] p-5 rounded-xl h-[31rem] w-[30rem] shadow-sm dark:text-gray-200'>
-      <p className='text-xs font-light font-outfit text-red-500'>Expenses</p>
-      <p className='flex h-7 items-center text-lg font-outfit'>
-        {name ? <span className='whitespace-pre'>{name}</span> : !editing && <span className='text-gray-300 dark:text-gray-600'>Group name</span>}
-        {editing && (
-          <>
-            <style>{CARET_CSS}</style>
-            <span className='group-caret ml-0.5 h-5 w-[2px] bg-black dark:bg-gray-200' />
-          </>
-        )}
-      </p>
-
-      {/* Top right: red pinging dot, category, then the Month / Annual toggle */}
-      <div className='absolute top-5 right-5 z-10 flex items-center gap-4 font-outfit'>
-        <div className='flex items-center gap-2'>
-          <span className='relative flex h-2 w-2'>
-            <span className='absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-75'></span>
-            <span className='relative inline-flex h-2 w-2 rounded-full bg-red-500'></span>
-          </span>
+    <div className='card-grain relative flex flex-col bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 border-[0.5px] p-5 rounded-xl w-[30rem] shadow-sm dark:text-gray-200' style={{ height: groupSize({ items }).height }}>
+      <div className='flex items-start gap-4 font-outfit'>
+        <CardTitle category={category} label='Expenses' name={name} placeholder='Group name' editing={editing} />
+        {/* the category, then the Month / Annual toggle */}
+        <div className='flex shrink-0 items-center gap-4'>
           <p className='text-sm'>{category}</p>
+          <button
+            type='button'
+            onClick={() => setView(view === 'month' ? 'year' : 'month')}
+            className='bg-black dark:bg-gray-200 px-3 py-1 text-sm text-white cursor-pointer font-jetbrains-mono dark:text-black'
+          >
+            {view === 'month' ? 'Month' : 'Annual'}
+          </button>
         </div>
-        <button
-          type='button'
-          onClick={() => setView(view === 'month' ? 'year' : 'month')}
-          className='bg-black dark:bg-gray-200 px-3 py-1 text-sm text-white cursor-pointer font-jetbrains-mono dark:text-black'
-        >
-          {view === 'month' ? 'Month' : 'Annual'}
-        </button>
       </div>
 
       {/* Total of everything in the group (animates when the view flips) */}
       <div className='mt-3 flex items-baseline gap-2'>
         <AnimatedNumber value={perView(total)} format={formatCurrency} className='font-sans-flex text-4xl font-medium tabular-nums tracking-tight' />
         <p className='font-outfit text-sm text-gray-500 dark:text-gray-400'>per {view}</p>
+        {/* how much of the income it takes: the red part of the grid below */}
+        <p className='ml-auto flex items-baseline gap-1.5 font-outfit text-sm text-gray-500 dark:text-gray-400'>
+          <ShareNumber share={share} />
+          of income
+        </p>
       </div>
 
-      {/* Paid by · share of income (same quiet row as the single expense card) */}
+      {/* Paid by, and the switch to the compact card */}
       <div className='mt-2 flex items-center gap-3 font-outfit text-xs text-gray-500 dark:text-gray-400'>
         <span className='flex min-w-0 items-center gap-1.5'>
           <span className='h-1.5 w-1.5 shrink-0 rounded-full bg-green-500' />
           <span className='truncate'>Paid by {paidBy || 'General income'}</span>
         </span>
-        <span className='h-1 w-1 shrink-0 rounded-full bg-gray-300 dark:bg-gray-700' />
-        <span className='shrink-0'>
-          {share === null ? (
-            <span className='text-gray-300 dark:text-gray-600'>—</span>
-          ) : (
-            <span className='font-sans-flex font-medium tabular-nums text-black dark:text-gray-200'>{share.toFixed(0)}%</span>
-          )}{' '}
-          of income
-        </span>
+        {onCompact && <span className='ml-auto flex'><SizeButton disabled={editing} onClick={() => onCompact(true)}>Compact</SizeButton></span>}
       </div>
 
       {/* The items, as a small table styled like the Type / Count table in the
           grid's left sidebar */}
-      {/* Shows the first 5 rows; with more, the rows scroll under the header
-          (scrollbar hidden; scroll with the wheel or trackpad) */}
+      {/* Shows the first 5 rows; with more, the rows scroll under the headings
+          (scrollbar hidden; scroll with the wheel or trackpad). The headings sit outside
+          what scrolls, so they need no background of their own over the card's grain. */}
+      <div aria-hidden className='mt-4 flex justify-between border-b border-gray-200 pb-2 font-jetbrains-mono text-xs font-extralight text-gray-400 dark:border-gray-800 dark:text-gray-500'>
+        <span>Item</span>
+        <span>{view === 'month' ? 'Monthly' : 'Yearly'}</span>
+      </div>
       <div
-        className='mt-4 max-h-[10.25rem] overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+        className='relative max-h-36 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
         onScroll={(e) => {
           const el = e.currentTarget
           setAtBottom(el.scrollTop + el.clientHeight >= el.scrollHeight - 2)
         }}
       >
       <table className='w-full text-xs font-jetbrains-mono'>
-        <thead className='sticky top-0 bg-white dark:bg-gray-900'>
-          <tr className='border-b border-gray-200 dark:border-gray-800 text-gray-400 dark:text-gray-500'>
-            <th className='pb-2 text-left font-extralight'>Item</th>
-            <th className='pb-2 text-right font-extralight'>{view === 'month' ? 'Monthly' : 'Yearly'}</th>
+        <thead className='sr-only'>
+          <tr>
+            <th>Item</th>
+            <th>{view === 'month' ? 'Monthly' : 'Yearly'}</th>
           </tr>
         </thead>
         <tbody className='divide-y divide-gray-100 dark:divide-gray-800'>
@@ -165,7 +159,7 @@ export default function ExpenseGroupCard({
           (heartbeat on Month, the funnel-colored pulse on Annual) */}
       <div className='pointer-events-none mt-auto h-28 w-[85%]'>
         {/* three beats: many expenses in one card */}
-        <HeartbeatGrid beats={3} mode={view} className='h-full w-full' />
+        <HeartbeatGrid beats={3} mode={view} intensity={pulse} share={takenOf(share, total)} className='h-full w-full' />
       </div>
 
       {/* Edit, Delete, then the red connector dot, bottom right, stacked

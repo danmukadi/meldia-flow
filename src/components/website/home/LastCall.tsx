@@ -9,6 +9,7 @@ import './simulation.css'
 // and under them a paycheck whose money runs through the button, with Sterling on it, and on into savings. The cards are the app's own, as
 // pictures; on a smaller screen it's the words and the button.
 
+// The paycheck's sample: $2,850 of bills, then the $400 saved on the other card.
 const Line = () => (
   <OnScreen className='h-4 min-w-10 flex-1 max-xl:hidden'>
     <svg aria-hidden className='h-full w-full' stroke='#3b82f6' strokeLinecap='round'>
@@ -26,7 +27,7 @@ export default function LastCall() {
 
       <div className='mx-auto mt-36 flex max-w-[76rem] items-center justify-center xl:mt-12'>
         <div inert className='w-[20rem] shrink-0 text-left text-black max-xl:hidden'>
-          <ScaledPicture width={736} height={480}><OnScreen className='h-full w-full'><IncomeFlowCard source='Paycheck' payAmount={3800} frequency='monthly' /></OnScreen></ScaledPicture>
+          <ScaledPicture width={736} height={480}><OnScreen className='h-full w-full'><IncomeFlowCard source='Paycheck' payAmount={3800} frequency='monthly' shares={[1, 1, 950 / 3800, 550 / 3800]} /></OnScreen></ScaledPicture>
         </div>
         <Line />
         <StartButton />

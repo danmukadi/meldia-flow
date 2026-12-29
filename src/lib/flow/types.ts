@@ -41,6 +41,7 @@ export interface ExpenseFlow {
   category?: ExpenseCategory // older saves may not have one: treated as Other
   paidBy: string | null // id of the income that pays for it (optional)
   position: Point
+  compact?: boolean // shown as the small card
 }
 
 // One line in an expense group, entered as it's actually paid.
@@ -58,6 +59,7 @@ export interface ExpenseGroupFlow {
   items: ExpenseGroupItem[]
   paidBy: string | null
   position: Point
+  compact?: boolean // shown as the small card
 }
 
 // A savings component.
@@ -69,6 +71,7 @@ export interface SavingFlow {
   purpose: SavingsPurpose
   goal: number | null // target amount (optional)
   fundedBy: string | null // id of the income it comes from (optional)
+  compact?: boolean // shown as the small card
   position: Point
 }
 

@@ -92,7 +92,7 @@ Deleting should never be easy to do by accident.
   1. Where does it come from? (source, up to 40 characters)
   2. How much is each paycheck?
   3. How often are you paid? (Weekly, Every 2 weeks, Twice a month, Monthly)
-- **While being filled in,** the card's Edit, Expand, Delete and connector buttons are disabled. The Week / Month / Annual toggle still works, so amounts can be checked.
+- **While being filled in,** the card's Edit, Delete and connector buttons are disabled. The Week / Month / Annual toggle still works, so amounts can be checked.
 - **Done / Enter** in the amount field shows a green "Income added" for about 1.6s. A blank source becomes "Income". **Cancel / Escape** removes the card.
 - **Amounts:**
   - Weekly amount = paycheck × paychecks per year ÷ 52 (52, 26, 24 or 12).
@@ -102,9 +102,8 @@ Deleting should never be easy to do by accident.
   - **Take-home** is the pay as entered (we don't ask about tax), so it's 100%.
   - **After bills** takes off the expenses and expense groups paid by this income.
   - **Left over** also takes off the savings it funds. It can go below zero, which shows in red, and the funnel narrows to a sliver.
-  - After the system has been run, the card's breakdown row (Income, Take-home, After bills, Left over) opens by default, and opens again with each new run. The + button still closes it.
   - Something "paid by" an income counts in full for it. Something on "General income" is shared between the incomes in proportion to what each brings in.
-- The breakdown row is hidden by default and opens with the card's **+** button.
+- The breakdown row (Income, Take-home, After bills, Left over) always shows.
 - **Editing:** the card's **Edit** button reopens the same three questions with the saved answers filled in, and zooms in on the card. Changes mirror live. **Done** shows "Changes saved", and **Cancel / Escape** puts the card back exactly as it was (it isn't deleted). Only one thing is filled in at a time: Edit does nothing while another income or a system name is being entered.
 
 ## Expense components
@@ -121,9 +120,11 @@ Deleting should never be easy to do by accident.
 - **Deleting:** two clicks on the trash button, like income.
 - **On the card:**
   - The amount is shown per month by default. A yearly expense is divided by 12, and the Month / Annual toggle flips to per year.
+  - A small picture of its category (`CategoryIcon.tsx`) sits beside the name. A name that doesn't fit scrolls round in a loop. "Every year" shows only on a yearly expense.
   - "Paid by [income]", or "Paid by General income" when no specific income is picked.
   - "% of income" is the expense's monthly amount ÷ total monthly income, or "—" with no income.
-  - The bottom animation is a heartbeat on Month and a 12-month staircase on Annual.
+  - The grid at the bottom is the whole income, and the red part of it is what the expense takes. On Month a heartbeat crosses it, stronger the bigger the share; on Annual the red part pulses.
+- **Compact / Expand** (small text on the card) switches between the full card and a small one: picture, name, amount, share and a thin strip of the grid. The small one keeps the connector; editing, deleting, the category and who pays are on the full card. The size is saved with the board and can be undone. New cards are full size, and expanding one can overlap a close neighbour.
 
 ## Expense groups
 
@@ -135,7 +136,8 @@ Deleting should never be easy to do by accident.
   4. Paid by (optional), like a single expense.
 - A running monthly total shows next to Done. Everything mirrors live on the card; its buttons and connector are disabled meanwhile. Done shows "Expenses added" (or "Changes saved"); Cancel / Escape removes a new group or restores an edited one.
 - **Amounts:** each line is entered as it's paid; the card converts both ways (yearly ÷ 12 for a month, monthly × 12 for a year). Yearly lines get a small "yearly" tag.
-- **On the card:** category + Month / Annual toggle in the header, the group total, a table of the lines (first 5 show, the rest scroll with a hidden scrollbar and a chevron hint), and the heartbeat with three pulses.
+- **On the card:** the same picture, share of income and grid as a single expense, for the whole group, with a table of the lines in between (first 5 show, the rest scroll with a hidden scrollbar and a chevron hint). The heartbeat has three pulses. With fewer than 5 lines the card is shorter.
+- **Compact / Expand** works like a single expense's; the small card says how many expenses are in it.
 - **Links and stats:** a group links and counts like a single expense (red "Paid by" line, one expense component in the stats).
 
 ## Savings components
@@ -152,8 +154,11 @@ Deleting should never be easy to do by accident.
   - The contribution per month, with the Month / Annual toggle. For savings **a month is four weeks**, because that's how people set their contributions: weekly × 4, every 2 weeks × 2, monthly × 1, yearly ÷ 12. (Income and expenses still use 52 ÷ 12, so a weekly paycheck is 4.33 weeks a month.) Annual is the month times 12.
   - "% of income" = monthly contribution ÷ total monthly income.
   - "Funded by [income]" (or "General income").
-  - The goal with "N months to go at this rate" (goal ÷ monthly contribution, no balance needed).
-  - The orb animation is shooting stars on Month and fireworks on Annual.
+  - A small blue pixel picture for each purpose. Long names scroll.
+  - The goal with "N months to go at this rate" (goal ÷ monthly contribution, no balance needed). From 24 months on it's in years ("About 2.5 years").
+  - The orb fills with how much of the goal one year of saving covers ("40% of goal in a year"), up to 100% ("within a year"). It isn't progress: what's already saved is never asked. With no goal it fills with the share of income and has no words.
+  - The filled part has shooting stars on Month and fireworks on Annual.
+  - **Compact / Expand** works like an expense's; a strip of squares stands in for the orb.
 - **Links:** picking a "Funded by" income, or dragging an income and a saving together, links them with a blue line (income → saving), one funder per saving. Cutting that line sets it back to General income. Deleting is two clicks.
 
 ## Sidebar stats

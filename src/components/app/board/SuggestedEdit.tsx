@@ -1,9 +1,10 @@
 'use client'
 
-import type { Board } from '@/lib/flow/types'
+import type { Board, ExpenseFlow, ExpenseGroupFlow, SavingFlow } from '@/lib/flow/types'
 import type { Solution } from '@/lib/flow/results'
 import { incomeShares } from '@/lib/flow/stats'
-import { EXPENSE_GROUP_SIZE, EXPENSE_SIZE, INCOME_FLOW_SIZE, PLACEMENT_GAP, SAVING_SIZE } from '@/lib/flow/constants'
+import { expenseSize, groupSize, savingSize } from '@/lib/flow/geometry'
+import { INCOME_FLOW_SIZE, PLACEMENT_GAP } from '@/lib/flow/constants'
 import IncomeFlowCard from '../income-card/IncomeFlowCard'
 import ExpenseCard from '../expense-card/ExpenseCard'
 import ExpenseGroupCard from '../expense-card/ExpenseGroupCard'
@@ -15,8 +16,6 @@ import SavingsFlowCard from '../savings-card/SavingsCard'
 // is on the board with the solution applied (`solution.apply`, from
 // src/lib/flow/results.ts), so it shows the real figures.
 
-const SIZES = { saving: SAVING_SIZE, expense: EXPENSE_SIZE, group: EXPENSE_GROUP_SIZE, income: INCOME_FLOW_SIZE }
-
 // The card a solution would edit, with its size, or null if it's no longer on the board.
 export function suggestionTarget(board: Board, solution: Solution) {
   const card =
@@ -24,7 +23,13 @@ export function suggestionTarget(board: Board, solution: Solution) {
     : solution.target === 'expense' ? board.expenseFlows.find(c => c.id === solution.ghostId)
     : solution.target === 'group' ? board.expenseGroups.find(c => c.id === solution.ghostId)
     : board.incomeFlows.find(c => c.id === solution.ghostId)
-  return card ? { card, size: SIZES[solution.target] } : null
+  if (!card) return null
+  const size =
+    solution.target === 'saving' ? savingSize(card as SavingFlow)
+    : solution.target === 'expense' ? expenseSize(card as ExpenseFlow)
+    : solution.target === 'group' ? groupSize(card as ExpenseGroupFlow)
+    : INCOME_FLOW_SIZE
+  return { card, size }
 }
 
 export default function SuggestedEdit({ board, solution, monthlyIncome, incomeName }: {
@@ -70,6 +75,7 @@ export default function SuggestedEdit({ board, solution, monthlyIncome, incomeNa
                 amount={c.amount}
                 frequency={c.frequency}
                 goal={c.goal}
+                compact={c.compact}
                 fundedBy={incomeName(c.fundedBy)}
                 monthlyIncome={monthlyIncome}
               />
@@ -83,6 +89,7 @@ export default function SuggestedEdit({ board, solution, monthlyIncome, incomeNa
                 amount={c.amount}
                 frequency={c.frequency}
                 category={c.category ?? 'Other'}
+                compact={c.compact}
                 paidBy={incomeName(c.paidBy)}
                 monthlyIncome={monthlyIncome}
               />
@@ -95,6 +102,7 @@ export default function SuggestedEdit({ board, solution, monthlyIncome, incomeNa
                 name={c.name}
                 category={c.category}
                 items={c.items}
+                compact={c.compact}
                 paidBy={incomeName(c.paidBy)}
                 monthlyIncome={monthlyIncome}
               />
@@ -112,7 +120,6 @@ export default function SuggestedEdit({ board, solution, monthlyIncome, incomeNa
                 shaped={shares !== null}
                 shares={shares ?? undefined}
                 compareShares={incomeShares(board, solution.ghostId) ?? undefined}
-                forceBreakdown
               />
             )
           })()}

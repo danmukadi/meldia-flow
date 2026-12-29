@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 import CheckerLoader from '@/components/app/CheckerLoader'
-import { EXPENSE_GROUP_SIZE, INCOME_FLOW_SIZE, SAVING_SIZE } from '@/lib/flow/constants'
+import { groupSize } from '@/lib/flow/geometry'
+import { INCOME_FLOW_SIZE, SAVING_SIZE } from '@/lib/flow/constants'
 import CutCard from './CutCard'
 import { useOnScreen } from './OnScreen'
 import SystemBoard, { type Part } from './SystemBoard'
@@ -44,7 +45,7 @@ export default function Benefits() {
   const top = wide ? 132 : phone ? 108 : 118, down = h - top - (wide ? 24 : phone ? 236 : 170)
   // A phone can't show a whole system at a size anyone can read, so it goes in close on what the benefit is about.
   const { board } = SYSTEMS[system]
-  const close = part === 'groups' ? [board.expenseGroups[0].position, EXPENSE_GROUP_SIZE] as const : part === 'decisions' ? [board.savingFlows[0].position, SAVING_SIZE] as const : [board.incomeFlows[0].position, INCOME_FLOW_SIZE] as const
+  const close = part === 'groups' ? [board.expenseGroups[0].position, groupSize(board.expenseGroups[0])] as const : part === 'decisions' ? [board.savingFlows[0].position, SAVING_SIZE] as const : [board.incomeFlows[0].position, INCOME_FLOW_SIZE] as const
   const both = part === 'incomes' ? (board.incomeFlows[1].position.y - board.incomeFlows[0].position.y) / 2 : 0
   const [mx, my] = phone ? [close[0].x + close[1].width / 2, close[0].y + close[1].height / 2 + both] : [WIDTH / 2, HEIGHT / 2]
   const scale = phone ? Math.min(0.4, down / (part === 'incomes' ? 1060 : 520)) : Math.min(0.42, (w - 2 * beside) / WIDTH, down / HEIGHT)

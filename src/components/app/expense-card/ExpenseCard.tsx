@@ -6,6 +6,7 @@ import ConnectorOrb from '../income-card/ConnectorOrb'
 import AnimatedNumber from '../income-card/AnimatedNumber'
 import { formatCurrency, monthlyExpense, type ExpenseFrequency } from '@/lib/flow/money'
 import type { ExpenseCategory } from '@/lib/flow/types'
+import { CardTitle, CompactExpense, ShareNumber, SizeButton, takenOf } from './ExpenseParts'
 import HeartbeatGrid from './HeartbeatGrid'
 
 // Expense component card. Same base styling as the income card (white, thin
@@ -16,12 +17,6 @@ import HeartbeatGrid from './HeartbeatGrid'
 
 // name: what the expense is; amount: one payment; frequency: how often it's paid.
 // Defaults are demo data for /app/test.
-// Text cursor blink (hard on/off), shown after the name while editing.
-const CARET_CSS = `
-@keyframes expense-caret { 50% { opacity: 0; } }
-.expense-caret { animation: expense-caret 1s steps(1, end) infinite; }
-`
-
 // paidBy: the income that pays for it (optional; without one it says "General income").
 // monthlyIncome: total monthly income it's compared against for "% of income";
 // leave it out (no income yet) and the share shows "—".
@@ -33,6 +28,8 @@ export default function ExpenseCard({
   paidBy = 'Northwind Heating and Coolant Co.',
   monthlyIncome = 2286.17, // the demo income card: $1,066.88 every 2 weeks, per 30 days
   editing = false,
+  compact = false,
+  onCompact,
   onEdit,
   onDelete,
   onConnectEnd,
@@ -46,6 +43,10 @@ export default function ExpenseCard({
   // being filled in from the Command Center: typing cursor on the name,
   // buttons disabled
   editing?: boolean
+  // the small version: no edit or delete, category, or who pays. A card being filled in is always full size.
+  // Its sizes are EXPENSE_SIZE and EXPENSE_COMPACT_SIZE in lib/flow/constants.ts. Without onCompact there's no button (a picture of a card).
+  compact?: boolean
+  onCompact?: (compact: boolean) => void
   onEdit?: () => void
   onDelete?: () => void
   // the connector orb was dragged and released at this screen point
@@ -57,50 +58,53 @@ export default function ExpenseCard({
   const pulse = Math.min(1, Math.max(0.1, share !== null ? share / 60 : monthlyExpense(amount, frequency) / 2000))
   // Month or Annual view of the amount (starts on Month)
   const [view, setView] = useState<'month' | 'year'>('month')
+  const cost = monthlyExpense(amount, frequency) * (view === 'month' ? 1 : 12)
+
+  if (compact && !editing) return (
+    <CompactExpense category={category} label='Expense' name={name || 'Expense'} cost={cost} view={view} share={share} intensity={pulse} onExpand={onCompact && (() => onCompact(false))} onConnectEnd={onConnectEnd} />
+  )
+
   return (
     <div className='card-grain relative flex flex-col bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 border-[0.5px] p-5 rounded-xl h-[20rem] w-[30rem] shadow-sm dark:text-gray-200'>
-      <p className='text-xs font-light font-outfit text-red-500'>Expense</p>
-      <p className='flex h-7 items-center text-lg font-outfit'>
-        {name ? <span className='whitespace-pre'>{name}</span> : !editing && <span className='text-gray-300 dark:text-gray-600'>Expense name</span>}
-        {editing && (
-          <>
-            <style>{CARET_CSS}</style>
-            <span className='expense-caret ml-0.5 h-5 w-[2px] bg-black dark:bg-gray-200' />
-          </>
-        )}
-      </p>
+      <div className='flex items-start gap-4 font-outfit'>
+        <CardTitle category={category} label='Expense' name={name} placeholder='Expense name' editing={editing} />
 
-      {/* Top right: pinging dot, the category, how often it's charged, then the
-          Month / Annual toggle (same layout and style as the income card's header) */}
-      <div className='absolute top-5 right-5 flex items-center gap-4 font-outfit'>
-        {/* red pinging dot · category · how often it's charged */}
-        <div className='flex items-center gap-2'>
-          <span className='relative flex h-2 w-2'>
-            <span className='absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-75'></span>
-            <span className='relative inline-flex h-2 w-2 rounded-full bg-red-500'></span>
-          </span>
-          <p className='text-sm'>{category}</p>
-          <div className='bg-black dark:bg-gray-200 h-1 w-1 rounded-full'></div>
-          <p className='text-sm text-gray-500 dark:text-gray-400'>{frequency === 'monthly' ? 'Every 30 days' : 'Every year'}</p>
+        {/* the category, how often it's charged, then the Month / Annual toggle */}
+        <div className='flex shrink-0 items-center gap-4'>
+          <div className='flex items-center gap-2'>
+            <p className='text-sm'>{category}</p>
+            {/* only when it isn't monthly: the amount already says "per month" */}
+            {frequency === 'yearly' && (
+              <>
+                <div className='bg-black dark:bg-gray-200 h-1 w-1 rounded-full'></div>
+                <p className='text-sm text-gray-500 dark:text-gray-400'>Every year</p>
+              </>
+            )}
+          </div>
+          <button
+            type='button'
+            onClick={() => setView(view === 'month' ? 'year' : 'month')}
+            className='bg-black dark:bg-gray-200 px-3 py-1 text-sm text-white cursor-pointer font-jetbrains-mono dark:text-black'
+          >
+            {view === 'month' ? 'Month' : 'Annual'}
+          </button>
         </div>
-        <button
-          type='button'
-          onClick={() => setView(view === 'month' ? 'year' : 'month')}
-          className='bg-black dark:bg-gray-200 px-3 py-1 text-sm text-white cursor-pointer font-jetbrains-mono dark:text-black'
-        >
-          {view === 'month' ? 'Month' : 'Annual'}
-        </button>
       </div>
 
       {/* Amount, big, per month or per year (flipped by the toggle above;
           the number animates up/down like the income card's) */}
       <div className='mt-3 flex items-baseline gap-2'>
         <AnimatedNumber
-          value={view === 'month' ? monthlyExpense(amount, frequency) : monthlyExpense(amount, frequency) * 12}
+          value={cost}
           format={formatCurrency}
           className='font-sans-flex text-4xl font-medium tabular-nums tracking-tight'
         />
         <p className='font-outfit text-sm text-gray-500 dark:text-gray-400'>per {view}</p>
+        {/* how much of the income it takes: the tinted part of the grid below */}
+        <p className='ml-auto flex items-baseline gap-1.5 font-outfit text-sm text-gray-500 dark:text-gray-400'>
+          <ShareNumber share={share} />
+          of income
+        </p>
       </div>
       {/* how it's actually paid, when that differs from the view */}
       {((frequency === 'yearly' && view === 'month') || (frequency === 'monthly' && view === 'year')) && (
@@ -109,22 +113,14 @@ export default function ExpenseCard({
         </p>
       )}
 
-      {/* Paid by (optional) · share of income */}
+      {/* Paid by (optional) */}
       <div className='mt-3 flex items-center gap-3 font-outfit text-xs text-gray-500 dark:text-gray-400'>
         {/* no specific income = paid out of income in general */}
         <span className='flex min-w-0 items-center gap-1.5'>
           <span className='h-1.5 w-1.5 shrink-0 rounded-full bg-green-500' />
           <span className='truncate'>Paid by {paidBy || 'General income'}</span>
         </span>
-        <span className='h-1 w-1 shrink-0 rounded-full bg-gray-300 dark:bg-gray-700' />
-        <span className='shrink-0'>
-          {share === null ? (
-            <span className='text-gray-300 dark:text-gray-600'>—</span>
-          ) : (
-            <span className='font-sans-flex font-medium tabular-nums text-black dark:text-gray-200'>{share.toFixed(0)}%</span>
-          )}{' '}
-          of income
-        </span>
+        {onCompact && <span className='ml-auto flex'><SizeButton disabled={editing} onClick={() => onCompact(true)}>Compact</SizeButton></span>}
       </div>
 
       {/* Edit, Delete, then the red connector dot, bottom right, stacked */}
@@ -139,7 +135,7 @@ export default function ExpenseCard({
           leaving room on the right for the buttons */}
       <div className='pointer-events-none mt-auto h-28 w-[85%]'>
         {/* glow is drawn inside the canvas, around lit squares only */}
-        <HeartbeatGrid mode={view} intensity={pulse} className='h-full w-full' />
+        <HeartbeatGrid mode={view} intensity={pulse} share={takenOf(share, amount)} className='h-full w-full' />
       </div>
     </div>
   )

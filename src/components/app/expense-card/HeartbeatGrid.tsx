@@ -34,11 +34,15 @@ const beat = (p: number) =>
 // mode 'month' (default): the heartbeat trace.
 // mode 'year': the grid pulses in the income funnel's red-orange colors, a
 // ripple from the middle out. intensity (0..1): bigger expense = stronger pulse.
+// share (0..1): how much of the income this takes. The whole grid is the income, and this much of it is tinted, from
+// the left; the bigger the share, the harder the heartbeat.
+// Left out, nothing is tinted and the heartbeat is at full height (an expense group).
 export default function HeartbeatGrid({
   className = '',
   mode = 'month',
   intensity = 0.6,
   beats = 1,
+  share,
 }: {
   className?: string
   mode?: 'month' | 'year'
@@ -46,6 +50,7 @@ export default function HeartbeatGrid({
   // heartbeats across the width; each one's spike sits in the middle of its
   // share (1 = one pulse in the center)
   beats?: number
+  share?: number
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
@@ -67,11 +72,13 @@ export default function HeartbeatGrid({
     const offsetX = (w - cols * STEP + GAP) / 2
     const offsetY = (h - rows * STEP + GAP) / 2
     const mid = Math.floor(rows / 2)
+    const taken = share ? Math.min(cols, Math.max(1, Math.round(cols * share))) : 0 // columns the expense takes
+    const force = share === undefined ? 1 : share > 0 ? 0.15 + 0.85 * Math.min(1, share / 0.5) : 0 // full height from half the income up; nothing = flat
     // trace row per column, snapped to the grid
     const beatCols = cols / beats
     // shift each beat so its spike lands in the middle of its share of the width
     const traceRow = Array.from({ length: cols }, (_, c) =>
-      Math.round(mid - beat((((c % beatCols) / beatCols) + SPIKE_AT - 0.5 + 1) % 1) * rows * AMPLITUDE)
+      Math.round(mid - beat((((c % beatCols) / beatCols) + SPIKE_AT - 0.5 + 1) % 1) * rows * AMPLITUDE * force)
     )
     const tailCols = Math.max(1, Math.round(cols * TAIL))
 
@@ -94,8 +101,12 @@ export default function HeartbeatGrid({
     const gctx = gridLayer.getContext('2d')
     if (gctx) {
       gctx.scale(dpr, dpr)
-      gctx.fillStyle = 'rgba(128, 128, 128, 0.09)' // mid gray: reads the same on white, and shows on dark
-      for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) gctx.fillRect(offsetX + c * STEP, offsetY + r * STEP, CELL, CELL)
+      // mid gray: reads the same on white, and shows on dark
+      for (let c = 0; c < cols; c++) {
+        if (c < taken) gctx.fillStyle = 'rgba(239, 68, 68, 0.26)'
+        else gctx.fillStyle = 'rgba(128, 128, 128, 0.09)'
+        for (let r = 0; r < rows; r++) gctx.fillRect(offsetX + c * STEP, offsetY + r * STEP, CELL, CELL)
+      }
     }
 
     // Year mode: the whole grid pulses in the income funnel's colors (red on
@@ -117,7 +128,8 @@ export default function HeartbeatGrid({
           // distance from the middle, normalized so the ripple reaches the far edges
           const d = Math.hypot((c - cols / 2) / (cols / 2), ((r - rows / 2) / (rows / 2)) * 0.5)
           const onRing = Math.max(0, 1 - Math.abs(d - ring) / PULSE_WIDTH)
-          const alpha = Math.min(1, PULSE_BASE + onRing * strength * (1 - phase * 0.6))
+          // past its share the grid barely answers
+          const alpha = Math.min(1, PULSE_BASE + onRing * strength * (1 - phase * 0.6)) * (share === undefined || c < taken ? 1 : 0.25)
           if (alpha > 0.4) halo(c, r, `${r0}, ${g0}, ${b0}`, alpha)
           square(c, r, `rgba(${r0}, ${g0}, ${b0}, ${alpha})`)
         }
@@ -155,7 +167,7 @@ export default function HeartbeatGrid({
     }
     // 30fps, paused while off-screen (see canvasLoop.ts)
     return runCanvasLoop(canvas, now => draw(now / 1000))
-  }, [mode, intensity, beats])
+  }, [mode, intensity, beats, share])
 
   return <canvas ref={canvasRef} className={className} aria-hidden='true' />
 }

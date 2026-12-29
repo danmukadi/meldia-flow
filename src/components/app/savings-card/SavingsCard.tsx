@@ -1,25 +1,37 @@
 'use client'
 
-import { useState } from 'react'
-import OrbLights from './OrbLights'
-import { formatCurrency, monthlySaving, type SavingsFrequency } from '@/lib/flow/money'
+import { useId, useState } from 'react'
+import { CardTitle, ShareNumber, SizeButton } from '../expense-card/ExpenseParts'
+import SavingsOrb from './SavingsOrb'
+import { formatCurrency, formatDollars, monthlySaving, type SavingsFrequency } from '@/lib/flow/money'
 import type { SavingsPurpose } from '@/lib/flow/types'
 import AnimatedNumber from '../income-card/AnimatedNumber'
 import CardButtons from '../expense-card/CardButtons'
 import ConnectorOrb from '../income-card/ConnectorOrb'
 
-// Text cursor blink (hard on/off), shown after the name while editing.
-const CARET_CSS = `
-@keyframes savings-caret { 50% { opacity: 0; } }
-.savings-caret { animation: savings-caret 1s steps(1, end) infinite; }
-`
+// How long until the goal, in words that are easy to picture.
+const wait = (months: number) =>
+  months < 24 ? `${months} month${months === 1 ? '' : 's'}` : `About ${months < 120 ? Math.round(months / 6) / 2 : Math.round(months / 12)} years`
+
+// A thin strip of squares, `level` (0..1) of them lit: the orb, on the compact card.
+function Strip({ level }: { level: number }) {
+  const id = useId(), COLUMNS = 45
+  const lit = level > 0 ? Math.max(1, Math.round(Math.min(1, level) * COLUMNS)) : 0
+  return (
+    <svg aria-hidden width='100%' height='18'>
+      <pattern id={id} width='7' height='7' patternUnits='userSpaceOnUse'><rect width='4' height='4' className='fill-gray-500/15 dark:fill-gray-400/15' /></pattern>
+      <rect x={lit * 7} width={(COLUMNS - lit) * 7} height='18' fill={`url(#${id})`} />
+      <pattern id={`${id}lit`} width='7' height='7' patternUnits='userSpaceOnUse'><rect width='4' height='4' className='fill-blue' /></pattern>
+      <rect width={lit * 7} height='18' fill={`url(#${id}lit)`} />
+    </svg>
+  )
+}
 
 // Savings component card. Same base styling as the income and expense cards
 // (white, thin gray border, rounded-xl). Blue is Saving's color.
-// Visual: a big round orb in the lower-right corner, partly
-// off the card's edge, in the income funnel's style but blue: lightest blue at
-// its rim, darker toward its center, with a glowing outline and white square
-// lights that shooting stars streak across.
+// Visual: a big round orb in the lower-right corner, partly off the card's edge, that fills with how much of the goal a
+// year of saving covers (SavingsOrb.tsx). What's saved so far isn't asked, so that isn't progress. No goal: it fills with
+// the share of income.
 // name: what the saving is called; purpose: what it's for; frequency: how often
 // money goes in. Defaults are demo data for /app/test.
 export default function SavingsCard({
@@ -31,6 +43,8 @@ export default function SavingsCard({
   fundedBy = 'Northwind Heating and Coolant Co.',
   goal = 10000,
   editing = false,
+  compact = false,
+  onCompact,
   onEdit,
   onDelete,
   onConnectEnd,
@@ -45,6 +59,8 @@ export default function SavingsCard({
   fundedBy?: string | null // the income it comes from; null = "General income"
   goal?: number | null // target amount (optional); null = no goal
   editing?: boolean // being filled in from the Command Center: buttons disabled
+  compact?: boolean // the small version; a card being filled in is always full size
+  onCompact?: (compact: boolean) => void // without it there's no button (a picture of a card)
   onEdit?: () => void
   onDelete?: () => void // after the second click (the first arms it)
   // the connector orb was dragged and released at this screen point
@@ -57,18 +73,47 @@ export default function SavingsCard({
   const monthsToGoal = goal && monthly > 0 ? Math.ceil(goal / monthly) : null
   // Month or Annual view (starts on Month)
   const [view, setView] = useState<'month' | 'year'>('month')
+  const yearly = goal ? ((monthly * 12) / goal) * 100 : undefined // % of the goal a year covers
+  const level = Math.min(1, (yearly ?? share ?? 0) / 100)
+
+  if (compact && !editing) return (
+    <div className='card-grain relative flex h-40 w-[22rem] flex-col rounded-xl border-[0.5px] border-gray-200 bg-white p-4 font-outfit shadow-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200'>
+      <div className='flex items-center gap-3'>
+        <CardTitle tone='text-blue' category={purpose} label='Saving' name={name || 'Saving'} placeholder='' />
+        <div className='flex items-center gap-4'>
+          {onCompact && <SizeButton onClick={() => onCompact(false)}>Expand</SizeButton>}
+          <ConnectorOrb tone='blue' onConnectEnd={onConnectEnd} />
+        </div>
+      </div>
+      <div className='mt-1.5 flex items-baseline gap-1.5 text-xs text-gray-500 dark:text-gray-400'>
+        <span className='font-sans-flex text-2xl font-medium tabular-nums tracking-tight text-black dark:text-gray-200'>{formatCurrency(view === 'month' ? monthly : monthly * 12)}</span>
+        per {view}
+        <span className='ml-auto'><ShareNumber share={share} tone='text-blue' /></span>
+        of income
+      </div>
+      <p className='mb-1.5 mt-auto flex justify-between text-xs leading-4 text-gray-500 dark:text-gray-400'>
+        {goal ? <><span>{formatDollars(goal)} goal</span>{monthsToGoal !== null && <span>{wait(monthsToGoal)}</span>}</> : 'No goal set'}
+      </p>
+      <Strip level={level} />
+    </div>
+  )
+
   return (
     <div className='card-grain relative flex flex-col bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 border-[0.5px] p-5 rounded-xl h-[24rem] w-[30rem] shadow-sm dark:text-gray-200'>
-      <p className='text-xs font-light font-outfit text-blue'>Saving</p>
-      <p className='flex h-7 items-center text-lg font-outfit'>
-        {name ? <span className='whitespace-pre'>{name}</span> : !editing && <span className='text-gray-300 dark:text-gray-600'>Saving name</span>}
-        {editing && (
-          <>
-            <style>{CARET_CSS}</style>
-            <span className='savings-caret ml-0.5 h-5 w-[2px] bg-black dark:bg-gray-200' />
-          </>
-        )}
-      </p>
+      <div className='relative z-10 flex items-start gap-4 font-outfit'>
+        <CardTitle tone='text-blue' category={purpose} label='Saving' name={name} placeholder='Saving name' editing={editing} />
+        {/* what it's for, then the Month / Annual toggle */}
+        <div className='flex shrink-0 items-center gap-4'>
+          <p className='text-sm'>{purpose}</p>
+          <button
+            type='button'
+            onClick={() => setView(view === 'month' ? 'year' : 'month')}
+            className='bg-black dark:bg-gray-200 px-3 py-1 text-sm text-white cursor-pointer font-jetbrains-mono dark:text-black'
+          >
+            {view === 'month' ? 'Month' : 'Annual'}
+          </button>
+        </div>
+      </div>
 
       {/* Contribution, big, per month or per year (flipped by the toggle; the
           number animates up/down like the income and expense cards) */}
@@ -79,23 +124,20 @@ export default function SavingsCard({
           className='font-sans-flex text-4xl font-medium tabular-nums tracking-tight'
         />
         <p className='font-outfit text-sm text-gray-500 dark:text-gray-400'>per {view}</p>
+        <p className='ml-auto flex items-baseline gap-1.5 font-outfit text-sm text-gray-500 dark:text-gray-400'>
+          <ShareNumber share={share} tone='text-blue' />
+          of income
+        </p>
       </div>
 
-      {/* Share of income (feeds the savings rate in results) */}
-      <p className='relative z-10 mt-2 flex items-baseline gap-1 font-outfit text-xs text-gray-500 dark:text-gray-400'>
-        {share === null ? (
-          <span className='font-sans-flex text-base text-gray-300 dark:text-gray-600'>—</span>
-        ) : (
-          <span className='font-sans-flex text-base font-medium tabular-nums text-black dark:text-gray-200'>{share.toFixed(0)}%</span>
-        )}
-        of income
-      </p>
-
-      {/* Funded by (no specific income = "General income") */}
-      <p className='relative z-10 mt-2 flex min-w-0 max-w-[55%] items-center gap-1.5 font-outfit text-xs text-gray-500 dark:text-gray-400'>
-        <span className='h-1.5 w-1.5 shrink-0 rounded-full bg-green-500' />
-        <span className='truncate'>Funded by {fundedBy || 'General income'}</span>
-      </p>
+      {/* Funded by (no specific income = "General income"), and the switch to the compact card */}
+      <div className='relative z-10 mt-3 flex items-center gap-3 font-outfit text-xs text-gray-500 dark:text-gray-400'>
+        <span className='flex min-w-0 items-center gap-1.5'>
+          <span className='h-1.5 w-1.5 shrink-0 rounded-full bg-green-500' />
+          <span className='truncate'>Funded by {fundedBy || 'General income'}</span>
+        </span>
+        {onCompact && <span className='ml-auto flex'><SizeButton disabled={editing} onClick={() => onCompact(true)}>Compact</SizeButton></span>}
+      </div>
 
       {/* Dashed divider, then the goal (optional) */}
       <div className='relative z-10 mt-3 max-w-[55%] border-t border-dashed border-gray-300 dark:border-gray-700' />
@@ -106,31 +148,13 @@ export default function SavingsCard({
             <p className='font-sans-flex text-3xl font-semibold tabular-nums tracking-tight text-black dark:text-gray-200'>{formatCurrency(goal)}</p>
             {monthsToGoal !== null && (
               <p className='mt-1 text-sm text-gray-500 dark:text-gray-400'>
-                <span className='font-sans-flex font-semibold tabular-nums text-blue'>{monthsToGoal} month{monthsToGoal === 1 ? '' : 's'}</span> to go at this rate
+                <span className='font-sans-flex font-semibold tabular-nums text-blue'>{wait(monthsToGoal)}</span> to go at this rate
               </p>
             )}
           </>
         ) : (
           <p className='text-sm text-gray-400 dark:text-gray-500'>No goal set</p>
         )}
-      </div>
-
-      {/* Top right: blue pinging dot, purpose, then the Month / Annual toggle */}
-      <div className='absolute top-5 right-5 z-10 flex items-center gap-4 font-outfit'>
-        <div className='flex items-center gap-2'>
-          <span className='relative flex h-2 w-2'>
-            <span className='absolute inline-flex h-full w-full animate-ping rounded-full bg-blue opacity-75'></span>
-            <span className='relative inline-flex h-2 w-2 rounded-full bg-blue'></span>
-          </span>
-          <p className='text-sm'>{purpose}</p>
-        </div>
-        <button
-          type='button'
-          onClick={() => setView(view === 'month' ? 'year' : 'month')}
-          className='bg-black dark:bg-gray-200 px-3 py-1 text-sm text-white cursor-pointer font-jetbrains-mono dark:text-black'
-        >
-          {view === 'month' ? 'Month' : 'Annual'}
-        </button>
       </div>
 
       {/* Edit + Delete, then the blue connector orb, bottom left */}
@@ -143,26 +167,7 @@ export default function SavingsCard({
 
       {/* Orb: clipped by the card so it runs off the lower-right corner */}
       <div className='pointer-events-none absolute inset-0 overflow-hidden rounded-xl'>
-        <div className='absolute -right-20 -bottom-20 h-72 w-72'>
-          <svg
-            className='absolute inset-0 h-full w-full overflow-visible [filter:drop-shadow(0_0_4px_rgba(147,197,253,0.9))_drop-shadow(0_0_12px_rgba(96,165,250,0.7))_drop-shadow(0_0_28px_rgba(59,130,246,0.45))]'
-            viewBox='0 0 100 100'
-            aria-hidden='true'
-          >
-            <defs>
-              {/* dark blue in the middle, lightest blue at the rim */}
-              <radialGradient id='orb-fill' cx='50%' cy='50%' r='50%'>
-                <stop offset='0%' stopColor='#1e3a8a' />
-                <stop offset='55%' stopColor='#1d4ed8' />
-                <stop offset='85%' stopColor='#3b82f6' />
-                <stop offset='100%' stopColor='#93c5fd' />
-              </radialGradient>
-            </defs>
-            <circle cx='50' cy='50' r='48' fill='url(#orb-fill)' stroke='#bfdbfe' strokeWidth={1.5} />
-          </svg>
-          {/* white square lights: shooting stars on Month, fireworks on Annual */}
-          <OrbLights mode={view} className='absolute inset-0 h-full w-full' />
-        </div>
+        <SavingsOrb level={level} percent={yearly} mode={view} />
       </div>
     </div>
   )

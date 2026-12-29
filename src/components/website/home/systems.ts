@@ -1,4 +1,5 @@
-import { EXPENSE_GROUP_SIZE, EXPENSE_SIZE, INCOME_FLOW_SIZE, JUMPSTART_KEY_ID, SAVING_SIZE } from '@/lib/flow/constants'
+import { groupSize } from '@/lib/flow/geometry'
+import { EXPENSE_SIZE, INCOME_FLOW_SIZE, JUMPSTART_KEY_ID, SAVING_SIZE } from '@/lib/flow/constants'
 import { analyze } from '@/lib/flow/results'
 import type { Board, ExpenseCategory, ExpenseGroupItem, SavingsPurpose } from '@/lib/flow/types'
 
@@ -62,7 +63,7 @@ const GAP = 60, SIDE = 480, BETWEEN = 130
 const MID_X = SIDE + BETWEEN
 export const WIDTH = 2 * SIDE + 2 * BETWEEN + INCOME_FLOW_SIZE.width
 export const SYSTEM = { width: 518, height: 108 } // the system card, drawn 1.35 times its size
-const heightOf = (c: Card) => ('bill' in c ? EXPENSE_SIZE : 'group' in c ? EXPENSE_GROUP_SIZE : SAVING_SIZE).height
+const heightOf = (c: Card) => ('bill' in c ? EXPENSE_SIZE : 'group' in c ? groupSize(c.group) : SAVING_SIZE).height
 const tall = (cards: Card[]) => cards.reduce((sum, c) => sum + heightOf(c), 0) + GAP * (cards.length - 1)
 const middleOf = (p: Plan) => SYSTEM.height + 80 + p.incomes.length * (INCOME_FLOW_SIZE.height + GAP) - GAP
 export const HEIGHT = Math.max(...PLANS.flatMap(p => [middleOf(p), tall(p.left), tall(p.right)]))

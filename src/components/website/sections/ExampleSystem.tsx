@@ -72,8 +72,7 @@ export default function ExampleSystem({ when }: { when: keyof typeof SYSTEMS }) 
       </svg>
 
       <At x={308} y={0}><JumpstartKey systemName={system.name} connectedCount={1} /></At>
-      {/* the breakdown is open, so what's left over shows */}
-      <At x={132} y={160}><IncomeFlowCard source='Paycheck' payAmount={INCOME} frequency='monthly' shares={system.shares} forceBreakdown /></At>
+      <At x={132} y={160}><IncomeFlowCard source='Paycheck' payAmount={INCOME} frequency='monthly' shares={system.shares} /></At>
 
       <At x={0} y={760}><ExpenseCard name='Rent' amount={system.rent} category='Housing' paidBy='Paycheck' monthlyIncome={INCOME} /></At>
       <At x={520} y={840}><ExpenseCard name={system.food.name} amount={system.food.amount} category='Food' paidBy='Paycheck' monthlyIncome={INCOME} /></At>
